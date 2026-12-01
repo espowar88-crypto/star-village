@@ -29,7 +29,7 @@
       h.stk('pt_' + k + '.webp', { x: 920 + i * 240, y: 210, w: 220, h: 470, step: 1, anim: 'pop' });
       h.text(nm, { x: 920 + i * 240, y: 690, w: 220, h: 70, fs: 52, step: 1 });
     });
-    h.ransom('모두 읽을 수 있어요!', { x: 420, y: 830, w: 1300, fs: 96, step: 2, snd: 'chime' });
+    h.ransom('모두 읽을 수 있어요', { x: 420, y: 830, w: 1300, fs: 96, step: 2, snd: 'chime' });
   });
 
   // 오늘 공부
@@ -50,7 +50,7 @@
   const fix = (title, pt, prob, probLb, opts, ans, hint, also) => T.slide('kraft', h => {
     T.head(h, 3, title, { tw: 980 });
     // 단계 칩: 클릭마다 하나씩 켜짐
-    [['찾기', 'red'], ['고르기', 'orange'], ['편해요', 'green']].forEach(([t, c], i) => {
+    [['찾기', '#2a2925'], ['고르기', '#2a2925'], ['편해요', 'green']].forEach(([t, c], i) => {
       h.paper(t, { x: 1350 + i * 180, y: 56, w: 160, h: 76, r: [-3, 2, -2][i], bg: '#efe6d2', color: '#a8977a', fs: 38, torn: true });
       h.paper(t, { x: 1350 + i * 180, y: 56, w: 160, h: 76, r: [-3, 2, -2][i], bg: c, color: 'white', fs: 38, torn: true, step: i === 0 ? 1 : i === 1 ? 1 : 2, anim: 'pop' });
     });
@@ -79,8 +79,8 @@
   T.slide('paper', h => {
     T.head(h, 3, '몸으로 별 만들기');
     h.stk('card_star.webp', { x: 200, y: 220, w: 640, h: 700, step: 1, snd: 'pop', anim: 'pop', loop: 'wiggle' });
-    h.paper('팔을 위로 쭉!', { x: 960, y: 280, w: 760, h: 200, r: -3, bg: 'butter', fs: 84, torn: true, tape: 'tc', step: 1, anim: 'slideR' });
-    h.paper('다리도 쫙! 나는 별!', { x: 940, y: 600, w: 820, h: 200, r: 2, bg: 'mint', color: 'green', fs: 76, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'slideR' });
+    h.paper('팔을 위로 쭉', { x: 960, y: 280, w: 760, h: 200, r: -3, bg: 'butter', fs: 84, torn: true, tape: 'tc', step: 1, anim: 'slideR' });
+    h.paper('다리도 쫙, 나는 별', { x: 940, y: 600, w: 820, h: 200, r: 2, bg: 'mint', color: 'green', fs: 76, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'slideR' });
   });
 
   // 활동 2: 게임 퀴즈 다시 (짧게, 단계를 한 칸 올림)

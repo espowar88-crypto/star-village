@@ -20,8 +20,10 @@
     for (let i = 7; i >= 1; i--) p.push(`${rnd() * j}% ${(i / 8 * 100).toFixed(1)}%`);
     return `polygon(${p.join(',')})`;
   }
-  const PAL = { cream: '#fcf8ee', butter: '#ffe59a', pink: '#f9c9cb', sky: '#c4e2f4', mint: '#cdeed9', lilac: '#ddd5f7', coral: '#f6b19e', white: '#fffdf7' };
-  const COL = { ink: '#2b3a55', red: '#d64545', green: '#2e9a58', blue: '#3a74c9', purple: '#6f5bd6', orange: '#e0791a', teal: '#0f8f80', pinkd: '#d9487a' };
+  // unslop(12/1): 종이는 색종이 무지개 대신 실제 종이 몇 가지(미색·갱지·크라프트), 강조는 형광 노랑 하나
+  const PAL = { cream: '#f7f2e6', butter: '#f3dc8c', pink: '#f4ede2', sky: '#eff0ea', mint: '#f1efe3', lilac: '#f3efe8', coral: '#f2e9dc', white: '#fbf9f3' };
+  // 글자 색은 세 가지 역할만: 먹(본문), 연한 먹(보조), 크레파스 빨강(강조 하나). 초록은 정답 표시에만
+  const COL = { ink: '#2a2925', red: '#b8432f', green: '#3c7a4e', blue: '#4a463e', purple: '#4a463e', orange: '#4a463e', teal: '#4a463e', pinkd: '#4a463e' };
   const col = c => COL[c] || PAL[c] || c;
   const V = window.DV ? '?v=' + window.DV : '';   // 판 번호: 옛 저장본(서비스워커·캐시) 대신 새 파일을 받게
   const img = n => IMG + n + V;
@@ -90,14 +92,14 @@
     // 오린 글자 제목
     ransom(text, o) {
       const e = base('ransom', o);
-      const bgs = o.bgs || ['#fffdf7', '#ffe59a', '#f9c9cb', '#c4e2f4', '#cdeed9', '#ddd5f7', '#fffdf7', '#f6b19e'];
-      const fgs = o.fgs || ['#2b3a55', '#d64545', '#2b3a55', '#3a74c9', '#2e9a58', '#6f5bd6', '#e0791a', '#2b3a55'];
+      const bgs = ['#fbf9f3', '#efe6d2', '#2a2925', '#f7f2e6', '#e2d3b4', '#fbf9f3', '#f3dc8c', '#ece4d4'];
+      const fgs = ['#2a2925', '#2a2925', '#f7f2e6', '#b8432f', '#2a2925', '#2a2925', '#2a2925', '#2a2925'];
       let k = Math.floor(rnd() * 8), lastF = -1;
       [...text].forEach(ch => {
         const s = document.createElement('span');
         if (ch === ' ') { s.className = 'sp'; e.appendChild(s); return; }
         k = (k + 1 + Math.floor(rnd() * 3)) % 8; s.textContent = ch;
-        s.style.background = bgs[k]; s.style.color = fgs[(k + 3) % 8];
+        s.style.background = bgs[k]; s.style.color = fgs[k];
         // 글자마다 다른 글꼴(오려 붙인 느낌), 같은 글꼴이 이어지지 않게
         let f; do { f = Math.floor(rnd() * MIX.length); } while (f === lastF); lastF = f;
         s.style.fontFamily = MIX[f][0] + ', Jua, sans-serif';
@@ -272,7 +274,7 @@
     // 내용 장 머리: 구간 꼬리표 + 제목 종이
     head(h, sec, title, o = {}) {
       const [label, c] = T.SECTIONS[sec];
-      h.paper(label, { x: 60, y: 46, w: 230, h: 84, r: -4, bg: c, color: 'white', fs: 40, tape: 'tl', torn: true, tj: 1.5 });
+      h.paper(label, { x: 60, y: 46, w: 230, h: 84, r: -4, bg: '#2a2925', color: '#f7f2e6', fs: 40, tape: 'tl', torn: true, tj: 1.5 });
       h.paper(title, { x: 320, y: 36, w: o.tw || Math.min(1520, 120 + title.length * 66), h: 108, r: o.tr ?? 0.8, bg: 'white', fs: o.tfs || 66, torn: true, tj: 1.0, anim: 'slideL' });
     },
     // 구간 시작 장 (시각적 일과표)
@@ -280,14 +282,14 @@
       const [label, c] = T.SECTIONS[idx];
       slide('cork', h => {
         h.photo(pic, { x: 160, y: 170, w: 560, h: 640, r: -5, contain: true, tape: 'tc', snd: 'pop', anim: 'drop', pixel: pic.startsWith('acc_') });
-        h.paper(label, { x: 820, y: 230, w: 300, h: 100, r: -3, bg: c, color: 'white', fs: 52, torn: true, tape: 'tl', anim: 'pop' });
+        h.paper(label, { x: 820, y: 230, w: 300, h: 100, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 52, torn: true, tape: 'tl', anim: 'pop' });
         h.ransom(title, { x: 820, y: 370, w: 1040, fs: o.fs || Math.min(112, Math.floor(1000 / title.length) - 18), anim: 'fade' });
         // 일과표: 끈에 매단 꼬리표
         const n = T.SECTIONS.length, x0 = 170, gap = (1580) / (n - 1);
         h.doo('line', { x: 120, y: 900, w: 1680, h: 20, color: '#6b4a2b', sw: 6, step: 0 });
         T.SECTIONS.forEach(([t, cc], i) => {
           const on = i === idx, done = i < idx;
-          h.paper(t, { x: x0 + i * gap - 95, y: on ? 905 : 920, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? cc : done ? 'cream' : '#efe6d2', color: on ? 'white' : done ? cc : '#9a8a70', fs: on ? 38 : 30, anim: 'fade', torn: true });
+          h.paper(t, { x: x0 + i * gap - 95, y: on ? 905 : 920, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'cream' : '#efe6d2', color: on ? '#f7f2e6' : done ? 'ink' : '#9a8a70', fs: on ? 38 : 30, anim: 'fade', torn: true });
         });
         h.doo('star', { x: 1650, y: 150, w: 120, h: 120, color: 'orange', sw: 8, step: 0 });
       });
@@ -298,7 +300,7 @@
       items.forEach(([t, im, c, bg], i) => {
         const x = 150 + i * 560, st = o.steps ? o.steps[i] : step != null ? step : (o.each ? i + 1 : 0);
         h.paper(null, { x, y, w: 480, h: hh, r: [-2, 1.5, -1][i], bg: bg || 'cream', tape: 'tc', step: st, snd: i === 0 || o.each || o.steps ? 'pop' : undefined, anim: 'rise' });
-        h.num(i + 1, { x: x - 22, y: y - 26, bg: c, step: st, anim: 'pop', r: -6 });
+        h.num(i + 1, { x: x - 22, y: y - 26, bg: 'ink', step: st, anim: 'pop', r: -6 });
         h.stk(im, { x: x + 50, y: y + 50, w: 380, h: hh - 220, step: st, anim: 'pop', pixel: im.startsWith('acc_') });
         h.text(t, { x: x + 10, y: y + hh - 160, w: 460, h: 140, fs: t.length > 9 ? 46 : 54, color: c, step: st, anim: 'fade' });
       });

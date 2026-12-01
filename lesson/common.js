@@ -14,7 +14,7 @@
   // 퀴즈 수업판 짧게 9문제(퀴즈 스레드 classquiz.js 순서). 친구, 마을에 생긴 것 그림, 이름
   C.Q = [null,
     ['haesol', '해솔', 'acc_block.png', '점자블록 길'], ['miru', '미루', 'acc_rest.png', '조용한 쉼터'], ['harang', '하랑', 'acc_menu.png', '그림 메뉴판'],
-    ['nuri', '누리', 'acc_ramp.png', '넓은 문과 경사로'], ['suhyeon', '수현', 'acc_turnboard.png', '그림 차례판'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
+    ['nuri', '누리', 'acc_ramp.png', '경사로'], ['nuri', '누리', 'acc_flag.png', '미끄럼 표시와 쉼터 깃발'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
     ['daon', '다온', 'acc_guide7.png', '그림 안내판'], ['naru', '나루', 'acc_boat8.png', '두 마을 뱃길'], ['lumi', '루미', 'card_star.webp', '다시 빛나는 별']];
   // 퀴즈 한 묶음(1~3문제): 누구를 도울까 → 게임 창 → 정리(무엇이 생겼나, 한 줄 정리)
   C.round = (T, sec, no, qs, sum, lv = 'hard') => {
@@ -31,7 +31,7 @@
     T.slide('cork', h => {
       h.paper('퀴즈 ' + no, { x: 40, y: 22, w: 230, h: 76, r: -3, bg: '#0f8f80', color: 'white', fs: 44, torn: true, tape: 'tl' });
       h.frame(url, { x: 100, y: 112, w: 1720, h: 868 });
-      h.paper('다 풀었어요! 다음을 눌러요', { x: 560, y: 22, w: 600, h: 76, r: -1, bg: 'butter', color: 'green', fs: 40, torn: true, cls: 'cqdone' });
+      h.paper('다 풀었어요. 다음을 눌러요', { x: 560, y: 22, w: 600, h: 76, r: -1, bg: 'butter', color: 'green', fs: 40, torn: true, cls: 'cqdone' });
       h.link('창이 안 보이면 여기를 눌러요', url, { x: 1180, y: 22, w: 700, h: 76, r: 1, bg: 'cream', fs: 38, torn: true });
     });
     T.slide('kraft', h => {
@@ -72,7 +72,7 @@
     h.paper(null, { x: xs[2], y: 260, w: 480, h: 520, r: -1, tape: 'tc', step: 1, anim: 'rise' });
     h.stk('card_yes.webp', { x: xs[2] + 90, y: 310, w: 300, h: 300, step: 1, anim: 'pop' });
     h.text('카드를 골라요', { x: xs[2], y: 640, w: 480, h: 90, fs: 60, step: 1 });
-    h.paper('모두 좋은 대답이에요!', { x: 510, y: 850, w: 900, h: 130, r: -1, bg: 'mint', color: 'green', fs: 64, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+    h.paper('모두 좋은 대답이에요', { x: 510, y: 850, w: 900, h: 130, r: -1, bg: 'mint', color: 'green', fs: 64, torn: true, step: 2, snd: 'chime', anim: 'pop' });
     h.doo('spark', { x: 1420, y: 830, w: 120, h: 120, color: 'orange', step: 2 });
   });
 
@@ -102,7 +102,7 @@
   C.A9 = [['acc_block.png', '점자블록'], ['acc_rest.png', '조용한 쉼터'], ['acc_menu.png', '그림 메뉴판'], ['acc_ramp.png', '경사로'], ['acc_turnboard.png', '그림 차례판'], ['acc_snail.png', '넉넉한 신호등'], ['acc_guide7.png', '그림 안내판'], ['acc_sign8.png', '수어 인사 표지'], ['acc_boat8.png', '두 마을 뱃길']];
   C.praise = (T, pic, line) => T.slide('paper', h => {
     h.stk(pic, { x: 150, y: 220, w: 700, h: 640, anim: 'pop', snd: 'yay', loop: 'bob' });
-    h.ransom('참 잘했어요!', { x: 900, y: 330, w: 950, fs: 150, anim: 'fade' });
+    h.ransom('참 잘했어요', { x: 900, y: 330, w: 950, fs: 150, anim: 'fade' });
     h.paper(line, { x: 920, y: 600, w: 860, h: 120, r: -1.5, bg: 'butter', fs: 52, torn: true, tape: 'tl' });
     [[900, 180], [1700, 220], [1760, 760], [820, 820]].forEach(([x, y], i) => h.doo('star', { x, y, w: 110 + i * 10, h: 110 + i * 10, color: ['orange', 'red', 'purple', 'teal'][i], sw: 8 }));
   });
