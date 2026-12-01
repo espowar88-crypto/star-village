@@ -10,6 +10,7 @@
   ];
   C.F8 = [['haesol', '해솔', 'teal'], ['miru', '미루', 'purple'], ['harang', '하랑', 'orange'], ['nuri', '누리', 'blue'], ['suhyeon', '수현', 'red'], ['maru', '마루 할머니', 'pinkd'], ['daon', '다온', 'green'], ['naru', '나루', 'blue']];
   C.josa = (nm, a, b) => ((nm.charCodeAt(nm.length - 1) - 0xAC00) % 28 ? nm + a : nm + b);
+  C.INTRO_SUBS = [[1.0, 5.4, '옛날, 이 마을 하늘에는 별 아홉 개가 반짝였어요.'], [12.8, 17.4, '별빛 아래에서 마을 사람들은 서로 다른 모습 그대로 함께 지냈지요.'], [17.6, 22.4, '좋은 방법을 찾으면, 별의 아이가 그 마음을 빛으로 바꾸었어요.'], [22.6, 28.4, '그런데 어느 밤, 별이 하나둘 사라지고 마을은 빛을 잃었어요.'], [29.0, 35.0, '바로 그날 밤, 한 아이가 할머니가 살던 옛집으로 이사를 왔어요.']];   // 게임 cutscene.js VSUB.intro와 같음
   C.GAME = 'https://espowar88-crypto.github.io/star-village/class/';
   // 퀴즈 수업판 짧게 9문제(퀴즈 스레드 classquiz.js 순서). 친구, 마을에 생긴 것 그림, 이름
   C.Q = [null,

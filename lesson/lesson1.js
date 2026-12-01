@@ -6,12 +6,32 @@
 
   // 시작
   T.section(0, '별이 사라진 마을', 'pt_lumi.webp');
+  // 12/1 18시 선생님: 왜 별이 사라졌는지 짧은 이야기(게임 인트로 영상 + 설명 세 장)
   T.slide('kraft', h => {
-    T.head(h, 0, '별이 사라진 마을이에요');
+    T.head(h, 0, '별의 스펙트럼 첫 이야기');
+    h.video('video/intro.mp4', { x: 250, y: 190, w: 1420, h: 820, r: 0, subs: C.INTRO_SUBS });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 0, '별이 마을을 도왔어요');
+    h.photo('st_sky.webp', { x: 110, y: 190, w: 820, h: 470, r: -2, tape: 'tl tr', step: 1, snd: 'pop' });
+    h.paper('그 마을 하늘에는<br>여러 모양의 별이<br>떠 있었어요', { x: 1010, y: 200, w: 760, h: 300, r: 2, bg: 'cream', fs: 56, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_02' });
+    h.photo('st_party.webp', { x: 990, y: 540, w: 820, h: 470, r: 2, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
+    h.paper('마을 사람들은<br>모두가 행복해지는 방법을<br>함께 찾았어요', { x: 130, y: 720, w: 800, h: 280, r: -2, bg: 'butter', fs: 52, torn: true, tape: 'tc', step: 2, anim: 'slideL', vo: 'S01_nar_05' });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 0, '어느 밤, 별이 떨어졌어요');
+    h.photo('st_fly.webp', { x: 110, y: 190, w: 820, h: 470, r: -2, tape: 'tl tr', step: 1, snd: 'pop' });
+    h.paper('그런데 어느 밤,<br>별이 하나둘 떨어졌어요', { x: 1010, y: 220, w: 760, h: 250, r: 2, bg: 'cream', color: 'red', fs: 58, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_07' });
+    h.photo('st_grey.webp', { x: 990, y: 540, w: 820, h: 470, r: 2, cap: '빛을 잃은 마을', capfs: 44, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
+    h.stk('pt_lumi.webp', { x: 120, y: 720, w: 220, h: 220, step: 2, anim: 'pop' });
+    h.say('별이 마을을 어떻게 도와줬는지<br>아무도 기억을 못 해', { x: 350, y: 700, w: 600, h: 250, fs: 44, dir: 'l', step: 2, anim: 'pop', vo: 'S01_rumi_07' });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 0, '우리가 할 일');
     h.photo('map.webp', { x: 120, y: 200, w: 1060, h: 720, r: -2, tape: 'tl tr', step: 1, snd: 'pop' });
-    h.paper('하늘의 별이<br>떨어졌어요', { x: 1270, y: 230, w: 520, h: 230, r: 3, bg: 'lilac', color: 'purple', fs: 60, torn: true, tape: 'tc', step: 1, anim: 'slideR' });
-    h.paper('친구들을 도와<br>별을 찾아요', { x: 1250, y: 540, w: 540, h: 230, r: -2, bg: 'butter', fs: 60, torn: true, tape: 'tc', step: 2, snd: 'pop', anim: 'slideR' });
-    h.stk('pt_lumi.webp', { x: 1470, y: 800, w: 230, h: 210, step: 2, anim: 'pop', loop: 'bob', snd: 'chime' });
+    h.stk('pt_lumi.webp', { x: 1250, y: 200, w: 220, h: 220, step: 1, anim: 'pop' });
+    h.say('별이 하던 일을 알아내면,<br>별을 다시 올릴 수 있을 거야', { x: 1260, y: 430, w: 580, h: 260, fs: 46, dir: 'tl', step: 1, anim: 'pop', vo: 'S01_rumi_08' });
+    h.paper('친구에게 편한 방법을 찾으면<br>별이 다시 빛나요', { x: 1220, y: 760, w: 620, h: 230, r: -2, bg: 'butter', fs: 50, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });
   });
   T.slide('kraft', h => {
     T.head(h, 0, '이 마을에 사는 친구들');
@@ -86,6 +106,15 @@
   role('누리가 언덕길 앞에 있어요', [['card_ask.webp', '도와줄까?', 'red', 'ask'], ['pt_nuri.webp', '괜찮아,<br>내가 갈 수 있어!', 'purple', 'nuri_ok'], ['card_wait.webp', '그래, 기다릴게.', 'green', 'wait']], '괜찮다고 하면 기다려요. 그것도 돕는 거예요');
   scene('하랑이 카드를 떨어뜨렸어요', 'sc_cards_harang.webp', '뭐라고 물어볼까요?', 'red');
   role('하랑이 카드를 떨어뜨렸어요', [['card_ask.webp', '도와줄까?', 'red', 'ask'], ['card_yes.webp', '(카드로) 응!', 'purple'], ['card_together.webp', '어떻게 하면 돼?', 'green', 'how']], '좋다고 하면 친구 방법을 물어요');
+  // 12/1 선생님: 게임이 전하려던 말 모두. 도움은 대신 해 주는 것이 아니에요(루미 이야기)
+  T.slide('kraft', h => {
+    T.head(h, 4, '대신 해 주지 않아요');
+    h.stk('pt_lumi.webp', { x: 140, y: 230, w: 300, h: 300, step: 1, snd: 'pop', anim: 'pop' });
+    h.say('나는 늘 마음이 급해.<br>혼자 먼저 해 버려', { x: 470, y: 220, w: 640, h: 250, fs: 50, dir: 'l', step: 1, anim: 'pop', vo: 'WD04_rumi_30' });
+    h.photo('pt_harang.webp', { x: 1250, y: 200, w: 480, h: 620, r: 2.5, contain: true, cap: '하랑', capfs: 52, caph: 86, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
+    h.say('하랑이가 혼자 해 보고 싶대.<br>기다려 볼까?', { x: 470, y: 560, w: 700, h: 250, fs: 50, dir: 'l', step: 2, anim: 'pop', vo: 'WD04_rumi_21' });
+    h.paper('친구가 직접 할 수 있게 기다려요', { x: 300, y: 880, w: 1320, h: 130, r: -1, bg: 'butter', fs: 58, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+  });
 
   // 정리
   T.section(5, '오늘 배운 것', 'card_good.webp');

@@ -69,6 +69,7 @@
       if (o.align) { e.style.justifyContent = o.align === 'left' ? 'flex-start' : 'center'; e.style.textAlign = o.align; }
       if (text != null) e.innerHTML = '<span>' + text + '</span>';
       if (o.tape) addTape(e, o.tape, o.tapeColor);
+      if (o.vo) e.dataset.vo = o.vo;
       return e;
     },
     // 폴라로이드 사진
@@ -161,6 +162,15 @@
     // 링크 단추 (게임 열기)
     // 눌러서 맞히기: 맞으면 O, 아니면 X (장을 떠나면 지움)
     pick(e, ok) { e.classList.add('pick'); e.addEventListener('click', ev => { ev.stopPropagation(); e.querySelectorAll('.ox').forEach(x => x.remove()); const m = document.createElement('div'); m.className = 'ox ' + (ok ? 'o' : 'x'); e.appendChild(m); sfx(ok ? 'chime' : 'no'); }); return e; },
+    // 영상: 그 장에 들어올 때만 불러오고 나가면 비움. 자막은 [시작 초, 끝 초, 문장]
+    video(src, o) {
+      const e = base('frame vbox', o); e.addEventListener('click', ev => ev.stopPropagation());
+      const v = document.createElement('video'); v.dataset.src = src; v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; e.appendChild(v);
+      if (o.subs) { const sb = document.createElement('div'); sb.className = 'vsub'; e.appendChild(sb); let on = -2;
+        v.addEventListener('timeupdate', () => { const t = v.currentTime, i = o.subs.findIndex(x => t >= x[0] && t < x[1]); if (i === on) return; on = i; sb.textContent = i < 0 ? '' : o.subs[i][2]; sb.classList.toggle('on', i >= 0); }); }
+      ['play', 'pause', 'ended'].forEach(k => v.addEventListener(k, () => setBgm()));
+      return e;
+    },
     // 게임 창: 그 장에 들어올 때만 불러오고 나가면 비움(메모리 쌓임 없음)
     frame(href, o) { const e = base('frame', o); const f = document.createElement('iframe'); f.dataset.src = href; f.allow = 'autoplay; fullscreen'; f.title = '게임'; e.appendChild(f); return e; },
     link(t, href, o) { const e = H_.paper(null, o); e.style.cursor = 'pointer'; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; a.style.cssText = 'color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;width:100%;height:100%'; e.appendChild(a); return e; },
@@ -199,9 +209,11 @@
     if (old && old !== slides[n]) { old.classList.remove('on', 'enter'); old.classList.add('leaving'); setTimeout(() => { old.classList.remove('leaving'); resetSlide(old); }, 420); }
     if (old && old !== slides[n]) old.querySelectorAll('.cqdone').forEach(e => e.classList.remove('done'));
     if (old && old !== slides[n]) old.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; });
+    if (old && old !== slides[n]) old.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
     stopVoice(); if (old && old !== slides[n]) old.querySelectorAll('.ox').forEach(e => e.remove());
     idx = n; const s = slides[idx];
     s.querySelectorAll('iframe').forEach(f => { if (f.src !== f.dataset.src) f.src = f.dataset.src; });
+    s.querySelectorAll('video').forEach(v => { if (!v.getAttribute('src')) v.src = v.dataset.src + V; v.muted = muted; v.currentTime = 0; v.play().catch(() => {}); });
     resetSlide(s); s.classList.add('on', 'enter');
     step = 0; reveal(s, 0);
     if (from === 'back') { for (let k = 1; k <= s._max; k++) { step = k; reveal(s, k); } }
@@ -225,7 +237,7 @@
   // ---------- 인물 목소리(말풍선) · 배경음악: 오디오 요소를 하나씩만 만들어 다시 씀 ----------
   let voT = 0; const voEl = new Audio(); voEl.preload = 'none';
   const bgm = new Audio('audio/bgm.mp3' + V); bgm.loop = true; bgm.preload = 'none'; let musicOn = true, bgmVol = 0.14;
-  const setBgm = () => { const inQuiz = !!(slides[idx] && slides[idx].querySelector('iframe')); bgm.volume = voEl.paused ? bgmVol : bgmVol * 0.35; if (musicOn && !inQuiz) { if (bgm.paused) bgm.play().catch(() => {}); } else bgm.pause(); };
+  const setBgm = () => { const inQuiz = !!(slides[idx] && slides[idx].querySelector('iframe, video')); bgm.volume = voEl.paused ? bgmVol : bgmVol * 0.35; if (musicOn && !inQuiz) { if (bgm.paused) bgm.play().catch(() => {}); } else bgm.pause(); };
   voEl.addEventListener('play', setBgm); voEl.addEventListener('ended', setBgm); voEl.addEventListener('pause', setBgm);
   let vqNow = [];
   function voice(list) { if (muted) return; vqNow = list.slice(); playNext(); }
@@ -322,7 +334,7 @@
         else if (e.key === 'm' || e.key === 'M') toggleMute();
       });
       const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
-      const toggleMute = () => { muted = !muted; if (muted) stopVoice(); document.getElementById('bMute').textContent = muted ? '소리 켜기' : '소리 끄기'; };
+      const toggleMute = () => { muted = !muted; if (muted) stopVoice(); document.querySelectorAll('video').forEach(v => { v.muted = muted; }); document.getElementById('bMute').textContent = muted ? '소리 켜기' : '소리 끄기'; };
       document.getElementById('bPrev').onclick = prev; document.getElementById('bNext').onclick = next;
       document.getElementById('bFs').onclick = toggleFs; document.getElementById('bMute').onclick = toggleMute;
       const bM = document.getElementById('bMusic');

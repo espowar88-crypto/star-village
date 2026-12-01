@@ -7,6 +7,13 @@
   // 지난 시간
   T.section(0, '지난 시간에 만난 친구', 'card_friend.webp');
   T.slide('kraft', h => {
+    T.head(h, 0, '지난 이야기');
+    h.photo('st_grey.webp', { x: 110, y: 200, w: 820, h: 470, r: -2, cap: '별이 떨어진 마을', capfs: 44, tape: 'tl tr', step: 1, snd: 'pop' });
+    h.photo('st_party.webp', { x: 990, y: 200, w: 820, h: 470, r: 2, cap: '별이 다시 빛나는 마을', capfs: 44, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
+    h.doo('arrow', { x: 860, y: 400, w: 160, h: 90, color: 'ink', sw: 9, step: 2 });
+    h.paper('모두가 편한 방법을 찾으면<br>별이 다시 하늘로 올라가요', { x: 360, y: 800, w: 1200, h: 200, r: -1, bg: 'butter', fs: 58, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+  });
+  T.slide('kraft', h => {
     T.head(h, 0, '친구마다 편한 방법이 달랐어요');
     C.FRIENDS.forEach(([k, nm, , , , c], i) => h.photo('pt_' + k + '.webp', { x: 150 + i * 420, y: 190, w: 360, h: 500, r: [-3, 2, -2, 3][i], contain: true, cap: nm, capfs: 52, caph: 86, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
     [['도와줄까?', 'red', 'pink'], ['기다려요', 'orange', 'butter'], ['친구 방법으로', 'green', 'mint']].forEach(([t, c, bg], i) =>
@@ -131,6 +138,45 @@
       h.stk(b, { x: x + 500, y: y + 25, w: 280, h: 250, step: st, anim: 'pop' });
     });
     h.paper('바꾸면 모두 함께할 수 있어요', { x: 380, y: 880, w: 1160, h: 140, r: -1, bg: 'butter', fs: 64, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+  });
+  // 12/1 선생님: 마을이 바뀌면 스스로 해요 · 바뀐 마을 · 도와줘 · 전하는 말 · 엔딩 영상
+  T.slide('kraft', h => {
+    T.head(h, 6, '마을이 바뀌면 혼자 할 수 있어요');
+    h.photo('pt_haesol.webp', { x: 140, y: 200, w: 520, h: 780, r: -3, contain: true, cap: '해솔', capfs: 60, caph: 96, tape: 'tc', step: 1, snd: 'pop' });
+    h.photo('acc_block.png', { x: 1120, y: 220, w: 640, h: 440, r: 2, contain: true, cap: '노란 점자블록 길', capfs: 48, tape: 'tc', step: 1, anim: 'rise' });
+    h.say('노란 길이 뒷문까지 이어졌네.<br>이제 나도 혼자 갈 수 있어!', { x: 700, y: 700, w: 820, h: 250, fs: 50, dir: 'l', step: 2, snd: 'pop', anim: 'pop', vo: 'TD04_haesol_03' });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 6, '마을이 이렇게 바뀌었어요');
+    C.Q.slice(1).forEach(([, , im, nm], i) => {
+      const row = i < 5 ? 0 : 1, col = row ? i - 5 : i, n = row ? 4 : 5, w = 320, gap = 40, x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
+      h.photo(im, { x: x0 + col * (w + gap), y: 180 + row * 360, w, h: 320, r: [-2, 1.5, -1, 2, -1.5][col], contain: true, cap: nm, capfs: nm.length > 8 ? 30 : 38, caph: 70, tape: 'tc', step: row + 1, snd: col === 0 ? 'pop' : undefined, anim: 'drop' });
+    });
+    h.paper('모두 마을 사람들이 함께 찾은 방법이에요', { x: 360, y: 920, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 6, '나도 도와줘 하고 말해요');
+    h.stk('pt_gil.webp', { x: 140, y: 210, w: 300, h: 300, step: 1, snd: 'pop', anim: 'pop' });
+    h.say('모를 땐 이렇게 말해도 돼.<br>도와줘.', { x: 470, y: 210, w: 640, h: 240, fs: 52, dir: 'l', step: 1, anim: 'pop', vo: 'HM02_gil_10' });
+    h.photo('pt_hero.webp', { x: 150, y: 540, w: 300, h: 460, r: -2, contain: true, tape: 'tc', step: 2, anim: 'rise' });
+    h.say('누리야, 도와줘.<br>미끄러운 곳을 모르겠어.', { x: 480, y: 600, w: 680, h: 240, fs: 50, dir: 'l', step: 2, snd: 'pop', anim: 'pop', vo: 'HM02_hero_11' });
+    h.photo('pt_nuri.webp', { x: 1260, y: 330, w: 480, h: 600, r: 2.5, contain: true, cap: '누리', capfs: 52, caph: 86, tape: 'tc', step: 2, anim: 'slideR' });
+    h.paper('누구나 돕고, 누구나 도움을 받아요', { x: 1180, y: 190, w: 640, h: 120, r: -2, bg: 'mint', color: 'green', fs: 44, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 6, '별의 스펙트럼이 전하는 말');
+    [['사람마다 편한 방법이 달라요', 'cream'], ['마을을 바꾸면 모두 함께해요', 'butter'], ['도와줄까? 묻고, 대답을 기다려요', 'cream'], ['대신 하지 않고 친구 방법으로 해요', 'butter'], ['나도 도와줘 하고 말해요', 'cream']].forEach(([t, bg], i) => {
+      h.num(i + 1, { x: 300, y: 200 + i * 162, step: i < 3 ? 1 : 2, bg: 'ink', anim: 'pop' });
+      h.paper(t, { x: 410, y: 186 + i * 162, w: 1200, h: 116, r: [-1, 1, -0.5, 1, -1][i], bg, fs: 56, torn: true, align: 'left', pad: 40, step: i < 3 ? 1 : 2, snd: i === 0 || i === 3 ? 'pop' : undefined, anim: 'slideR' });
+    });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 6, '별빛이 돌아온 마을');
+    ['st_end1.webp', 'st_end2.webp', 'st_end3.webp', 'st_end4.webp'].forEach((im, i) => h.photo(im, { x: 130 + (i % 2) * 860, y: 180 + Math.floor(i / 2) * 420, w: 800, h: 400, r: [-2, 1.5, 1, -1.5][i], tape: 'tc', step: i < 2 ? 1 : 2, snd: i % 2 ? undefined : 'pop', anim: 'rise' }));
+  });
+  T.slide('kraft', h => {
+    T.head(h, 6, '마지막 이야기');
+    h.video('video/ending.mp4', { x: 250, y: 190, w: 1420, h: 820, r: 0 });
   });
   T.slide('cork', h => {
     T.head(h, 6, '우리는 모두 별의 아이');
