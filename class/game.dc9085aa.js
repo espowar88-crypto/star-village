@@ -9767,14 +9767,14 @@ G.pxa = (() => {
     const use = (s) => { if (cur === s.url) return; cur = s.url; el.style.backgroundImage = `url("${s.url}")`; el.style.setProperty('--n', s.n); };
     const A = {
       el,
-      idle() { const s = strip(id, 'idle'); if (!s) return A; use(s); el.classList.remove('once'); el.style.animationTimingFunction = `steps(${s.n - 1}, jump-none)`; el.style.setProperty('--d', '1.6s'); void el.offsetWidth; el.classList.add('loop'); return A; },
+      idle() { const s = strip(id, 'idle'); if (!s) return A; use(s); el.classList.remove('once'); el.style.animationTimingFunction = `steps(${s.n}, jump-none)`; el.style.setProperty('--d', '1.6s'); void el.offsetWidth; el.classList.add('loop'); return A; },
       frame(act, i) { const s = strip(act === 'idle' ? id : id, act); use(s); el.classList.remove('loop', 'once'); el.style.backgroundPosition = pos(s.n, Math.min(s.n - 1, Math.round(i * (s.n - 1) / 8))); return A; },   // i는 옛 9칸 기준(0~8)
       range(act, a, b, dur) { const s = strip(id, act); use(s); el.classList.remove('loop', 'once'); const A0 = Math.round(a * (s.n - 1) / 8), B0 = Math.round(b * (s.n - 1) / 8);
         return G.tween(0, 1, dur, (q) => { el.style.backgroundPosition = pos(s.n, A0 + Math.min(B0 - A0, Math.floor(q * (B0 - A0 + 1)))); }, 'lin'); },
       play(act, p = {}) {
         if (G.reduced()) { A.frame(act, 8); return Promise.resolve(); }
         const s = strip(id, act), dur = p.dur || (s.n >= 16 ? 1.4 : 1.1); use(s); busy = true;
-        el.classList.remove('loop', 'once'); el.style.backgroundPosition = ''; el.style.animationTimingFunction = `steps(${s.n - 1}, jump-none)`; el.style.setProperty('--d', dur + 's'); void el.offsetWidth; el.classList.add('once');
+        el.classList.remove('loop', 'once'); el.style.backgroundPosition = ''; el.style.animationTimingFunction = `steps(${s.n}, jump-none)`; el.style.setProperty('--d', dur + 's'); void el.offsetWidth; el.classList.add('once');
         return G.wait(dur + 0.05).then(() => { busy = false; if (!el.isConnected || p.hold) return; if (strip(id, 'idle')) A.idle(); });
       },
     };
@@ -18766,7 +18766,7 @@ G.s8 = (() => {
     el.classList.remove('ask'); void el.offsetWidth; if (k !== 'idle') el.classList.add('ask');
     if (G.reduced() || !el.animate) { el.style.backgroundPosition = k === 'idle' ? '0 0' : `${last}px 0`; return; }
     el.style.backgroundPosition = k === 'idle' ? '0 0' : `${last}px 0`;
-    el._an = el.animate([{ backgroundPosition: '0px 0' }, { backgroundPosition: `${last}px 0` }], k === 'idle' ? { duration: 1600, iterations: Infinity, easing: `steps(${s.n - 1}, jump-none)` } : { duration: 520, easing: `steps(${s.n - 1}, jump-none)` });
+    el._an = el.animate([{ backgroundPosition: '0px 0' }, { backgroundPosition: `${last}px 0` }], k === 'idle' ? { duration: 1600, iterations: Infinity, easing: `steps(${s.n}, jump-none)` } : { duration: 520, easing: `steps(${s.n}, jump-none)` });
   }
 
   // ---- P8-1·P8-5 수어 따라 하기(공통 틀 G.p4.signs, 꾸밈은 고리 SKIN8). 어렵게는 낱말 둘 가운데 지금 맞는 손 그림을 먼저 고름 ----
@@ -22601,7 +22601,7 @@ G.cq = (() => {
     { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: false, line: '젖은 다리 위에 매트를 깔아요. 웅덩이 모양에 맞게 돌려서 놓아요.', got: '미끄럽지 않은 매트', open: () => G.s5.mats() },
     { n: 6, star: '속도의 별', who: 'maru', place: 's6wait', short: false, acc: 'timetable', line: '기차가 언제 오는지 그림으로 보면 쉬워요. 그림 시간표를 맞춰요.', got: '그림 시간표', open: () => G.s6.tablePz() },
     { n: 6, star: '속도의 별', who: 'maru', place: 's6cross', short: true, acc: 'snail', line: '사람마다 걷는 빠르기가 달라요. 모두 다 건널 수 있게 초록불을 늘려요.', got: '넉넉한 신호등', open: () => G.s6.signalPz() },
-    { n: 7, star: '생각의 별', who: 'daon', place: 's7mill', short: true, acc: 'guide7', line: '다온이는 긴 글보다 그림이 쉬워요. 글로만 쓴 길 안내를 그림으로 바꿔요.', got: '그림 안내판', open: () => G.pzf.run('ped7') },
+    { n: 7, star: '생각의 별', who: 'daon', place: 's7mill', short: true, acc: 'guide7', line: '다온이는 긴 글보다 그림이 쉬워요. 글로만 쓴 길 안내를 그림으로 바꿔요.', got: '그림 안내판', open: () => { fixPed7(); return G.pzf.run('ped7'); } },
     { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: false, acc: 'sign8', line: '나루는 손으로 말해요. 수어 인사를 따라 해 봐요.', got: '수어 인사 표지', open: () => G.p4.signs([['sign_hello', 'WD03_sign_01'], ['sign_thanks', 'WD03_sign_02'], ['sign_together', 'WD03_sign_03']], 'WD03_rumi_31') },
     { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: true, acc: 'boat8', line: '나루는 손 신호로 길을 알려 줘요. 나루의 손을 보고 배를 몰아요.', got: '두 마을을 잇는 뱃길', open: () => G.s8.pz.boatPz() },
     { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: false, line: '우리 학교에서는 누가 도와줄까요? 도와주는 사람과 자리를 골라요.', got: '우리 학교 도움 지도', open: () => G.s9.pz.schoolPz('who') },
@@ -22635,7 +22635,10 @@ G.cq = (() => {
 .cq-dots{display:flex;gap:calc(var(--u)*12);margin-top:calc(var(--u)*9)}
 .cq-dots i{width:calc(var(--u)*23);height:calc(var(--u)*23);border-radius:50%;background:#D9C9A3;display:block}
 .cq-dots i.d{background:#F2B544}.cq-dots i.c{background:#7A4526}
-.cq-list{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*17) calc(var(--u)*38);text-align:left;font-size:calc(var(--u)*38)}
+.cq-list{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*12);font-size:calc(var(--u)*40);line-height:1.3}
+.cq-end p{line-height:1.35}
+.cq-end .cq-list div b{margin-right:calc(var(--u)*14)}
+#game.cq #world > .world{z-index:0}
 .cq-list div b{color:#FFE27A;font-weight:400}
 .cq-in{animation:cqin .4s steps(4,end) both}@keyframes cqin{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,0)}}
 .reduce .cq-in{animation:none}
@@ -22664,10 +22667,21 @@ G.cq = (() => {
   // 별 묶음 받기(웹 주소판): 지금 별 것을 기다리고, 다음 별 것은 뒤에서
   const pack = async (n, msg, onP) => { if (!G.packs || !window.PACKS) return; try { await G.packs.get(n, onP); } catch (_) { } void msg; };
 
+  // 12/1 발표 검수: 별 7 화살표 팻말 방향이 헷갈림. 화살표 그림은 늘 「아래에서 올라오는 길」 기준(↰·↱)이라,
+  //  오른쪽으로 가다 꺾는 갈림길(가·다)에 놓으면 그 자리 들어오는 방향에 맞게 90도 돌려 보여 줌(지도에서 실제 가는 방향). 정답·조작은 그대로
+  function fixPed7() {
+    const P = window.PZ_PAGES && window.PZ_PAGES.ped7; if (!P || !P.html || P.cqFix) return;
+    const R = [["{k:'A',xy:[452,390]}", "{k:'A',xy:[452,390],rot:90}"], ["{k:'C',xy:[695,212]}", "{k:'C',xy:[695,212],rot:90}"],
+      ["c.el.classList.add('in');log('chime2');", "c.el.classList.add('in');if(c.el.firstChild)c.el.firstChild.style.transform=s.rot?'rotate('+s.rot+'deg)':'';log('chime2');"],
+      ["c.el.classList.remove('in');}", "c.el.classList.remove('in');if(c.el.firstChild)c.el.firstChild.style.transform='';}"]];
+    if (!R.every(([a]) => P.html.split(a).length === 2)) { console.warn('수업판 ped7 화살표 고침을 못 함(판이 바뀜)'); return; }
+    let h = P.html; for (const [a, b] of R) h = h.replace(a, b); P.html = h; P.cqFix = true;
+  }
   // 12/1 선생님: 첫 화면은 게임과 같은 별의 스펙트럼 로고 화면(G.titleBook), [문제 풀기]를 누르면 시작. 모든 문제 어려움(?lv로만 바꿈)
   C.start = () => {
     style(); G.flow.reset(); G.screen = 'title'; G.st = null;
     G.save.write = () => { };   // 수업판은 저장하지 않음
+    fixPed7();
     const lv = QS.get('lv'); G.settings.level = /^(easy|normal|hard)$/.test(lv || '') ? lv : 'hard';   // 이번 판에만(설정 저장은 안 바꿈)
     const ov = G.$('#overlay'); let long = false;
     G.titleBook(ov, (mode) => go(ov, long));
