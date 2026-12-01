@@ -190,7 +190,7 @@
     h.stk('pt_hero.webp', { x: 150, y: 200, w: 420, h: 820, step: 1, snd: 'pop', anim: 'slideL' });
     h.stk('pt_lumi.webp', { x: 560, y: 220, w: 260, h: 240, step: 1, anim: 'pop', loop: 'bob' });
     h.paper('먼저 괜찮아? 하고<br>물어 주는 사람은', { x: 880, y: 230, w: 900, h: 250, r: -2, bg: 'lilac', color: 'purple', fs: 66, torn: true, tape: 'tl tr', step: 1, anim: 'slideR' });
-    h.ransom('누구나 별의 아이예요', { x: 880, y: 600, w: 1000, fs: 92, step: 2, snd: 'chime' });
+    h.ransom('누구나 별의 아이예요', { x: 860, y: 600, w: 1040, fs: 78, step: 2, snd: 'chime' });
     h.doo('star', { x: 1650, y: 820, w: 140, h: 140, color: 'butter', fill: '#ffe59a', sw: 6, step: 2 });
   });
   C.praise(T, 'card_together.webp', '모두가 편한 마을을 만들었어요');

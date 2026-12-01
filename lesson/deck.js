@@ -105,7 +105,10 @@
         let f; do { f = Math.floor(rnd() * MIX.length); } while (f === lastF); lastF = f;
         s.style.fontFamily = MIX[f][0] + ', Jua, sans-serif';
         s.style.fontSize = (o.fs || 110) * MIX[f][1] * (0.9 + rnd() * 0.2) + 'px';
-        s.style.transform = `rotate(${(rnd() - 0.5) * 12}deg) translateY(${(rnd() - 0.5) * 10}px)`;
+        const rr = (rnd() - 0.5) * 12, ty = (rnd() - 0.5) * 10;
+        s.style.transform = `rotate(${rr}deg) translateY(${ty}px)`;
+        // 12/1 콜라주 레퍼런스: 스톱모션처럼 글자가 제자리에서 툭툭 바뀜(CSS만, 타이머 없음)
+        s.style.setProperty('--rr', rr.toFixed(1) + 'deg'); s.style.setProperty('--ty', ty.toFixed(1) + 'px'); s.style.animationDelay = (-rnd() * 0.9).toFixed(2) + 's';
         e.appendChild(s);
       });
       return e;

@@ -9,7 +9,7 @@
   C.FRIENDS = [
     ['haesol', '해솔', '나는 손으로 읽고<br>귀로 들어요', 'board_after.webp', '점자와 소리 게시판', 'teal', '작은 소리도 잘 들어요'],
     ['miru', '미루', '나는 큰 소리가<br>힘들어요', 'guide_rest.webp', '헤드폰과 쉬는 자리', 'purple', '소리를 잘 구별해요'],
-    ['harang', '하랑', '나는 그림 카드로<br>말해요', 'card_hi.webp', '그림 카드', 'orange', '그림으로 길을 잘 알려 줘요'],
+    ['harang', '하랑', '나는 그림 카드로<br>말해요', 'card_yes.webp', '그림 카드', 'orange', '그림으로 길을 잘 알려 줘요'],
     ['nuri', '누리', '나는 휠체어를 타고<br>다녀요', 'guide_ramp.webp', '경사로', 'blue', '마을 지도를 잘 그려요'],
   ];
   C.F8 = [['haesol', '해솔', 'teal'], ['miru', '미루', 'purple'], ['harang', '하랑', 'orange'], ['nuri', '누리', 'blue'], ['suhyeon', '수현', 'red'], ['maru', '마루 할머니', 'pinkd'], ['daon', '다온', 'green'], ['naru', '나루', 'blue']];
@@ -54,7 +54,7 @@
 
   C.cover = (T, o) => T.slide('kraft', h => {
     h.photo('map.webp', { x: 1120, y: 110, w: 720, h: 500, r: 4, tape: 'tl br', cap: '별이 사라진 마을', capfs: 40, anim: 'drop' });
-    h.paper(o.kicker + (C.SP ? '' : '  |  일반학교'), { x: 110, y: 110, w: 640, h: 80, r: -2, bg: 'white', fs: 36, color: 'purple', torn: true, tape: 'tl', anim: 'slideL' });
+    h.paper(o.kicker + (C.SP ? '' : '  |  일반학교'), { x: 110, y: 110, w: C.SP ? 640 : 820, h: 80, r: -2, bg: 'white', fs: 36, color: 'purple', torn: true, tape: 'tl', anim: 'slideL' });
     h.ransom(o.t1, { x: 100, y: 250, w: 900, fs: 140, anim: 'fade' });
     h.ransom(o.t2, { x: 100, y: 440, w: 1040, fs: o.t2fs || 110, anim: 'fade', bgs: ['#ddd5f7', '#fffdf7', '#ffe59a', '#c4e2f4', '#f9c9cb', '#cdeed9', '#fffdf7', '#ddd5f7'] });
     h.paper(o.sub, { x: 120, y: 690, w: 620, h: 96, r: 1.5, bg: 'butter', fs: 48, color: '#9a5a00', torn: true });

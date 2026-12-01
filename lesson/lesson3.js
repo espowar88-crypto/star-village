@@ -15,7 +15,7 @@
   });
 
   // 시작: 친구들은 자기 방법을 알아요
-  T.section(0, '편한 방법은 사람마다 달라요', 'card_friend.webp');
+  T.section(0, '사람마다 달라요', 'card_friend.webp');
   T.slide('kraft', h => {
     T.head(h, 0, SP ? '친구들은 자기 방법을 말해요' : '사람마다 편한 방법이 달라요');
     C.FRIENDS.forEach(([k, nm, , , how, c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 190, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm + ': ' + how, capfs: how.length > 6 ? 30 : 36, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
@@ -24,7 +24,7 @@
 
   if (SP) {
     // 활동 1: 나는 이렇게 하면 편해요
-    T.section(1, '나는 이렇게 하면 편해요', 'card_me.webp');
+    T.section(1, '나에게 편한 방법', 'card_me.webp');
     C.answerWays(T, 1, '해솔!', 'a_haesol');
     waysBoard(1, '나는 어떻게 하면 편할까요?', '골라서 말해요: 나는 (   ) 하면 편해요');
     T.slide('kraft', h => {
@@ -56,7 +56,7 @@
     help('미끄러운 곳을 몰라요', 'acc_flag.png', '어디가 미끄러울까?', '누리야, 도와줘.<br>미끄러운 곳을 모르겠어.', 'HM02_hero_11');
 
     // 활동 3: 괜찮아도 말할 수 있어요
-    T.section(3, '괜찮아요도 내 말이에요', 'card_okay.webp');
+    T.section(3, '괜찮아도 내 말', 'card_okay.webp');
     T.slide('kraft', h => {
       T.head(h, 3, '혼자 하고 싶을 때');
       h.photo('pt_nuri.webp', { x: 130, y: 190, w: 480, h: 680, r: -3, contain: true, cap: '누리', capfs: 56, caph: 90, tape: 'tc' });
@@ -101,7 +101,7 @@
   }
 
   // 활동 3(일반)·마지막 활동(특수): 짝과 서로 묻기
-  T.section(SP ? 3 : 3, SP ? '짝에게 물어봐요' : '나도 말하고, 친구에게 물어요', 'card_you.webp');
+  T.section(SP ? 3 : 3, SP ? '짝에게 물어봐요' : '서로 물어봐요', 'card_you.webp');
   if (!SP) {
     T.slide('kraft', h => {
       T.head(h, 3, '도움을 요청하는 것도 좋아요');
@@ -126,7 +126,7 @@
     h.stk('pt_hero.webp', { x: 150, y: 200, w: 420, h: 820, step: 1, snd: 'pop', anim: 'slideL' });
     h.stk('pt_lumi.webp', { x: 560, y: 220, w: 260, h: 240, step: 1, anim: 'pop' });
     h.paper('먼저 괜찮아? 하고<br>물어 주는 사람은', { x: 880, y: 230, w: 900, h: 250, r: -2, bg: 'lilac', color: 'purple', fs: 66, torn: true, tape: 'tl tr', step: 1, anim: 'slideR' });
-    h.ransom('누구나 별의 아이예요', { x: 880, y: 600, w: 1000, fs: 92, step: 2, snd: 'chime' });
+    h.ransom('누구나 별의 아이예요', { x: 860, y: 600, w: 1040, fs: 78, step: 2, snd: 'chime' });
   });
   C.praise(T, SP ? 'card_me.webp' : 'card_together.webp', SP ? '나에게 편한 방법을 말했어요' : '서로의 방법을 묻고 존중했어요');
   DECK.run();
