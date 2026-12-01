@@ -22639,7 +22639,11 @@ G.cq = (() => {
 .cq-list div b{color:#FFE27A;font-weight:400}
 .cq-in{animation:cqin .4s steps(4,end) both}@keyframes cqin{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,0)}}
 .reduce .cq-in{animation:none}
-#world .cq-off{opacity:0!important}#world .cq-on{transition:opacity 1.4s steps(7,end)}`;
+#world .cq-off{opacity:0!important}
+.cq-lv{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);display:flex;gap:calc(var(--u)*10);align-items:center;background:rgba(29,34,56,.72);color:#FBF3DF;padding:calc(var(--u)*10) calc(var(--u)*16);border-radius:calc(var(--u)*14);font-size:calc(var(--u)*30);z-index:20;opacity:0;pointer-events:none;transition:opacity .6s}
+.title-screen.done .cq-lv{opacity:1;pointer-events:auto}
+.cq-lv button{font-family:var(--f-body);font-size:calc(var(--u)*30);padding:calc(var(--u)*8) calc(var(--u)*18);border:calc(var(--u)*4) solid #7A4526;background:#FBF3DF;color:#3B2010;border-radius:calc(var(--u)*10);cursor:pointer}
+.cq-lv button.on{background:#FFE27A;box-shadow:0 0 0 calc(var(--u)*4) #FFF6D6}#world .cq-on{transition:opacity 1.4s steps(7,end)}`;
   const style = () => { if (!document.getElementById('cq-css')) { const s = document.createElement('style'); s.id = 'cq-css'; s.textContent = CSS; document.head.appendChild(s); } };
   const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
   const face = (who) => { const P = G.D.portraits && (G.D.portraits[who] || G.D.portraits.lumi); return P && P.img ? G.asset(P.img) : ''; };   // 대화 얼굴 그림(일러스트)
@@ -22670,6 +22674,14 @@ G.cq = (() => {
     const sb = ov.querySelector('.t-start'), cb = ov.querySelector('.t-cont');
     const name = (b, t) => { if (b) { b.textContent = t; b.setAttribute('aria-label', t); } };
     name(sb, '문제 풀기');
+    // 12/1 선생님: 난이도는 고를 수 있게, 기본은 어려움. 제목 화면 오른쪽 아래 작은 단추 줄(메뉴가 뜰 때 함께 보임)
+    const tsc = ov.querySelector('.title-screen');
+    if (tsc) {
+      const row = G.el('div', 'cq-lv', tsc); G.el('span', '', row, '문제 단계');
+      const paint = () => row.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === G.settings.level; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      for (const [v, t] of [['easy', '쉽게'], ['normal', '보통'], ['hard', '어렵게']]) { const b = G.btn('', t, row, () => { G.settings.level = v; paint(); G.audio.sfx('sfx_tap', 0.4); }, '문제 단계 ' + t); b.dataset.v = v; }
+      paint();
+    }
     if (cb) {
       if (seg) cb.remove();
       else { name(cb, `길게 풀기 (${STOPS.length}문제)`); cb.classList.remove('off'); cb.addEventListener('click', () => { long = true; }, true); }   // 메뉴 go보다 먼저 길게 표시
