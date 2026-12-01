@@ -44,16 +44,16 @@
       h.say('모를 땐 이렇게 말해도 돼.<br>도와줘.', { x: 560, y: 230, w: 760, h: 260, fs: 60, dir: 'l', step: 1, anim: 'pop', vo: 'HM02_gil_10' });
       h.paper('도와줘 + 무엇이 어려운지', { x: 400, y: 700, w: 1120, h: 160, r: -1, bg: 'butter', fs: 66, torn: true, tape: 'tl tr', step: 2, snd: 'chime', anim: 'pop' });
     });
-    const help = (title, pic, prob, line, vo) => T.slide('kraft', h => {
+    const help = (title, pic, prob, line, vo, who) => T.slide('kraft', h => {
       T.head(h, 2, title);
       h.photo(pic, { x: 130, y: 190, w: 640, h: 520, r: -2, contain: true, cap: prob, capfs: 50, caph: 96, tape: 'tc' });
       h.paper('뭐라고 말할까요?', { x: 860, y: 220, w: 860, h: 150, r: 1.5, bg: 'cream', fs: 64, torn: true, tape: 'tc', nudge: 1 });
-      h.stk('pt_hero.webp', { x: 860, y: 460, w: 280, h: 520, step: 1, anim: 'slideL' });
-      h.say(line, { x: 1170, y: 500, w: 680, h: 260, fs: 52, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo });
+      h.stk(who, { x: 860, y: 460, w: 280, h: 520, step: 1, anim: 'slideL' });
+      h.say(line, { x: 1170, y: 470, w: 700, h: 300, fs: 46, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo });
       h.paper('잘했어요. 도움을 말했어요', { x: 1170, y: 820, w: 680, h: 120, r: -1, bg: 'mint', color: 'green', fs: 48, torn: true, step: 2, snd: 'chime', anim: 'pop' });
     });
-    help('글이 너무 길어요', 'i7_guide_longtext.webp', '글이 너무 길어요', '다온아, 도와줘.<br>글이 너무 길어.', 'IA02_hero_02');
-    help('미끄러운 곳을 몰라요', 'acc_flag.png', '어디가 미끄러울까?', '누리야, 도와줘.<br>미끄러운 곳을 모르겠어.', 'HM02_hero_11');
+    help('미루: 상자가 잠겼어요', 'st_restbox.webp', '쉼터 물건이 상자 안에', '혹시 나를 좀 도와줄래?<br>쉼터 물건이<br>상자에 잠겨 있어.', 'SD04_miru_05', 'pt_miru.webp');
+    help('누리: 아래가 안 보여요', 'st_scope.webp', '난간에 가려 안 보여요', '내 자리에서는 난간에 가려서<br>저 아래가 안 보여.<br>같이 찾아 줄래?', 'TD04_nuri_20', 'pt_nuri.webp');
 
     // 활동 3: 괜찮아도 말할 수 있어요
     T.section(3, '괜찮아도 내 말', 'card_okay.webp');
