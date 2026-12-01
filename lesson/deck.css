@@ -12,8 +12,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #3b2f25; f
 /* 바탕: 크라프트지 / 코르크 */
 .slide { position: absolute; inset: 0; display: none; }
 .slide.on, .slide.leaving { display: block; }
-.bg-kraft { background: var(--kraft) url(img/bg_kraft.webp) center / cover no-repeat; }
-.bg-cork { background: #b98b5c url(img/bg_cork.webp) center / cover no-repeat; }
+.bg-kraft { background: var(--kraft) url(img/bg_kraft.webp?v=2) center / cover no-repeat; }
+.bg-cork { background: #b98b5c url(img/bg_cork.webp?v=2) center / cover no-repeat; }
 .bg-paper { background-color: #f3ead8;
   background-image: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.5), rgba(120,90,50,.18) 100%), var(--noise); background-size: 100% 100%, 300px 300px; }
 
@@ -49,8 +49,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #3b2f25; f
 /* 마스킹테이프 */
 .tape { position: absolute; width: 150px; height: 44px; background: rgba(240,226,180,.82); box-shadow: 0 2px 4px rgba(0,0,0,.12);
   clip-path: polygon(3% 8%, 10% 0, 20% 10%, 30% 2%, 42% 9%, 55% 0, 66% 8%, 78% 1%, 90% 9%, 97% 2%, 100% 50%, 96% 94%, 86% 100%, 74% 92%, 62% 100%, 50% 93%, 38% 100%, 26% 92%, 14% 100%, 4% 93%, 0 50%);
-  background: url(img/tape_cream.webp) center / 120% 160%; opacity: .9; z-index: 3; }
-.tape.blue { background-image: url(img/tape_blue.webp); } .tape.pink { background-image: url(img/tape_pink.webp); } .tape.mint { background-image: url(img/tape_mint.webp); }
+  background: url(img/tape_cream.webp?v=2) center / 120% 160%; opacity: .9; z-index: 3; }
+.tape.blue { background-image: url(img/tape_blue.webp?v=2); } .tape.pink { background-image: url(img/tape_pink.webp?v=2); } .tape.mint { background-image: url(img/tape_mint.webp?v=2); }
 /* 폴라로이드 */
 .photo { background: #fffdf7; padding: 16px 16px 0; box-shadow: 0 14px 26px rgba(50,30,10,.32), 0 2px 5px rgba(50,30,10,.2); display: flex; flex-direction: column; }
 .photo .img { flex: 1; background-size: cover; background-position: center; border: 1px solid rgba(0,0,0,.08); }

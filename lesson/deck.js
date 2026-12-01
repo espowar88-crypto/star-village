@@ -23,7 +23,8 @@
   const PAL = { cream: '#fcf8ee', butter: '#ffe59a', pink: '#f9c9cb', sky: '#c4e2f4', mint: '#cdeed9', lilac: '#ddd5f7', coral: '#f6b19e', white: '#fffdf7' };
   const COL = { ink: '#2b3a55', red: '#d64545', green: '#2e9a58', blue: '#3a74c9', purple: '#6f5bd6', orange: '#e0791a', teal: '#0f8f80', pinkd: '#d9487a' };
   const col = c => COL[c] || PAL[c] || c;
-  const img = n => IMG + n;
+  const V = window.DV ? '?v=' + window.DV : '';   // 판 번호: 옛 저장본(서비스워커·캐시) 대신 새 파일을 받게
+  const img = n => IMG + n + V;
 
   // ---------- 조각 만들기 ----------
   let cur = null; // 지금 만드는 장
@@ -221,12 +222,12 @@
 
   // ---------- 인물 목소리(말풍선) · 배경음악: 오디오 요소를 하나씩만 만들어 다시 씀 ----------
   let voT = 0; const voEl = new Audio(); voEl.preload = 'none';
-  const bgm = new Audio('audio/bgm.mp3'); bgm.loop = true; bgm.preload = 'none'; let musicOn = true, bgmVol = 0.14;
+  const bgm = new Audio('audio/bgm.mp3' + V); bgm.loop = true; bgm.preload = 'none'; let musicOn = true, bgmVol = 0.14;
   const setBgm = () => { const inQuiz = !!(slides[idx] && slides[idx].querySelector('iframe')); bgm.volume = voEl.paused ? bgmVol : bgmVol * 0.35; if (musicOn && !inQuiz) { if (bgm.paused) bgm.play().catch(() => {}); } else bgm.pause(); };
   voEl.addEventListener('play', setBgm); voEl.addEventListener('ended', setBgm); voEl.addEventListener('pause', setBgm);
   let vqNow = [];
   function voice(list) { if (muted) return; vqNow = list.slice(); playNext(); }
-  function playNext() { const n = vqNow.shift(); if (!n) return; voEl.src = 'voice/' + n + '.mp3'; voEl.play().catch(() => {}); }
+  function playNext() { const n = vqNow.shift(); if (!n) return; voEl.src = 'voice/' + n + '.mp3' + V; voEl.play().catch(() => {}); }
   voEl.addEventListener('ended', () => { if (vqNow.length) voT = setTimeout(playNext, 250); });
   function stopVoice() { clearTimeout(voT); vqNow = []; if (!voEl.paused) voEl.pause(); }
 
