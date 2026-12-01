@@ -1,0 +1,113 @@
+// 1차시: 사람마다 편한 방법이 달라요 (초등 지적장애, 40분)
+(function () {
+  const C = COMMON;
+  const T = DECK.start([['시작', '#ff9f43'], ['오늘 공부', '#f0a500'], ['활동 1', '#3a74c9'], ['활동 2', '#0f8f80'], ['활동 3', '#2e9a58'], ['정리', '#d9487a'], ['다음 시간', '#5c6fd6']]);
+  C.cover(T, { kicker: '장애이해교육  |  별의 스펙트럼  |  1차시', t1: '사람마다', t2: '편한 방법이 달라요', t2fs: 80, sub: '마을 친구들을 만나요', pic: 'pt_hero.webp' });
+
+  // 시작
+  T.section(0, '별이 사라진 마을', 'pt_lumi.webp');
+  T.slide('kraft', h => {
+    T.head(h, 0, '별이 사라진 마을이에요');
+    h.photo('map.webp', { x: 120, y: 200, w: 1060, h: 720, r: -2, tape: 'tl tr', step: 1, snd: 'pop' });
+    h.paper('하늘의 별이<br>떨어졌어요', { x: 1270, y: 230, w: 520, h: 230, r: 3, bg: 'lilac', color: 'purple', fs: 60, torn: true, tape: 'tc', step: 1, anim: 'slideR' });
+    h.paper('친구들을 도와<br>별을 찾아요', { x: 1250, y: 540, w: 540, h: 230, r: -2, bg: 'butter', fs: 60, torn: true, tape: 'tc', step: 2, snd: 'pop', anim: 'slideR' });
+    h.stk('pt_lumi.webp', { x: 1470, y: 800, w: 230, h: 210, step: 2, anim: 'pop', loop: 'bob', snd: 'chime' });
+  });
+  T.slide('kraft', h => {
+    T.head(h, 0, '이 마을에 사는 친구들');
+    C.FRIENDS.forEach(([k, nm, , , , c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 210, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm, capfs: 56, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
+    h.paper('모두 자기에게 편한 방법이 있어요', { x: 360, y: 860, w: 1200, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+  });
+
+  // 오늘 공부
+  T.section(1, '오늘 공부할 내용', 'card_friend.webp');
+  T.slide('kraft', h => {
+    T.head(h, 1, '오늘은 이것을 공부해요');
+    h.paper('친구마다 편한 방법을 알고<br><b style="color:#d64545">도와줄까?</b> 하고 물어요', { x: 260, y: 190, w: 1400, h: 200, r: -1, bg: 'butter', fs: 62, torn: true, tape: 'tl tr', step: 1, snd: 'chime', anim: 'pop' });
+    T.three(h, [['마을 친구 만나기', 'card_friend.webp', 'blue', 'sky'], ['게임 퀴즈 풀기', 'pt_gil.webp', 'teal', 'mint'], ['도와줄까? 연습', 'card_ask.webp', 'green', 'cream']], { y: 460, h: 520, step: 2 });
+  });
+  C.answerWays(T, 1, '해솔!');
+  T.slide('kraft', h => {
+    T.head(h, 1, '도와줄 때 세 가지 약속');
+    T.three(h, [['도와줄까? 물어요', 'card_ask.webp', 'red', 'pink'], ['대답을 기다려요', 'card_wait.webp', 'orange', 'butter'], ['친구 방법으로 해요', 'card_together.webp', 'green', 'mint']], { steps: [1, 1, 2] });
+  });
+
+  // 활동 1: 친구 만나기
+  T.section(2, '마을 친구를 만나요', 'card_friend.webp');
+  C.FRIENDS.forEach(([k, nm, say, im, how, c], i) => T.slide('kraft', h => {
+    T.head(h, 2, C.josa(nm, '이를', '를') + ' 만나요');
+    h.photo('pt_' + k + '.webp', { x: 110, y: 190, w: 520, h: 800, r: -3, contain: true, cap: nm, capfs: 64, caph: 100, capColor: c, tape: 'tc' });
+    h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop' });
+    h.photo(im, { x: 760, y: 500, w: 560, h: 480, r: 2.5, contain: true, tape: 'tl', step: 2, snd: 'pop', anim: 'rise' });
+    h.paper(how, { x: 1360, y: 560, w: 460, h: 200, r: -2, bg: 'white', color: c, fs: 56, torn: true, step: 2, anim: 'slideR' });
+    h.paper('이렇게 하면 편해요', { x: 1380, y: 820, w: 430, h: 110, r: 1.5, bg: 'mint', color: 'green', fs: 46, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+  }));
+  T.slide('kraft', h => {
+    T.head(h, 2, '손으로 인사해요');
+    h.stk('hand_wave.webp', { x: 170, y: 230, w: 520, h: 640, step: 1, snd: 'pop', anim: 'pop', loop: 'wiggle' });
+    h.paper('손을 흔들어<br>안녕!', { x: 760, y: 300, w: 520, h: 260, r: -3, bg: 'butter', fs: 72, torn: true, tape: 'tc', step: 1, anim: 'slideL' });
+    h.stk('card_hi.webp', { x: 1330, y: 230, w: 480, h: 640, step: 2, snd: 'chime', anim: 'pop', loop: 'bob' });
+    h.paper('친구와 손을<br>마주쳐요', { x: 780, y: 640, w: 500, h: 240, r: 2, bg: 'mint', color: 'green', fs: 66, torn: true, tape: 'tc', step: 2, anim: 'slideR' });
+  });
+  C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_haesol.webp', text: '해솔이가 읽기 편한 게시판은?' }, [['board_before.webp', '종이 글만 있어요'], ['board_after.webp', '점자와 소리가 있어요']], 1, 'strong');
+  C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_miru.webp', text: '미루가 쉬고 싶을 때 좋은 곳은?' }, [['guide_rest.webp', '조용히 쉬는 자리'], ['guide_drum.webp', '북소리가 큰 곳']], 0, 'mid');
+  C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_harang.webp', text: '하랑이와 이야기할 때 좋은 것은?' }, [['card_yes.webp', '그림 카드'], ['i7_guide_longtext.webp', '긴 글 쪽지']], 0, 'light');
+
+  // 활동 2: 게임 퀴즈 수업판
+  T.section(3, '게임 퀴즈 함께 풀기', 'pt_gil.webp');
+  C.gameHow(T, 3);
+  // 1~3문제씩 풀고 바로 정리(12/1 선생님)
+  C.round(T, 3, 1, [1, 2], '해솔이는 발로 느끼는 길, 미루는 조용한 곳이 편해요');
+  C.round(T, 3, 2, [3, 4], '하랑이는 그림으로 말하고, 누리는 넓은 문으로 들어가요');
+  C.round(T, 3, 3, [5], '수현이는 차례를 미리 알면 마음이 편해요');
+
+  // 활동 3: 도와줄까? 연습
+  T.section(4, '도와줄까? 연습', 'card_ask.webp');
+  const role = (title, steps, end) => T.slide('kraft', h => {
+    T.head(h, 4, title);
+    const xs = [110, 700, 1290], bgs = ['pink', 'lilac', 'mint'];
+    steps.forEach(([im, line, c], i) => {
+      const st = i < 2 ? 1 : 2;
+      h.paper(null, { x: xs[i], y: 200, w: 520, h: 600, r: [-2, 1.5, -1][i], bg: bgs[i], tape: 'tc', step: st, snd: i !== 1 ? 'pop' : undefined, anim: 'rise' });
+      h.stk(im, { x: xs[i] + 80, y: 230, w: 360, h: 330, step: st, anim: 'pop' });
+      h.say(line, { x: xs[i] + 20, y: 600, w: 480, h: 170, fs: line.length > 10 ? 44 : 54, color: c, step: st, anim: 'pop', dir: 'br' });
+      if (i < 2) h.doo('arrow', { x: xs[i] + 500, y: 420, w: 110, h: 70, color: 'ink', sw: 8, step: i === 0 ? 1 : 2 });
+    });
+    h.paper(end, { x: 260, y: 870, w: 1400, h: 140, r: -1, bg: 'butter', fs: 58, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+  });
+  // 장면 그림 한 장 + 물음 (Gemini 그림)
+  const scene = (title, pic, q, c) => T.slide('kraft', h => {
+    T.head(h, 4, title);
+    h.photo(pic, { x: 170, y: 170, w: 800, h: 860, r: -2.5, tape: 'tl tr', cap: '', caph: 50, snd: 'pop', anim: 'drop' });
+    h.say(q, { x: 1060, y: 330, w: 720, h: 260, fs: 72, color: c, step: 1, anim: 'pop', dir: 'bl' });
+    h.paper('친구 얼굴을 보고 말해요', { x: 1050, y: 720, w: 760, h: 140, r: 1.5, bg: 'butter', fs: 56, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });
+  });
+  scene('누리가 언덕길 앞에 있어요', 'sc_ask_nuri.webp', '뭐라고 물어볼까요?', 'red');
+  role('누리가 언덕길 앞에 있어요', [['card_ask.webp', '도와줄까?', 'red'], ['pt_nuri.webp', '괜찮아,<br>내가 갈 수 있어!', 'purple'], ['card_wait.webp', '그래, 기다릴게.', 'green']], '괜찮다고 하면 기다려요. 그것도 돕는 거예요');
+  scene('하랑이 카드를 떨어뜨렸어요', 'sc_cards_harang.webp', '뭐라고 물어볼까요?', 'red');
+  role('하랑이 카드를 떨어뜨렸어요', [['card_ask.webp', '도와줄까?', 'red'], ['card_yes.webp', '(카드로) 응!', 'purple'], ['card_together.webp', '어떻게 하면 돼?', 'green']], '좋다고 하면 친구 방법을 물어요');
+
+  // 정리
+  T.section(5, '오늘 배운 것', 'card_good.webp');
+  T.slide('kraft', h => {
+    T.head(h, 5, '친구마다 편한 방법이 달라요');
+    C.FRIENDS.forEach(([k, nm, , im, , c], i) => {
+      const x = 120 + i * 430;
+      h.paper(null, { x, y: 200, w: 390, h: 470, r: [-2, 2, -1, 2.5][i], tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' });
+      h.stk('pt_' + k + '.webp', { x: x + 10, y: 220, w: 190, h: 360, step: 1, anim: 'pop' });
+      h.stk(im, { x: x + 190, y: 300, w: 190, h: 220, step: 1, anim: 'pop' });
+      h.text(nm, { x, y: 590, w: 390, h: 70, fs: 52, color: c, step: 1 });
+    });
+    [['도와줄까?', 'red', 'pink'], ['기다려요', 'orange', 'butter'], ['친구 방법으로', 'green', 'mint']].forEach(([t, c, bg], i) =>
+      h.paper(t, { x: 150 + i * 560, y: 780, w: 500, h: 160, r: [-2, 1, -1][i], bg, color: c, fs: 62, torn: true, tape: 'tc', step: 2, snd: i === 0 ? 'chime' : undefined, anim: 'pop' }));
+  });
+  C.praise(T, 'card_friend.webp', '도와줄까? 하고 먼저 물어요');
+  T.section(6, '다음 시간에는', 'acc_ramp.png');
+  T.slide('kraft', h => {
+    T.head(h, 6, '다음 시간에는');
+    [['acc_ramp.png', 140, -3], ['acc_menu.png', 520, 2], ['acc_lamp.png', 860, -2]].forEach(([im, x, r], i) => h.photo(im, { x, y: 260 + (i % 2) * 60, w: 330, h: 480, r, contain: true, pixel: true, tape: 'tc', snd: i === 0 ? 'pop' : undefined }));
+    h.ransom('마을을 바꾸어', { x: 1250, y: 330, w: 640, fs: 86 });
+    h.paper('모두가 편하게 해요', { x: 1250, y: 560, w: 580, h: 140, r: -2, bg: 'lilac', color: 'purple', fs: 60, torn: true, tape: 'tl' });
+  });
+  DECK.run();
+})();
