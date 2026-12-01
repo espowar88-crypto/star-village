@@ -22608,6 +22608,11 @@ G.cq = (() => {
     { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: true, line: '모두가 자기 방법으로 별을 찾았어요. 별 조각을 맞춰 마지막 별을 밝혀요.', got: '다시 빛나는 별', open: () => G.s9.pz.piecesPz() },
   ];
   C.STOPS = STOPS;   // 시험·교사 자료용
+  // 12/1 발표 자료에서 잘라 쓰기: ?q=1-2 → 짧게 목록의 1~2번만(시작 화면은 [문제 풀기] 하나, 끝은 「발표 화면으로 돌아가요」). ?lv=easy|normal|hard
+  const SHORT = STOPS.filter((x) => x.short), QS = new URLSearchParams(location.search);
+  const seg = (() => { const m = /^(\d+)(?:-(\d+))?$/.exec(QS.get('q') || ''); if (!m) return null; const a = Math.max(1, +m[1]), b = Math.min(SHORT.length, +(m[2] || m[1])); return a <= b ? { a, b } : null; })();
+  const embed = (() => { try { return window.top !== window; } catch (_) { return true; } })();
+  let off = 0, tot = 0;   // 배너 번호: 짧게 목록 전체에서 몇 번째인지
 
   const CSS = `
 #game.cq .hud-tr,#game.cq .quest,#game.cq .joy,#game.cq .enter-btn{display:none!important}
@@ -22644,9 +22649,9 @@ G.cq = (() => {
     ban = G.el('div', 'cq-ban cq-in' + (got ? ' got' : ''), G.$('#hud'));
     const src = face(s.who); if (src) { const im = G.el('img', '', ban); im.src = src; im.alt = ''; }
     const b = G.el('div', '', ban);
-    G.el('div', 'k', b, `${i + 1} / ${list.length} · ${esc(s.star)}`);
+    G.el('div', 'k', b, `${off + i + 1} / ${tot}&nbsp;&nbsp;&nbsp;${esc(s.star)}`);
     G.el('div', 't', b, got ? `잘했어요! 마을에 <b>${esc(s.got)}</b>${josa(s.got)} 생겼어요.` : esc(s.line));
-    const d = G.el('div', 'cq-dots', b); list.forEach((_, k) => G.el('i', k < i || (got && k === i) ? 'd' : k === i ? 'c' : '', d));
+    const d = G.el('div', 'cq-dots', b), j = off + i; for (let k = 0; k < tot; k++) G.el('i', k < j || (got && k === j) ? 'd' : k === j ? 'c' : '', d);
     ban.addEventListener('animationend', () => ban && ban.classList.remove('cq-in'), { once: true });
   };
   const unban = () => { if (ban) { ban.remove(); ban = null; } };
@@ -22658,28 +22663,43 @@ G.cq = (() => {
     style(); G.flow.reset(); G.screen = 'title'; G.st = null;
     G.save.write = () => { };   // 수업판은 저장하지 않음
     const ov = G.$('#overlay'), box = G.el('div', 'cq-start', ov);
+    if (seg) return segStart(ov, box);
     G.el('h1', '', box, '별의 스펙트럼 퀴즈 수업');
     G.el('p', '', box, '아홉 마을을 돌며, 모두가 편한 마을을 만드는 문제를 풀어요.');
     let len = 'short', lv = G.settings.level || 'normal';
     const r1 = G.el('div', 'cq-row', box), r2 = G.el('div', 'cq-row', box);
     const pick = (row, val, cur, set) => [...row.children].forEach((b) => b.classList.toggle('on', b.dataset.v === cur));
-    for (const [v, t, s] of [['short', '짧게', `약 10분 · ${STOPS.filter((x) => x.short).length}문제`], ['long', '길게', `약 20분 · ${STOPS.length}문제`]]) {
+    for (const [v, t, s] of [['short', '짧게', `약 10분, ${STOPS.filter((x) => x.short).length}문제`], ['long', '길게', `약 20분, ${STOPS.length}문제`]]) {
       const b = G.btn('cq-pick', `${t}<small>${s}</small>`, r1, () => { len = v; pick(r1, null, len); }, t); b.dataset.v = v;
     }
     for (const [v, t] of [['easy', '쉽게'], ['normal', '보통'], ['hard', '어렵게']]) { const b = G.btn('cq-pick', t, r2, () => { lv = v; pick(r2, null, lv); }, t); b.dataset.v = v; }
     pick(r1, null, len); pick(r2, null, lv);
     const go = G.btn('cq-go', '시작하기', box, async () => {
       go.disabled = true; go.textContent = '준비 중…';
-      if (matchMedia('(pointer: coarse)').matches) G.teacher.fs(true);
+      if (!embed && matchMedia('(pointer: coarse)').matches) G.teacher.fs(true);
       G.audio.unlock(); G.audio.sfx('sfx_tap', 0.6);
       G.settings.level = lv;   // 이번 판에만(설정 저장은 안 바꿈)
       await pack(['c', 'm', '1', '2'], '', (k) => { go.textContent = `준비 중… ${Math.floor(k * 100)}%`; });
       if (G.packs && window.PACKS) G.packs.bg(['3', '4', '5', '6', '7', '8', '9']);
       ov.innerHTML = '';
-      run(len === 'short' ? STOPS.filter((x) => x.short) : STOPS.slice());
+      const L = len === 'short' ? SHORT : STOPS.slice(); off = 0; tot = L.length; run(L);
     }, '시작하기');
-    G.el('p', 'cq-note', box, '선생님: ESC(휴대폰은 톱니)로 소리·글자 크기를 바꿀 수 있어요. 퍼즐마다 [그만하기]를 누르면 다음 문제로 넘어가요.');
+    G.el('p', 'cq-note', box, '선생님: ESC(휴대폰은 톱니)로 소리와 글자 크기를 바꿀 수 있어요. 퍼즐마다 [그만하기]를 누르면 다음 문제로 넘어가요.');
   };
+
+  function segStart(ov, box) {
+    const L = SHORT.slice(seg.a - 1, seg.b), lv = QS.get('lv');
+    if (/^(easy|normal|hard)$/.test(lv || '')) G.settings.level = lv;   // 이번 판에만
+    G.el('h1', '', box, L.map((x) => esc(x.star)).filter((v, k, A) => A.indexOf(v) === k).join(', '));
+    G.el('p', '', box, `문제 ${seg.a === seg.b ? seg.a : seg.a + '~' + seg.b}번 (${L.length}문제)`);
+    const go = G.btn('cq-go', '문제 풀기', box, async () => {
+      go.disabled = true; go.textContent = '준비 중…';
+      if (!embed && matchMedia('(pointer: coarse)').matches) G.teacher.fs(true);
+      G.audio.unlock(); G.audio.sfx('sfx_tap', 0.6);
+      await pack(['c', 'm', ...new Set(L.map((x) => String(x.n)))], '', (k) => { go.textContent = `준비 중… ${Math.floor(k * 100)}%`; });
+      ov.innerHTML = ''; off = seg.a - 1; tot = SHORT.length; run(L);
+    }, '문제 풀기');
+  }
 
   async function run(list) {
     const g = G.gen, alive = () => g === G.gen;
@@ -22719,11 +22739,17 @@ G.cq = (() => {
     G.flow.reset(); G.$('#game').classList.remove('cq', 'cq-walk');
     G.audio.music('music_title');
     const box = G.el('div', 'cq-end', G.$('#overlay'));
-    G.el('h1', '', box, '모두가 편한 마을이 되었어요');
+    G.el('h1', '', box, seg ? '잘했어요!' : '모두가 편한 마을이 되었어요');
     G.el('p', '', box, `${res.filter(Boolean).length}문제를 풀었어요. 마을에 이런 것이 생겼어요.`);
     const L = G.el('div', 'cq-list', box), seen = new Set();
     list.forEach((s, i) => { if (!res[i] || seen.has(s.got)) return; seen.add(s.got); G.el('div', '', L, `<b>${esc(s.star)}</b> ${esc(s.got)}`); });
     G.el('p', '', box, '불편한 사람이 아니라, 불편한 환경을 바꿨어요.');
+    if (seg) {   // 발표 자료 안: 다음은 발표 화면에서(정리 활동)
+      G.el('p', '', box, '발표 화면으로 돌아가요.');
+      try { parent.postMessage({ cq: 'done', q: QS.get('q'), solved: res.filter(Boolean).length }, '*'); } catch (_) { }
+      G.btn('cq-pick', '다시 풀기', box, () => location.reload(), '다시 풀기');
+      return;
+    }
     G.btn('cq-go', '처음부터 다시', box, () => location.reload(), '처음부터 다시');   // 새로 열기: 메모리 쌓임 없음
   }
   return C;
