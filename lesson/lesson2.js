@@ -44,7 +44,7 @@
   T.slide('kraft', h => {
     T.head(h, 2, '오늘은 이것을 공부해요');
     h.paper('막힌 곳을 찾고<br>모두 편하게 <b style="color:#3a74c9">바꾸는 방법</b>을 골라요', { x: 260, y: 190, w: 1400, h: 200, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl tr', step: 1, snd: 'chime', anim: 'pop' });
-    T.three(h, [['무엇을 바꿀까요?', 'guide_ramp.webp', 'blue', 'sky'], ['게임 퀴즈 다시', 'pt_gil.webp', 'teal', 'mint'], ['우리 학교에서 찾기', 'acc_guide7.png', 'green', 'cream']], { y: 460, h: 520, step: 2 });
+    T.three(h, [['무엇을 바꿀까요?', 'guide_ramp.webp', 'blue', 'sky'], ['게임 퀴즈 다시', 'pt_gil.webp', 'teal', 'mint'], ['우리 학교에서 찾기', 'i7_guide_arrows.webp', 'green', 'cream']], { y: 460, h: 520, step: 2 });
   });
   C.answerWays(T, 2, '경사로!', 'a_ramp');
   T.slide('kraft', h => {
@@ -115,7 +115,7 @@
   });
 
   // 활동 3: 우리 학교에서 찾아요
-  T.section(5, '우리 학교에서 찾아요', 'acc_guide7.png');
+  T.section(5, '우리 학교에서 찾아요', 'i7_guide_arrows.webp');
   T.slide('kraft', h => {
     T.head(h, 5, '우리 학교에도 있을까요?');
     [['sch_ramp.webp', '경사로'], ['sch_block.webp', '점자블록'], ['sch_door.webp', '그림 안내판'], ['sch_elev.webp', '엘리베이터']].forEach(([im, lb], i) =>

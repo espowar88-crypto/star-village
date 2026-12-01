@@ -109,7 +109,7 @@
     h.stk('pt_lumi.webp', { x: 140, y: 230, w: 300, h: 300, step: 1, snd: 'pop', anim: 'pop' });
     h.say('나는 늘 마음이 급해.<br>혼자 먼저 해 버려', { x: 470, y: 220, w: 640, h: 250, fs: 50, dir: 'l', step: 1, anim: 'pop', vo: 'WD04_rumi_30' });
     h.photo('pt_harang.webp', { x: 1250, y: 200, w: 480, h: 620, r: 2.5, contain: true, cap: '하랑', capfs: 52, caph: 86, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
-    h.say('하랑이가 혼자 해 보고 싶대.<br>기다려 볼까?', { x: 470, y: 560, w: 700, h: 250, fs: 50, dir: 'l', step: 2, anim: 'pop', vo: 'WD04_rumi_21' });
+    h.say('하랑이가 혼자 해 보고 싶대.<br>기다려 볼까?', { x: 470, y: 560, w: 700, h: 250, fs: 50, dir: 'l', step: 2, anim: 'pop', vo: 'lumi_wait' });
     h.paper('친구가 직접 할 수 있게 기다려요', { x: 300, y: 880, w: 1320, h: 130, r: -1, bg: 'butter', fs: 58, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
 

@@ -92,7 +92,7 @@ svg.doo path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 눌러서 맞히기 */
 .pick { cursor: pointer; }
-.ox { position: absolute; left: -40px; top: -40px; overflow: visible; pointer-events: none; z-index: 5; filter: url(#boil); }
+.ox { position: absolute; left: -40px; top: -40px; overflow: visible; pointer-events: none; z-index: 50; filter: url(#boil); }
 .ox path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw .55s ease-out forwards; }
 .slide:has(.ox.o) .ans { visibility: hidden; }
 
