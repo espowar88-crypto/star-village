@@ -9,29 +9,17 @@
   // 12/1 18시 선생님: 왜 별이 사라졌는지 짧은 이야기(게임 인트로 영상 + 설명 세 장)
   T.slide('kraft', h => {
     T.head(h, 0, '별의 스펙트럼 첫 이야기');
-    h.video('video/intro.mp4', { x: 250, y: 190, w: 1420, h: 820, r: 0, subs: C.INTRO_SUBS });
-  });
-  T.slide('kraft', h => {
-    T.head(h, 0, '별이 마을을 도왔어요');
-    h.photo('st_sky.webp', { x: 110, y: 190, w: 820, h: 470, r: -2, tape: 'tl tr', step: 1, snd: 'pop' });
-    h.paper('그 마을 하늘에는<br>여러 모양의 별이<br>떠 있었어요', { x: 1010, y: 200, w: 760, h: 300, r: 2, bg: 'cream', fs: 56, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_02' });
-    h.photo('st_party.webp', { x: 990, y: 540, w: 820, h: 470, r: 2, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
-    h.paper('마을 사람들은<br>모두가 행복해지는 방법을<br>함께 찾았어요', { x: 130, y: 720, w: 800, h: 280, r: -2, bg: 'butter', fs: 52, torn: true, tape: 'tc', step: 2, anim: 'slideL', vo: 'S01_nar_05' });
+    h.video('video/intro.mp4', { x: 250, y: 190, w: 1420, h: 820, r: 0, subs: C.SP ? C.INTRO_SUBS.filter((x, i) => i !== 2 && i !== 4) : C.INTRO_SUBS });
   });
   T.slide('kraft', h => {
     T.head(h, 0, '어느 밤, 별이 떨어졌어요');
-    h.photo('st_fly.webp', { x: 110, y: 190, w: 820, h: 470, r: -2, tape: 'tl tr', step: 1, snd: 'pop' });
-    h.paper('그런데 어느 밤,<br>별이 하나둘 떨어졌어요', { x: 1010, y: 220, w: 760, h: 250, r: 2, bg: 'cream', color: 'red', fs: 58, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_07' });
-    h.photo('st_grey.webp', { x: 990, y: 540, w: 820, h: 470, r: 2, cap: '빛을 잃은 마을', capfs: 44, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
-    h.stk('pt_lumi.webp', { x: 120, y: 720, w: 220, h: 220, step: 2, anim: 'pop' });
-    h.say('별이 마을을 어떻게 도와줬는지<br>아무도 기억을 못 해', { x: 350, y: 700, w: 600, h: 250, fs: 44, dir: 'l', step: 2, anim: 'pop', vo: 'S01_rumi_07' });
-  });
-  T.slide('kraft', h => {
-    T.head(h, 0, '우리가 할 일');
-    h.photo('map.webp', { x: 120, y: 200, w: 1060, h: 720, r: -2, tape: 'tl tr', step: 1, snd: 'pop' });
-    h.stk('pt_lumi.webp', { x: 1250, y: 200, w: 220, h: 220, step: 1, anim: 'pop' });
-    h.say('별이 하던 일을 알아내면,<br>별을 다시 올릴 수 있을 거야', { x: 1260, y: 430, w: 580, h: 260, fs: 46, dir: 'tl', step: 1, anim: 'pop', vo: 'S01_rumi_08' });
-    h.paper('친구에게 편한 방법을 찾으면<br>별이 다시 빛나요', { x: 1220, y: 760, w: 620, h: 230, r: -2, bg: 'butter', fs: 50, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });
+    h.photo('st_party.webp', { x: 110, y: 190, w: 560, h: 330, r: -2, cap: '별이 빛나던 마을', capfs: 38, tape: 'tl', step: 1, snd: 'pop' });
+    h.doo('arrow', { x: 690, y: 330, w: 130, h: 80, color: 'ink', sw: 9, step: 1 });
+    h.photo('st_grey.webp', { x: 840, y: 190, w: 560, h: 330, r: 2, cap: '빛을 잃은 마을', capfs: 38, tape: 'tc', step: 1, anim: 'rise' });
+    h.paper('그런데 어느 밤,<br>별이 하나둘 떨어졌어요', { x: 1440, y: 230, w: 400, h: 260, r: 2, bg: 'cream', color: 'red', fs: 46, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_07' });
+    h.stk('pt_lumi.webp', { x: 130, y: 640, w: 240, h: 240, step: 2, anim: 'pop' });
+    h.say('별이 하던 일을 알아내면,<br>별을 다시 올릴 수 있을 거야', { x: 400, y: 620, w: 700, h: 250, fs: 48, dir: 'l', step: 2, anim: 'pop', vo: 'S01_rumi_08' });
+    h.paper('친구에게 편한 방법을 찾으면<br>별이 다시 빛나요', { x: 1180, y: 680, w: 640, h: 230, r: -2, bg: 'butter', fs: 50, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });
   });
   T.slide('kraft', h => {
     T.head(h, 0, '이 마을에 사는 친구들');
@@ -54,13 +42,14 @@
 
   // 활동 1: 친구 만나기
   T.section(2, '마을 친구를 만나요', 'card_friend.webp');
-  C.FRIENDS.forEach(([k, nm, say, im, how, c], i) => T.slide('kraft', h => {
+  C.FRIENDS.forEach(([k, nm, say, im, how, c, good], i) => T.slide('kraft', h => {
     T.head(h, 2, C.josa(nm, '이를', '를') + ' 만나요');
-    h.photo('pt_' + k + '.webp', { x: 110, y: 190, w: 520, h: 800, r: -3, contain: true, cap: nm, capfs: 64, caph: 100, capColor: c, tape: 'tc' });
+    h.photo('pt_' + k + '.webp', { x: 130, y: 190, w: 480, h: 640, r: -3, contain: true, cap: nm, capfs: 60, caph: 96, capColor: c, tape: 'tc' });
     h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo: 'f_' + k });
     h.photo(im, { x: 760, y: 500, w: 560, h: 480, r: 2.5, contain: true, tape: 'tl', step: 2, snd: 'pop', anim: 'rise' });
-    h.paper(how, { x: 1360, y: 560, w: 460, h: 200, r: -2, bg: 'white', color: c, fs: 56, torn: true, step: 2, anim: 'slideR' });
-    h.paper('이렇게 하면 편해요', { x: 1380, y: 820, w: 430, h: 110, r: 1.5, bg: 'mint', color: 'green', fs: 46, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+    h.paper('잘하는 것<br>' + good, { x: 120, y: 860, w: 500, h: 150, r: 2, bg: 'butter', fs: 40, torn: true, tape: 'tc', step: 1, anim: 'pop' });
+    h.paper(how, { x: 1360, y: 540, w: 460, h: 200, r: -2, bg: 'white', color: c, fs: 56, torn: true, step: 2, anim: 'slideR' });
+    h.paper('이렇게 하면 편해요', { x: 1380, y: 800, w: 430, h: 110, r: 1.5, bg: 'mint', color: 'green', fs: 46, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   }));
   T.slide('kraft', h => {
     T.head(h, 2, '손으로 인사해요');
@@ -73,13 +62,21 @@
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_miru.webp', vo: 'q_miru', text: '미루가 쉬고 싶을 때 좋은 곳은?' }, [['guide_rest.webp', '조용히 쉬는 자리'], ['guide_drum.webp', '북소리가 큰 곳']], 0, 'mid');
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_harang.webp', vo: 'q_harang', text: '하랑이와 이야기할 때 좋은 것은?' }, [['card_yes.webp', '그림 카드'], ['i7_guide_longtext.webp', '긴 글 쪽지']], 0, 'light');
 
+  if (!C.SP) T.slide('kraft', h => {
+    T.head(h, 2, '생각해 봐요');
+    h.stk('pt_haesol.webp', { x: 120, y: 200, w: 260, h: 460, anim: 'slideL' });
+    h.paper('해솔이에게 "그냥 눈으로 읽어 봐"라고 하면<br>어떨까요?', { x: 430, y: 210, w: 1360, h: 220, r: -1, bg: 'cream', fs: 54, torn: true, tape: 'tl' });
+    h.paper('사람에게 바뀌라고 하지 않아요', { x: 430, y: 520, w: 1100, h: 140, r: 1, bg: 'pink', color: 'red', fs: 56, torn: true, step: 1, snd: 'pop', anim: 'pop' });
+    h.paper('그 사람에게 맞는 방법을 찾아요', { x: 560, y: 720, w: 1100, h: 140, r: -1, bg: 'mint', color: 'green', fs: 56, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+  });
+
   // 활동 2: 게임 퀴즈 수업판
   T.section(3, '게임 퀴즈 함께 풀기', 'pt_gil.webp');
   C.gameHow(T, 3);
   // 1~3문제씩 풀고 바로 정리(12/1 선생님)
   C.round(T, 3, 1, [1, 2], '해솔이는 발로 느끼는 길, 미루는 조용한 곳이 편해요');
   C.round(T, 3, 2, [3, 4], '하랑이는 그림으로 말하고, 누리는 경사로로 올라가요');
-  C.round(T, 3, 3, [5], '누리는 미끄러운 곳과 쉼터를 미리 알면 편해요');
+  if (!C.SP) C.round(T, 3, 3, [5], '누리는 미끄러운 곳과 쉼터를 미리 알면 편해요');   // 12/1 평가: 특수학교는 두 묶음(시간)
 
   // 활동 3: 도와줄까? 연습
   T.section(4, '도와줄까? 연습', 'card_ask.webp');
@@ -117,6 +114,9 @@
   });
 
   // 정리
+  // 12/1 평가: 끝에 이해 확인 (형성평가)
+  C.tpick(T, 4, '어떻게 할까요?', { pt: 'pt_nuri.webp', text: '누리가 "괜찮아, 내가 할게" 했어요.' }, ['그래도 대신 해 줘요', '기다려요'], 1, { after: '괜찮다고 하면 기다려요' });
+  if (!C.SP) C.tpick(T, 4, '어떻게 할까요?', { pt: 'pt_harang.webp', text: '하랑이가 카드를 떨어뜨렸어요.' }, ['말없이 주워서 정리해 줘요', '"도와줄까?" 하고 먼저 물어요'], 1, { after: '먼저 묻고, 친구 방법으로 해요' });
   T.section(5, '오늘 배운 것', 'card_good.webp');
   T.slide('kraft', h => {
     T.head(h, 5, '친구마다 편한 방법이 달라요');

@@ -69,8 +69,9 @@
     const xs = [870, 1390], y = 200, w = 470, hh = 600;
     const hs = hint === 'strong' ? 0 : hint === 'mid' ? 1 : 2;
     h.marker({ x: xs[ans] - 26, y: y - 26, w: w + 52, h: hh + 52, step: hs, r: -1 });
-    opts.forEach(([im, lb], i) => h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: lb.length > 8 ? 40 : 48, caph: 100, tape: 'tc' }));
-    h.doo('circle', { x: xs[ans] - 46, y: y - 46, w: w + 92, h: hh + 92, color: 'green', sw: 12, step: 2, snd: 'chime' });
+    opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: lb.length > 8 ? 40 : 48, caph: 100, tape: 'tc' }), i === ans));
+    h.paper('눌러 봐요', { x: 1740, y: 820, w: 160, h: 90, r: 4, bg: 'mint', color: 'green', fs: 34, torn: true });
+    h.doo('circle', { cls: 'ans', x: xs[ans] - 46, y: y - 46, w: w + 92, h: hh + 92, color: 'green', sw: 12, step: 2, snd: 'chime' });
     h.paper(also, { x: 830, y: 880, w: 1030, h: 130, r: 1, bg: 'mint', color: 'green', fs: also.length > 15 ? 50 : 56, torn: true, tape: 'tl', step: 2, anim: 'pop' });
   });
   fix('누리가 가게에 가요', 'pt_nuri.webp', 'guide_stairs.webp', '계단만 있어요', [['guide_ramp.webp', '경사로를 놓아요'], ['guide_stairs.webp', '계단을 더 놓아요']], 0, 'strong', '할머니도, 유모차도 편해요');
@@ -83,6 +84,12 @@
     h.photo('sc_cross_maru.webp', { x: 1030, y: 165, w: 720, h: 730, r: 2, cap: '할머니가 천천히 건너요', capfs: 50, caph: 100, capColor: 'green', tape: 'tc', step: 1, snd: 'pop', anim: 'slideR' });
     h.paper('사람 말고 마을을 바꿔요', { x: 420, y: 920, w: 800, h: 120, r: -1, bg: 'butter', fs: 58, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
+  if (!C.SP) T.slide('kraft', h => {
+    T.head(h, 3, '모두를 위한 디자인');
+    h.paper('처음부터 누구나 쓰기 편하게 만드는 것을<br><b>유니버설 디자인</b>이라고 해요', { x: 200, y: 190, w: 1520, h: 210, r: -1, bg: 'cream', fs: 56, torn: true, tape: 'tl tr', step: 1, snd: 'pop', anim: 'pop' });
+    [['acc_ramp.png', '경사로'], ['acc_guide7.png', '그림 안내판'], ['acc_snail.png', '넉넉한 신호등']].forEach(([im, lb], i) => h.photo(im, { x: 200 + i * 520, y: 450, w: 440, h: 400, r: [-2, 1.5, -1][i], contain: true, pixel: true, cap: lb, capfs: 44, tape: 'tc', step: 1, anim: 'rise' }));
+    h.paper('우리 주변에는 또 무엇이 있을까요?', { x: 360, y: 910, w: 1200, h: 120, r: 1, bg: 'butter', fs: 54, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+  });
   T.slide('paper', h => {
     T.head(h, 3, '몸으로 별 만들기');
     h.stk('card_star.webp', { x: 200, y: 220, w: 640, h: 700, step: 1, snd: 'pop', anim: 'pop', loop: 'wiggle' });
@@ -94,9 +101,9 @@
   T.section(4, '게임 퀴즈 다시 풀기', 'pt_gil.webp');
   C.gameHow(T, 4);
   // 1~3문제씩 풀고 바로 정리(12/1 선생님)
-  C.round(T, 4, 1, [6], '초록불이 길어지니 할머니도 천천히 건너요', 'hard');
-  C.round(T, 4, 2, [7], '그림으로 바꾸니 누구나 쉽게 읽어요', 'hard');
-  C.round(T, 4, 3, [8, 9], '함께 바꾸니 마을에 별이 다시 빛나요', 'hard');
+  C.round(T, 4, 1, [6], '초록불이 길어지니 할머니도 천천히 건너요');
+  C.round(T, 4, 2, [7], '그림으로 바꾸니 누구나 쉽게 읽어요');
+  C.round(T, 4, 3, [8, 9], '함께 바꾸니 마을에 별이 다시 빛나요');
 
   T.slide('kraft', h => {
     T.head(h, 4, '게임 끝에 나온 말');
@@ -140,7 +147,7 @@
     h.paper('바꾸면 모두 함께할 수 있어요', { x: 380, y: 880, w: 1160, h: 140, r: -1, bg: 'butter', fs: 64, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
   // 12/1 선생님: 마을이 바뀌면 스스로 해요 · 바뀐 마을 · 도와줘 · 전하는 말 · 엔딩 영상
-  T.slide('kraft', h => {
+  if (!C.SP) T.slide('kraft', h => {
     T.head(h, 6, '마을이 바뀌면 혼자 할 수 있어요');
     h.photo('pt_haesol.webp', { x: 140, y: 200, w: 520, h: 780, r: -3, contain: true, cap: '해솔', capfs: 60, caph: 96, tape: 'tc', step: 1, snd: 'pop' });
     h.photo('acc_block.png', { x: 1120, y: 220, w: 640, h: 440, r: 2, contain: true, cap: '노란 점자블록 길', capfs: 48, tape: 'tc', step: 1, anim: 'rise' });
@@ -154,7 +161,7 @@
     });
     h.paper('모두 마을 사람들이 함께 찾은 방법이에요', { x: 360, y: 920, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
-  T.slide('kraft', h => {
+  if (!C.SP) T.slide('kraft', h => {
     T.head(h, 6, '나도 도와줘 하고 말해요');
     h.stk('pt_gil.webp', { x: 140, y: 210, w: 300, h: 300, step: 1, snd: 'pop', anim: 'pop' });
     h.say('모를 땐 이렇게 말해도 돼.<br>도와줘.', { x: 470, y: 210, w: 640, h: 240, fs: 52, dir: 'l', step: 1, anim: 'pop', vo: 'HM02_gil_10' });
@@ -163,16 +170,16 @@
     h.photo('pt_nuri.webp', { x: 1260, y: 330, w: 480, h: 600, r: 2.5, contain: true, cap: '누리', capfs: 52, caph: 86, tape: 'tc', step: 2, anim: 'slideR' });
     h.paper('누구나 돕고, 누구나 도움을 받아요', { x: 1180, y: 190, w: 640, h: 120, r: -2, bg: 'mint', color: 'green', fs: 44, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
-  T.slide('kraft', h => {
+  if (C.SP) T.slide('kraft', h => {
+    T.head(h, 6, '별의 스펙트럼이 전하는 말');
+    T.three(h, [['사람마다 방법이 달라요', 'card_friend.webp', 'blue', 'sky'], ['마을을 바꿔요', 'guide_ramp.webp', 'green', 'mint'], ['도와줄까? 도와줘!', 'card_ask.webp', 'red', 'pink']], { steps: [1, 1, 2] });
+  });
+  else T.slide('kraft', h => {
     T.head(h, 6, '별의 스펙트럼이 전하는 말');
     [['사람마다 편한 방법이 달라요', 'cream'], ['마을을 바꾸면 모두 함께해요', 'butter'], ['도와줄까? 묻고, 대답을 기다려요', 'cream'], ['대신 하지 않고 친구 방법으로 해요', 'butter'], ['나도 도와줘 하고 말해요', 'cream']].forEach(([t, bg], i) => {
       h.num(i + 1, { x: 300, y: 200 + i * 162, step: i < 3 ? 1 : 2, bg: 'ink', anim: 'pop' });
       h.paper(t, { x: 410, y: 186 + i * 162, w: 1200, h: 116, r: [-1, 1, -0.5, 1, -1][i], bg, fs: 56, torn: true, align: 'left', pad: 40, step: i < 3 ? 1 : 2, snd: i === 0 || i === 3 ? 'pop' : undefined, anim: 'slideR' });
     });
-  });
-  T.slide('kraft', h => {
-    T.head(h, 6, '별빛이 돌아온 마을');
-    ['st_end1.webp', 'st_end2.webp', 'st_end3.webp', 'st_end4.webp'].forEach((im, i) => h.photo(im, { x: 130 + (i % 2) * 860, y: 180 + Math.floor(i / 2) * 420, w: 800, h: 400, r: [-2, 1.5, 1, -1.5][i], tape: 'tc', step: i < 2 ? 1 : 2, snd: i % 2 ? undefined : 'pop', anim: 'rise' }));
   });
   T.slide('kraft', h => {
     T.head(h, 6, '마지막 이야기');

@@ -2,11 +2,15 @@
 (function () {
   const C = {};
   // 마을 친구 (이름, 그림, 한 줄, 방법 그림, 방법 이름, 색)
+  // 12/1 선생님: 대상(특수학교 sp / 일반학교 gen)과 퀴즈 난이도(기본 어려움)를 첫 화면에서 고름
+  const QS = new URLSearchParams(location.search);
+  C.SP = QS.get('for') !== 'gen';
+  C.LV = ['easy', 'normal', 'hard'].includes(QS.get('lv')) ? QS.get('lv') : 'hard';
   C.FRIENDS = [
-    ['haesol', '해솔', '나는 손으로 읽고<br>귀로 들어요', 'board_after.webp', '점자와 소리 게시판', 'teal'],
-    ['miru', '미루', '나는 큰 소리가<br>힘들어요', 'guide_rest.webp', '헤드폰과 쉬는 자리', 'purple'],
-    ['harang', '하랑', '나는 그림 카드로<br>말해요', 'card_hi.webp', '그림 카드', 'orange'],
-    ['nuri', '누리', '나는 휠체어를 타고<br>다녀요', 'guide_ramp.webp', '경사로', 'blue'],
+    ['haesol', '해솔', '나는 손으로 읽고<br>귀로 들어요', 'board_after.webp', '점자와 소리 게시판', 'teal', '작은 소리도 잘 들어요'],
+    ['miru', '미루', '나는 큰 소리가<br>힘들어요', 'guide_rest.webp', '헤드폰과 쉬는 자리', 'purple', '소리를 잘 구별해요'],
+    ['harang', '하랑', '나는 그림 카드로<br>말해요', 'card_hi.webp', '그림 카드', 'orange', '그림으로 길을 잘 알려 줘요'],
+    ['nuri', '누리', '나는 휠체어를 타고<br>다녀요', 'guide_ramp.webp', '경사로', 'blue', '마을 지도를 잘 그려요'],
   ];
   C.F8 = [['haesol', '해솔', 'teal'], ['miru', '미루', 'purple'], ['harang', '하랑', 'orange'], ['nuri', '누리', 'blue'], ['suhyeon', '수현', 'red'], ['maru', '마루 할머니', 'pinkd'], ['daon', '다온', 'green'], ['naru', '나루', 'blue']];
   C.josa = (nm, a, b) => ((nm.charCodeAt(nm.length - 1) - 0xAC00) % 28 ? nm + a : nm + b);
@@ -18,7 +22,7 @@
     ['nuri', '누리', 'acc_ramp.png', '경사로'], ['nuri', '누리', 'acc_flag.png', '미끄럼 표시와 쉼터 깃발'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
     ['daon', '다온', 'acc_guide7.png', '그림 안내판'], ['naru', '나루', 'acc_boat8.png', '두 마을 뱃길'], ['lumi', '루미', 'card_star.webp', '다시 빛나는 별']];
   // 퀴즈 한 묶음(1~3문제): 누구를 도울까 → 게임 창 → 정리(무엇이 생겼나, 한 줄 정리)
-  C.round = (T, sec, no, qs, sum, lv = 'hard') => {
+  C.round = (T, sec, no, qs, sum, lv = C.LV) => {
     const url = C.GAME + '?q=' + (qs.length > 1 ? qs[0] + '-' + qs[qs.length - 1] : qs[0]) + '&lv=' + lv;
     const n = qs.length, w = n === 1 ? 560 : n === 2 ? 520 : 460, gap = n === 1 ? 0 : n === 2 ? 140 : 90;
     const x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
@@ -50,7 +54,7 @@
 
   C.cover = (T, o) => T.slide('kraft', h => {
     h.photo('map.webp', { x: 1120, y: 110, w: 720, h: 500, r: 4, tape: 'tl br', cap: '별이 사라진 마을', capfs: 40, anim: 'drop' });
-    h.paper(o.kicker, { x: 110, y: 110, w: 640, h: 80, r: -2, bg: 'white', fs: 36, color: 'purple', torn: true, tape: 'tl', anim: 'slideL' });
+    h.paper(o.kicker + (C.SP ? '' : '  |  일반학교'), { x: 110, y: 110, w: 640, h: 80, r: -2, bg: 'white', fs: 36, color: 'purple', torn: true, tape: 'tl', anim: 'slideL' });
     h.ransom(o.t1, { x: 100, y: 250, w: 900, fs: 140, anim: 'fade' });
     h.ransom(o.t2, { x: 100, y: 440, w: 1040, fs: o.t2fs || 110, anim: 'fade', bgs: ['#ddd5f7', '#fffdf7', '#ffe59a', '#c4e2f4', '#f9c9cb', '#cdeed9', '#fffdf7', '#ddd5f7'] });
     h.paper(o.sub, { x: 120, y: 690, w: 620, h: 96, r: 1.5, bg: 'butter', fs: 48, color: '#9a5a00', torn: true });
@@ -87,8 +91,8 @@
     h.marker({ x: xs[ans] - 30, y: y - 30, w: w + 60, h: hh + 60, step: hs, r: -1 });
     opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: im.startsWith('acc_') }), i === ans));
     h.paper('정답을 눌러 봐요', { x: 1720, y: 420, w: 180, h: 110, r: 4, bg: 'mint', color: 'green', fs: 34, torn: true });
-    h.doo('circle', { x: xs[ans] - 50, y: y - 50, w: w + 100, h: hh + 100, color: 'green', sw: 12, step: 2, snd: 'chime' });
-    h.doo('check', { x: xs[ans] + w - 60, y: y - 90, w: 150, h: 130, color: 'green', sw: 14, step: 2 });
+    h.doo('circle', { cls: 'ans', x: xs[ans] - 50, y: y - 50, w: w + 100, h: hh + 100, color: 'green', sw: 12, step: 2, snd: 'chime' });
+    h.doo('check', { cls: 'ans', x: xs[ans] + w - 60, y: y - 90, w: 150, h: 130, color: 'green', sw: 14, step: 2 });
   });
 
   // 게임 안내
@@ -106,6 +110,16 @@
     h.ransom('참 잘했어요', { x: 900, y: 330, w: 950, fs: 150, anim: 'fade' });
     h.paper(line, { x: 920, y: 600, w: 860, h: 120, r: -1.5, bg: 'butter', fs: 52, torn: true, tape: 'tl' });
     [[900, 180], [1700, 220], [1760, 760], [820, 820]].forEach(([x, y], i) => h.doo('star', { x, y, w: 110 + i * 10, h: 110 + i * 10, color: ['orange', 'red', 'purple', 'teal'][i], sw: 8 }));
+  });
+  // 글 보기 두 개 중 눌러서 맞히기 (그림이 맞지 않는 보기는 글로)
+  C.tpick = (T, sec, title, q, opts, ans, o = {}) => T.slide('kraft', h => {
+    T.head(h, sec, title, o.head);
+    if (q.pt) h.stk(q.pt, { x: 110, y: 190, w: 260, h: 360, anim: 'slideL' });
+    h.paper(q.text, { x: 420, y: 210, w: 1360, h: 200, r: -1, bg: 'cream', fs: q.text.length > 30 ? 52 : 60, torn: true, tape: 'tl', nudge: 1 });
+    opts.forEach((t, i) => h.pick(h.paper(t, { x: [300, 1010][i], y: 520, w: 640, h: 300, r: i ? 2 : -2, bg: ['butter', 'mint'][i], fs: t.length > 10 ? 54 : 62, torn: true, tape: 'tc' }), i === ans));
+    h.paper('정답을 눌러 봐요', { x: 1720, y: 420, w: 180, h: 110, r: 4, bg: 'mint', color: 'green', fs: 34, torn: true });
+    h.doo('circle', { cls: 'ans', x: [300, 1010][ans] - 40, y: 480, w: 720, h: 380, color: 'green', sw: 12, step: 1, snd: 'chime' });
+    if (o.after) h.paper(o.after, { x: 360, y: 900, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 1, anim: 'pop' });
   });
   window.COMMON = C;
 })();

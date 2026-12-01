@@ -1,5 +1,50 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>별의 스펙트럼 수업 발표</title><link rel="stylesheet" href="fonts.css">
-<style>html,body{margin:0;height:100%;font-family:Jua,sans-serif;color:#2b3a55;background:#caa77b url(img/bg_kraft.webp) center/cover}main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;box-sizing:border-box;text-align:center}
-h1{font-size:clamp(34px,6vw,64px);margin:0;background:#fffdf7;padding:10px 26px;transform:rotate(-1.5deg);box-shadow:0 8px 18px rgba(60,35,10,.3)}
-a{display:block;width:min(560px,90vw);padding:26px;font-size:clamp(26px,4vw,40px);text-decoration:none;color:#2b3a55;box-shadow:0 10px 22px rgba(60,35,10,.3)}a:nth-of-type(1){background:#ffe59a;transform:rotate(1deg)}a:nth-of-type(2){background:#cdeed9;transform:rotate(-1deg)}p{background:#fffdf7cc;padding:8px 16px;font-size:20px}</style></head>
-<body><main><h1>별의 스펙트럼 수업 발표</h1><a href="1.html">1차시 사람마다 편한 방법이 달라요</a><a href="2.html">2차시 모두가 편한 마을을 만들어요</a><p>화면을 누르면 다음으로 넘어가요. F 전체 화면, M 소리 끄기</p></main></body></html>
+<style>
+html,body{margin:0;min-height:100%;font-family:Jua,sans-serif;color:#2a2925;background:#caa77b url(img/bg_kraft.webp) center/cover}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px;box-sizing:border-box;text-align:center}
+h1{font-size:clamp(32px,5.5vw,60px);margin:0;background:#fbf9f3;padding:10px 26px;transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(60,35,10,.25)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;background:#fbf9f3e6;padding:12px 18px;box-shadow:0 4px 10px rgba(60,35,10,.2)}
+.row b{font-size:24px;margin-right:6px}
+.row label{font-size:clamp(20px,2.6vw,28px);padding:8px 18px;border:3px solid #2a2925;border-radius:8px;cursor:pointer;background:#fff}
+.row input{position:absolute;opacity:0;pointer-events:none}
+.row input:checked+span{color:#fbf9f3}
+.row label:has(input:checked){background:#2a2925;color:#fbf9f3}
+.row input:focus-visible+span{outline:3px solid #b8432f;outline-offset:6px}
+.lessons{display:flex;flex-direction:column;gap:16px;align-items:center}
+.lessons a{display:block;width:min(640px,90vw);padding:22px;font-size:clamp(24px,3.6vw,38px);text-decoration:none;color:#2a2925;box-shadow:0 8px 18px rgba(60,35,10,.28)}
+.lessons a:nth-child(1){background:#f3dc8c;transform:rotate(1deg)}.lessons a:nth-child(2){background:#e2ecd9;transform:rotate(-1deg)}.lessons a:nth-child(3){background:#f4e1d6;transform:rotate(.6deg)}
+.lessons small{display:block;font-size:.55em;margin-top:6px;color:#4a463e}
+p{background:#fbf9f3cc;padding:8px 16px;font-size:18px;margin:0}
+</style></head>
+<body><main>
+<h1>별의 스펙트럼 수업 발표</h1>
+<div class="row" role="radiogroup" aria-label="대상"><b>대상</b>
+  <label><input type="radio" name="for" value="sp" checked><span>특수학교</span></label>
+  <label><input type="radio" name="for" value="gen"><span>일반학교</span></label></div>
+<div class="row" role="radiogroup" aria-label="퀴즈 난이도"><b>퀴즈 난이도</b>
+  <label><input type="radio" name="lv" value="easy"><span>쉬움</span></label>
+  <label><input type="radio" name="lv" value="normal"><span>보통</span></label>
+  <label><input type="radio" name="lv" value="hard" checked><span>어려움</span></label></div>
+<div class="lessons">
+  <a data-n="1" href="1.html">1차시 사람마다 편한 방법이 달라요<small>친구 만나기, 게임 퀴즈, 도와줄까? 연습</small></a>
+  <a data-n="2" href="2.html">2차시 모두가 편한 마을을 만들어요<small>막힌 곳 찾기, 게임 퀴즈, 우리 학교에서 찾기</small></a>
+  <a data-n="3" href="3.html"><span class="t3">자기옹호 나에게 편한 방법을 말해요</span><small class="s3">나는 이렇게 하면 편해요, 도와줘, 괜찮아</small></a>
+</div>
+<p>화면을 누르면 다음으로 넘어가요. F 전체 화면, M 소리 끄기</p>
+</main>
+<script>
+(function () {
+  var KEY = 'sv_lesson_pick';
+  var get = function (n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); ['for', 'lv'].forEach(function (n) { if (saved[n]) { var e = document.querySelector('input[name="' + n + '"][value="' + saved[n] + '"]'); if (e) e.checked = true; } }); } catch (e) {}
+  function update() {
+    var f = get('for'), lv = get('lv');
+    document.querySelectorAll('.lessons a').forEach(function (a) { a.href = a.dataset.n + '.html?for=' + f + '&lv=' + lv; });
+    document.querySelector('.t3').textContent = f === 'gen' ? '자기옹호 서로의 방법을 묻고 존중해요' : '자기옹호 나에게 편한 방법을 말해요';
+    document.querySelector('.s3').textContent = f === 'gen' ? '물어보는 말, 거절 존중, 도움 요청' : '나는 이렇게 하면 편해요, 도와줘, 괜찮아';
+    try { localStorage.setItem(KEY, JSON.stringify({ for: f, lv: lv })); } catch (e) {}
+  }
+  document.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', update); });
+  update();
+})();
+</script></body></html>
