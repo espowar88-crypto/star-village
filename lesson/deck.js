@@ -115,7 +115,7 @@
     },
     // 말풍선 (꼬리 방향 dir: 'bl' 'br' 'l' 'r')
     say(t, o) {
-      const e = base('say', o);
+      const e = base('say', o); if (o.vo) e.dataset.vo = o.vo;
       const p = document.createElement('div'); p.className = 'paper'; p.style.setProperty('--pc', col(o.bg || 'white')); p.style.fontSize = (o.fs || 44) + 'px'; p.style.color = col(o.color || 'ink'); p.innerHTML = t; e.appendChild(p);
       const dir = o.dir || 'bl';
       const tail = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); tail.setAttribute('class', 'tail'); tail.setAttribute('viewBox', '0 0 70 60');
@@ -156,6 +156,8 @@
     marker(o) { const e = base('marker', o); e.style.setProperty('--anim', o.anim || 'fade'); return e; },
     num(n, o) { const e = base('num', Object.assign({ w: 86, h: 86 }, o)); e.style.background = col(o.bg || 'red'); e.textContent = n; return e; },
     // 링크 단추 (게임 열기)
+    // 눌러서 맞히기: 맞으면 O, 아니면 X (장을 떠나면 지움)
+    pick(e, ok) { e.classList.add('pick'); e.addEventListener('click', ev => { ev.stopPropagation(); e.querySelectorAll('.ox').forEach(x => x.remove()); const m = document.createElement('div'); m.className = 'ox ' + (ok ? 'o' : 'x'); e.appendChild(m); sfx(ok ? 'chime' : 'no'); }); return e; },
     // 게임 창: 그 장에 들어올 때만 불러오고 나가면 비움(메모리 쌓임 없음)
     frame(href, o) { const e = base('frame', o); const f = document.createElement('iframe'); f.dataset.src = href; f.allow = 'autoplay; fullscreen'; f.title = '게임'; e.appendChild(f); return e; },
     link(t, href, o) { const e = H_.paper(null, o); e.style.cursor = 'pointer'; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; a.style.cssText = 'color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;width:100%;height:100%'; e.appendChild(a); return e; },
@@ -172,14 +174,16 @@
   }
   let idx = -1, step = 0;
   function reveal(s, k) {
-    let snd = 0;
+    let snd = 0; const vq = [];
     const list = [...s.querySelectorAll(`.it[data-step="${k}"]`)];
     list.forEach((e, i) => {
       e.classList.remove('hide'); e.classList.add('show');
       e.style.setProperty('--d', (k === 0 ? 0.25 : 0) + Math.min(i * 0.09, 1.4) + 's');
       if (e.dataset.snd && snd < 2) { const d = parseFloat(e.style.getPropertyValue('--d')) || 0; const kind = e.dataset.snd; setTimeout(() => sfx(kind), d * 1000); snd++; }
+      if (e.dataset.vo) vq.push(e.dataset.vo);
       if (e.dataset.loop) { const d = parseFloat(e.style.getPropertyValue('--d')) || 0; const lp = e.dataset.loop; e._lt = setTimeout(() => { e.classList.remove('show'); e.classList.add(lp); }, (d + 0.8) * 1000); }
     });
+    if (vq.length) { clearTimeout(voT); voT = setTimeout(() => voice(vq), 500); }
     // 앞 조각 다시 톡 (nudge = 이 step에서 흔들 조각)
     s.querySelectorAll(`[data-nudge="${k}"]`).forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); });
   }
@@ -192,6 +196,7 @@
     if (old && old !== slides[n]) { old.classList.remove('on', 'enter'); old.classList.add('leaving'); setTimeout(() => { old.classList.remove('leaving'); resetSlide(old); }, 420); }
     if (old && old !== slides[n]) old.querySelectorAll('.cqdone').forEach(e => e.classList.remove('done'));
     if (old && old !== slides[n]) old.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; });
+    stopVoice(); if (old && old !== slides[n]) old.querySelectorAll('.ox').forEach(e => e.remove());
     idx = n; const s = slides[idx];
     s.querySelectorAll('iframe').forEach(f => { if (f.src !== f.dataset.src) f.src = f.dataset.src; });
     resetSlide(s); s.classList.add('on', 'enter');
@@ -200,6 +205,7 @@
     document.getElementById('count').textContent = `${idx + 1} / ${slides.length}`;
     history.replaceState(null, '', '#' + (idx + 1));
     if (idx > 0) sfx('swish');
+    setBgm();
   }
   // 퀴즈 수업판이 끝나면 알려 줌(parent.postMessage {cq:'done'}): 그 장의 「다 풀었어요」 종이를 켬
   window.addEventListener('message', ev => {
@@ -213,6 +219,17 @@
     else go(idx - 1, 'back');
   }
 
+  // ---------- 인물 목소리(말풍선) · 배경음악: 오디오 요소를 하나씩만 만들어 다시 씀 ----------
+  let voT = 0; const voEl = new Audio(); voEl.preload = 'none';
+  const bgm = new Audio('audio/bgm.mp3'); bgm.loop = true; bgm.preload = 'none'; let musicOn = true, bgmVol = 0.14;
+  const setBgm = () => { const inQuiz = !!(slides[idx] && slides[idx].querySelector('iframe')); bgm.volume = voEl.paused ? bgmVol : bgmVol * 0.35; if (musicOn && !inQuiz) { if (bgm.paused) bgm.play().catch(() => {}); } else bgm.pause(); };
+  voEl.addEventListener('play', setBgm); voEl.addEventListener('ended', setBgm); voEl.addEventListener('pause', setBgm);
+  let vqNow = [];
+  function voice(list) { if (muted) return; vqNow = list.slice(); playNext(); }
+  function playNext() { const n = vqNow.shift(); if (!n) return; voEl.src = 'voice/' + n + '.mp3'; voEl.play().catch(() => {}); }
+  voEl.addEventListener('ended', () => { if (vqNow.length) voT = setTimeout(playNext, 250); });
+  function stopVoice() { clearTimeout(voT); vqNow = []; if (!voEl.paused) voEl.pause(); }
+
   // ---------- 효과음 (WebAudio로 만듦, 파일 없음) ----------
   let ac = null, muted = false;
   function sfx(kind) {
@@ -220,13 +237,19 @@
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     const t = ac.currentTime, out = ac.createGain(); out.gain.value = 0.32; out.connect(ac.destination);
     const noiseBuf = (len) => { const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ac.createBufferSource(); s.buffer = b; return s; };
-    if (kind === 'pop' || kind === 'paper') { // 종이 툭
-      const n = noiseBuf(0.09), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.8; n.connect(f).connect(out); n.start(t);
-      const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.12); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(g).connect(out); o.start(t); o.stop(t + 0.15);
+    if (kind === 'pop' || kind === 'paper') { // 가벼운 종이 스침(툭 소리 대신)
+      const n = noiseBuf(0.12), f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.setValueAtTime(2600, t); f.frequency.linearRampToValueAtTime(4200, t + 0.1); f.Q.value = 0.9; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.025); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); n.connect(f).connect(g).connect(out); n.start(t);
     } else if (kind === 'chime') { // 정답 딩동
       [[880, 0], [1318.5, 0.12], [1760, 0.24]].forEach(([fq, dt]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fq; g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(0.35, t + dt + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.7); o.connect(g).connect(out); o.start(t + dt); o.stop(t + dt + 0.75); });
-    } else if (kind === 'swish') { // 종이 넘김
-      const n = noiseBuf(0.32), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(600, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.3); const g = ac.createGain(); g.gain.value = 0.35; n.connect(f).connect(g).connect(out); n.start(t);
+    } else if (kind === 'swish') { // 책장 넘기는 소리: 종이를 들어 올리는 바스락 → 휙 넘어감 → 살짝 내려앉음
+      const crk = noiseBuf(0.5), d2 = crk.buffer.getChannelData(0), sr = ac.sampleRate;
+      for (let i = 0; i < d2.length; i++) { const x = i / sr; const env = x < 0.12 ? x / 0.12 : Math.max(0, 1 - (x - 0.12) / 0.38); d2[i] *= env * (0.55 + 0.45 * Math.abs(Math.sin(x * 90 + Math.sin(x * 23) * 3))); }
+      const hp = ac.createBiquadFilter(), bp = ac.createBiquadFilter(), g = ac.createGain();
+      hp.type = 'highpass'; hp.frequency.value = 700; bp.type = 'peaking'; bp.frequency.setValueAtTime(2200, t); bp.frequency.exponentialRampToValueAtTime(5200, t + 0.32); bp.gain.value = 8; g.gain.value = 0.55;
+      crk.connect(hp).connect(bp).connect(g).connect(out); crk.start(t);
+      const thud = noiseBuf(0.08), lp = ac.createBiquadFilter(), g2 = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = 900; g2.gain.value = 0.35; thud.connect(lp).connect(g2).connect(out); thud.start(t + 0.42);
+    } else if (kind === 'no') { // 다시 생각해요(부드러운 두 음)
+      [[392, 0], [330, 0.16]].forEach(([fq, dt]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = fq; g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(0.28, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.4); o.connect(g).connect(out); o.start(t + dt); o.stop(t + dt + 0.45); });
     } else if (kind === 'yay') { // 칭찬
       [523.3, 659.3, 784, 1046.5].forEach((fq, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = fq; const dt = i * 0.1; g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(0.3, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.9); o.connect(g).connect(out); o.start(t + dt); o.stop(t + dt + 1); });
     }
@@ -240,7 +263,7 @@
   }
 
   // ---------- 화면 크기 맞추기 ----------
-  function fit() { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `scale(${s})`; }
+  function fit() { const s = Math.min(innerWidth / W, (innerHeight - 64) / H); stage.style.transform = `scale(${s})`; }
 
   // ---------- 공통 틀 (수업 장 모양) ----------
   const T = {
@@ -296,9 +319,13 @@
         else if (e.key === 'm' || e.key === 'M') toggleMute();
       });
       const toggleFs = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
-      const toggleMute = () => { muted = !muted; document.getElementById('bMute').textContent = muted ? '소리 켜기' : '소리 끄기'; };
+      const toggleMute = () => { muted = !muted; if (muted) stopVoice(); document.getElementById('bMute').textContent = muted ? '소리 켜기' : '소리 끄기'; };
       document.getElementById('bPrev').onclick = prev; document.getElementById('bNext').onclick = next;
       document.getElementById('bFs').onclick = toggleFs; document.getElementById('bMute').onclick = toggleMute;
+      const bM = document.getElementById('bMusic');
+      if (bM) bM.onclick = () => { musicOn = !musicOn; bM.textContent = musicOn ? '음악 끄기' : '음악 켜기'; setBgm(); };
+      const kick = () => { setBgm(); removeEventListener('pointerdown', kick, true); removeEventListener('keydown', kick, true); };
+      addEventListener('pointerdown', kick, true); addEventListener('keydown', kick, true);
       const start = parseInt(location.hash.slice(1)) || 1; go(Math.min(start, slides.length) - 1);
     },
   };

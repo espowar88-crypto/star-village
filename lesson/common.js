@@ -17,7 +17,7 @@
     ['nuri', '누리', 'acc_ramp.png', '넓은 문과 경사로'], ['suhyeon', '수현', 'acc_turnboard.png', '그림 차례판'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
     ['daon', '다온', 'acc_guide7.png', '그림 안내판'], ['naru', '나루', 'acc_boat8.png', '두 마을 뱃길'], ['lumi', '루미', 'card_star.webp', '다시 빛나는 별']];
   // 퀴즈 한 묶음(1~3문제): 누구를 도울까 → 게임 창 → 정리(무엇이 생겼나, 한 줄 정리)
-  C.round = (T, sec, no, qs, sum, lv = 'easy') => {
+  C.round = (T, sec, no, qs, sum, lv = 'hard') => {
     const url = C.GAME + '?q=' + (qs.length > 1 ? qs[0] + '-' + qs[qs.length - 1] : qs[0]) + '&lv=' + lv;
     const n = qs.length, w = n === 1 ? 560 : n === 2 ? 520 : 460, gap = n === 1 ? 0 : n === 2 ? 140 : 90;
     const x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
@@ -60,11 +60,11 @@
   });
 
   // 대답 방법: 말해요 / 가리켜요 / 카드를 골라요
-  C.answerWays = (T, sec, sample) => T.slide('kraft', h => {
+  C.answerWays = (T, sec, sample, vo) => T.slide('kraft', h => {
     T.head(h, sec, '이렇게 대답해요');
     const xs = [170, 720, 1270];
     h.paper(null, { x: xs[0], y: 260, w: 480, h: 520, r: -2, tape: 'tc', step: 1, snd: 'pop', anim: 'rise' });
-    h.say(sample, { x: xs[0] + 70, y: 330, w: 340, h: 200, fs: 76, color: 'red', step: 1, anim: 'pop' });
+    h.say(sample, { x: xs[0] + 70, y: 330, w: 340, h: 200, fs: 76, color: 'red', step: 1, anim: 'pop', vo });
     h.text('말해요', { x: xs[0], y: 640, w: 480, h: 90, fs: 64, step: 1 });
     h.paper(null, { x: xs[1], y: 260, w: 480, h: 520, r: 1.5, tape: 'tc', step: 1, anim: 'rise' });
     h.stk('hand_point.webp', { x: xs[1] + 60, y: 330, w: 360, h: 260, step: 1, anim: 'slideR' });
@@ -80,11 +80,12 @@
   C.choose = (T, sec, title, q, opts, ans, hint) => T.slide('kraft', h => {
     T.head(h, sec, title);
     h.stk(q.pt, { x: 110, y: 190, w: 240, h: 330, anim: 'slideL' });
-    h.say(q.text, { x: 390, y: 220, w: 1300, h: 170, fs: 64, dir: 'l', bg: 'butter', nudge: 1 });
+    h.say(q.text, { x: 390, y: 220, w: 1300, h: 170, fs: 64, dir: 'l', bg: 'butter', nudge: 1, vo: q.vo });
     const xs = [270, 1030], y = 490, w = 640, hh = 500;
     const hs = hint === 'strong' ? 0 : hint === 'mid' ? 1 : 2;
     h.marker({ x: xs[ans] - 30, y: y - 30, w: w + 60, h: hh + 60, step: hs, r: -1 });
-    opts.forEach(([im, lb], i) => h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: im.startsWith('acc_') }));
+    opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: im.startsWith('acc_') }), i === ans));
+    h.paper('정답을 눌러 봐요', { x: 1720, y: 420, w: 180, h: 110, r: 4, bg: 'mint', color: 'green', fs: 34, torn: true });
     h.doo('circle', { x: xs[ans] - 50, y: y - 50, w: w + 100, h: hh + 100, color: 'green', sw: 12, step: 2, snd: 'chime' });
     h.doo('check', { x: xs[ans] + w - 60, y: y - 90, w: 150, h: 130, color: 'green', sw: 14, step: 2 });
   });

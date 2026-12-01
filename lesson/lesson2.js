@@ -39,7 +39,7 @@
     h.paper('막힌 곳을 찾고<br>모두 편하게 <b style="color:#3a74c9">바꾸는 방법</b>을 골라요', { x: 260, y: 190, w: 1400, h: 200, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl tr', step: 1, snd: 'chime', anim: 'pop' });
     T.three(h, [['무엇을 바꿀까요?', 'guide_ramp.webp', 'blue', 'sky'], ['게임 퀴즈 다시', 'pt_gil.webp', 'teal', 'mint'], ['우리 학교에서 찾기', 'acc_guide7.png', 'green', 'cream']], { y: 460, h: 520, step: 2 });
   });
-  C.answerWays(T, 2, '경사로!');
+  C.answerWays(T, 2, '경사로!', 'a_ramp');
   T.slide('kraft', h => {
     T.head(h, 2, '마을을 바꾸는 3단계');
     T.three(h, [['막힌 곳을 찾아요', 'card_look.webp', 'red', 'pink'], ['바꿀 방법을 골라요', 'hand_point.webp', 'orange', 'butter'], ['모두 편해져요', 'card_good.webp', 'green', 'mint']], { steps: [1, 1, 2] });
@@ -87,9 +87,9 @@
   T.section(4, '게임 퀴즈 다시 풀기', 'pt_gil.webp');
   C.gameHow(T, 4);
   // 1~3문제씩 풀고 바로 정리(12/1 선생님)
-  C.round(T, 4, 1, [6], '초록불이 길어지니 할머니도 천천히 건너요', 'normal');
-  C.round(T, 4, 2, [7], '그림으로 바꾸니 누구나 쉽게 읽어요', 'normal');
-  C.round(T, 4, 3, [8, 9], '함께 바꾸니 마을에 별이 다시 빛나요', 'normal');
+  C.round(T, 4, 1, [6], '초록불이 길어지니 할머니도 천천히 건너요', 'hard');
+  C.round(T, 4, 2, [7], '그림으로 바꾸니 누구나 쉽게 읽어요', 'hard');
+  C.round(T, 4, 3, [8, 9], '함께 바꾸니 마을에 별이 다시 빛나요', 'hard');
 
   T.slide('kraft', h => {
     T.head(h, 4, '게임 끝에 나온 말');
