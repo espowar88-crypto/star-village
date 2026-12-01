@@ -22580,7 +22580,7 @@ G.flow = (() => {
 
 // classquiz.js — 12/1 선생님 「주요 퍼즐만 모아 10~20분 퀴즈 수업판(이야기 최소)」 + 「지도 이동은 자동, 학생은 문제만」
 //  켜기: 주소 끝에 ?class (예: .../star-village/?class). 없으면 이 파일은 아무것도 하지 않음(본 게임 그대로)
-//  흐름: 시작 화면(길이·단계 고르기) → [별마다] 한 줄 안내 → 주인공이 지도를 저절로 걸어감 → 퍼즐 → 마을에 생긴 것 한 줄 → … → 끝 화면(바뀐 마을 정리)
+//  흐름: 로고 첫 화면(게임과 같음, [문제 풀기]) → [문제마다] 한 줄 안내 → 주인공이 지도를 저절로 걸어감 → 퍼즐(모두 어려움) → 지도에서 바뀐 것을 다가가 보여 줌 → … → 끝 화면
 //  - 퍼즐은 게임이 부르는 함수 그대로(qa/quiz/registry.js의 open과 같음). 기존 별 코드는 고치지 않음
 //  - 저장하지 않음(G.save.write 끔): 학생 저장 칸을 건드리지 않음. 다시 하기 = 페이지 새로 열기(메모리 쌓임 없음)
 //  - 이 파일이 만드는 것: 시작·안내·끝 화면 DOM과 style 하나. 화면을 바꿀 때 지우고, 타이머는 G.wait(게임 시계)만 씀
@@ -22591,19 +22591,19 @@ G.cq = (() => {
 
   // 별마다 퍼즐. short: 짧게(10분)에도 나옴. place: 주인공이 걸어갈 지도 장소. got: 풀면 마을에 생기는 것
   const STOPS = [
-    { n: 1, star: '길의 별', who: 'haesol', place: 'library', short: false, line: '해솔이는 손으로 점자를 읽어요. 해솔이가 남긴 점자를 찾아 맞춰요.', got: '점자 안내', open: () => G.pzf.run('ped1') },
-    { n: 1, star: '길의 별', who: 'haesol', place: 'plaza', short: true, line: '해솔이는 발과 지팡이로 길을 느껴요. 발로 느끼는 노란 길을 깔아요.', got: '점자블록 길', open: () => G.p4.tiles() },
-    { n: 2, star: '소리의 별', who: 'miru', place: 's2rest', short: true, line: '미루는 큰 소리가 힘들어요. 미루에게 맞는 방법을 골라 조용한 길을 만들어요.', got: '조용한 길과 쉼터', open: () => G.p4.bellGuide() },
-    { n: 3, star: '말의 별', who: 'harang', place: 's3cafe', short: true, line: '사람마다 말하는 방법이 달라요. 손님마다 주문하는 방법을 잘 보고 들어요.', got: '그림 메뉴판', open: () => G.s3.orders() },
+    { n: 1, star: '길의 별', who: 'haesol', place: 'library', short: false, acc: 'pole', line: '해솔이는 손으로 점자를 읽어요. 해솔이가 남긴 점자를 찾아 맞춰요.', got: '점자 안내', open: () => G.pzf.run('ped1') },
+    { n: 1, star: '길의 별', who: 'haesol', place: 'plaza', short: true, acc: 'block', line: '해솔이는 발과 지팡이로 길을 느껴요. 발로 느끼는 노란 길을 깔아요.', got: '점자블록 길', open: () => G.p4.tiles() },
+    { n: 2, star: '소리의 별', who: 'miru', place: 's2rest', short: true, acc: 'rest', line: '미루는 큰 소리가 힘들어요. 미루에게 맞는 방법을 골라 조용한 길을 만들어요.', got: '조용한 길과 쉼터', open: () => G.p4.bellGuide() },
+    { n: 3, star: '말의 별', who: 'harang', place: 's3cafe', short: true, acc: 'menu', line: '사람마다 말하는 방법이 달라요. 손님마다 주문하는 방법을 잘 보고 들어요.', got: '그림 메뉴판', open: () => G.s3.orders() },
     { n: 3, star: '말의 별', who: 'harang', place: 's3harang', short: false, line: '하랑이는 그림 카드로 말해요. 하랑이가 하고 싶은 말을 카드로 만들어요.', got: '그림 카드', open: () => G.pzf.run('ped3') },
-    { n: 4, star: '문턱의 별', who: 'nuri', place: 's4shop', short: true, line: '누리는 휠체어를 타요. 줄자로 재어 휠체어가 지나갈 문을 찾아요.', got: '넓은 문과 경사로', open: () => G.pzf.run('ped4') },
-    { n: 5, star: '마음의 별', who: 'suhyeon', place: 's5play', short: true, line: '수현이는 차례를 미리 알면 마음이 편해요. 그림 차례판을 만들어요.', got: '그림 차례판', open: () => G.s5.turnBoard() },
-    { n: 5, star: '마음의 별', who: 'suhyeon', place: 's5stage', short: false, line: '수현이가 편히 쉴 쉼터를 꾸며요. 무엇이 필요한지 먼저 물어봐요.', got: '쉼터 의자와 깃발', open: () => G.pzf.run('ped5') },
-    { n: 6, star: '속도의 별', who: 'maru', place: 's6wait', short: false, line: '기차가 언제 오는지 그림으로 보면 쉬워요. 그림 시간표를 맞춰요.', got: '그림 시간표', open: () => G.s6.tablePz() },
-    { n: 6, star: '속도의 별', who: 'maru', place: 's6cross', short: true, line: '사람마다 걷는 빠르기가 달라요. 모두 다 건널 수 있게 초록불을 늘려요.', got: '넉넉한 신호등', open: () => G.s6.signalPz() },
-    { n: 7, star: '생각의 별', who: 'daon', place: 's7mill', short: true, line: '다온이는 긴 글보다 그림이 쉬워요. 글로만 쓴 길 안내를 그림으로 바꿔요.', got: '그림 안내판', open: () => G.pzf.run('ped7') },
-    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: false, line: '나루는 손으로 말해요. 수어 인사를 따라 해 봐요.', got: '수어 인사 표지', open: () => G.p4.signs([['sign_hello', 'WD03_sign_01'], ['sign_thanks', 'WD03_sign_02'], ['sign_together', 'WD03_sign_03']], 'WD03_rumi_31') },
-    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: true, line: '나루는 손 신호로 길을 알려 줘요. 나루의 손을 보고 배를 몰아요.', got: '두 마을을 잇는 뱃길', open: () => G.s8.pz.boatPz() },
+    { n: 4, star: '문턱의 별', who: 'nuri', place: 's4shop', short: true, acc: 'ramp', line: '누리는 휠체어를 타요. 계단에 어떤 판자를 걸쳐야 바퀴가 끝까지 올라갈까요?', got: '경사로', open: () => (G.s4 && G.s4.planks ? G.s4.planks() : G.pzf.run('ped4')) },   // 12/1 선생님: 줄자 퀴즈 → 경사로 퀴즈(판자 시험대)
+    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: true, acc: 'flag', line: '비 온 뒤 다리가 미끄러워요. 누리의 길 지도에 미끄러운 곳과 쉴 곳을 표시해요.', got: '미끄럼 표시와 쉼터 깃발', open: () => G.s5.slipMap() },   // 12/1 선생님: 수현 퀴즈 → 다른 퀴즈
+    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: false, line: '젖은 다리 위에 매트를 깔아요. 웅덩이 모양에 맞게 돌려서 놓아요.', got: '미끄럽지 않은 매트', open: () => G.s5.mats() },
+    { n: 6, star: '속도의 별', who: 'maru', place: 's6wait', short: false, acc: 'timetable', line: '기차가 언제 오는지 그림으로 보면 쉬워요. 그림 시간표를 맞춰요.', got: '그림 시간표', open: () => G.s6.tablePz() },
+    { n: 6, star: '속도의 별', who: 'maru', place: 's6cross', short: true, acc: 'snail', line: '사람마다 걷는 빠르기가 달라요. 모두 다 건널 수 있게 초록불을 늘려요.', got: '넉넉한 신호등', open: () => G.s6.signalPz() },
+    { n: 7, star: '생각의 별', who: 'daon', place: 's7mill', short: true, acc: 'guide7', line: '다온이는 긴 글보다 그림이 쉬워요. 글로만 쓴 길 안내를 그림으로 바꿔요.', got: '그림 안내판', open: () => G.pzf.run('ped7') },
+    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: false, acc: 'sign8', line: '나루는 손으로 말해요. 수어 인사를 따라 해 봐요.', got: '수어 인사 표지', open: () => G.p4.signs([['sign_hello', 'WD03_sign_01'], ['sign_thanks', 'WD03_sign_02'], ['sign_together', 'WD03_sign_03']], 'WD03_rumi_31') },
+    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: true, acc: 'boat8', line: '나루는 손 신호로 길을 알려 줘요. 나루의 손을 보고 배를 몰아요.', got: '두 마을을 잇는 뱃길', open: () => G.s8.pz.boatPz() },
     { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: false, line: '우리 학교에서는 누가 도와줄까요? 도와주는 사람과 자리를 골라요.', got: '우리 학교 도움 지도', open: () => G.s9.pz.schoolPz('who') },
     { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: true, line: '모두가 자기 방법으로 별을 찾았어요. 별 조각을 맞춰 마지막 별을 밝혀요.', got: '다시 빛나는 별', open: () => G.s9.pz.piecesPz() },
   ];
@@ -22638,7 +22638,8 @@ G.cq = (() => {
 .cq-list{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*17) calc(var(--u)*38);text-align:left;font-size:calc(var(--u)*38)}
 .cq-list div b{color:#FFE27A;font-weight:400}
 .cq-in{animation:cqin .4s steps(4,end) both}@keyframes cqin{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,0)}}
-.reduce .cq-in{animation:none}`;
+.reduce .cq-in{animation:none}
+#world .cq-off{opacity:0!important}#world .cq-on{transition:opacity 1.4s steps(7,end)}`;
   const style = () => { if (!document.getElementById('cq-css')) { const s = document.createElement('style'); s.id = 'cq-css'; s.textContent = CSS; document.head.appendChild(s); } };
   const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
   const face = (who) => { const P = G.D.portraits && (G.D.portraits[who] || G.D.portraits.lumi); return P && P.img ? G.asset(P.img) : ''; };   // 대화 얼굴 그림(일러스트)
@@ -22659,56 +22660,93 @@ G.cq = (() => {
   // 별 묶음 받기(웹 주소판): 지금 별 것을 기다리고, 다음 별 것은 뒤에서
   const pack = async (n, msg, onP) => { if (!G.packs || !window.PACKS) return; try { await G.packs.get(n, onP); } catch (_) { } void msg; };
 
+  // 12/1 선생님: 첫 화면은 게임과 같은 별의 스펙트럼 로고 화면(G.titleBook), [문제 풀기]를 누르면 시작. 모든 문제 어려움(?lv로만 바꿈)
   C.start = () => {
     style(); G.flow.reset(); G.screen = 'title'; G.st = null;
     G.save.write = () => { };   // 수업판은 저장하지 않음
-    const ov = G.$('#overlay'), box = G.el('div', 'cq-start', ov);
-    if (seg) return segStart(ov, box);
-    G.el('h1', '', box, '별의 스펙트럼 퀴즈 수업');
-    G.el('p', '', box, '아홉 마을을 돌며, 모두가 편한 마을을 만드는 문제를 풀어요.');
-    let len = 'short', lv = G.settings.level || 'normal';
-    const r1 = G.el('div', 'cq-row', box), r2 = G.el('div', 'cq-row', box);
-    const pick = (row, val, cur, set) => [...row.children].forEach((b) => b.classList.toggle('on', b.dataset.v === cur));
-    for (const [v, t, s] of [['short', '짧게', `약 10분, ${STOPS.filter((x) => x.short).length}문제`], ['long', '길게', `약 20분, ${STOPS.length}문제`]]) {
-      const b = G.btn('cq-pick', `${t}<small>${s}</small>`, r1, () => { len = v; pick(r1, null, len); }, t); b.dataset.v = v;
+    const lv = QS.get('lv'); G.settings.level = /^(easy|normal|hard)$/.test(lv || '') ? lv : 'hard';   // 이번 판에만(설정 저장은 안 바꿈)
+    const ov = G.$('#overlay'); let long = false;
+    G.titleBook(ov, (mode) => go(ov, long));
+    const sb = ov.querySelector('.t-start'), cb = ov.querySelector('.t-cont');
+    const name = (b, t) => { if (b) { b.textContent = t; b.setAttribute('aria-label', t); } };
+    name(sb, '문제 풀기');
+    if (cb) {
+      if (seg) cb.remove();
+      else { name(cb, `길게 풀기 (${STOPS.length}문제)`); cb.classList.remove('off'); cb.addEventListener('click', () => { long = true; }, true); }   // 메뉴 go보다 먼저 길게 표시
     }
-    for (const [v, t] of [['easy', '쉽게'], ['normal', '보통'], ['hard', '어렵게']]) { const b = G.btn('cq-pick', t, r2, () => { lv = v; pick(r2, null, lv); }, t); b.dataset.v = v; }
-    pick(r1, null, len); pick(r2, null, lv);
-    const go = G.btn('cq-go', '시작하기', box, async () => {
-      go.disabled = true; go.textContent = '준비 중…';
-      if (!embed && matchMedia('(pointer: coarse)').matches) G.teacher.fs(true);
-      G.audio.unlock(); G.audio.sfx('sfx_tap', 0.6);
-      G.settings.level = lv;   // 이번 판에만(설정 저장은 안 바꿈)
-      await pack(['c', 'm', '1', '2'], '', (k) => { go.textContent = `준비 중… ${Math.floor(k * 100)}%`; });
-      if (G.packs && window.PACKS) G.packs.bg(['3', '4', '5', '6', '7', '8', '9']);
-      ov.innerHTML = '';
-      const L = len === 'short' ? SHORT : STOPS.slice(); off = 0; tot = L.length; run(L);
-    }, '시작하기');
-    G.el('p', 'cq-note', box, '선생님: ESC(휴대폰은 톱니)로 소리와 글자 크기를 바꿀 수 있어요. 퍼즐마다 [그만하기]를 누르면 다음 문제로 넘어가요.');
   };
+  async function go(ov, long) {
+    const L = seg ? SHORT.slice(seg.a - 1, seg.b) : long ? STOPS.slice() : SHORT;
+    if (!embed && matchMedia('(pointer: coarse)').matches) G.teacher.fs(true);
+    G.audio.unlock(); G.audio.sfx('sfx_tap', 0.6);
+    const stars = [...new Set(L.map((x) => String(x.n)))];
+    await Promise.all([pack(['c', 'm', ...stars.slice(0, 2)]), G.wait(1.7)]);   // 그림 속으로 들어가는 연출(1.6초)을 기다림
+    if (G.packs && window.PACKS && stars.length > 2) G.packs.bg(stars.slice(2));
+    ov.querySelectorAll('img').forEach((i) => i.removeAttribute('src')); ov.innerHTML = '';   // 제목 그림을 바로 놓음(F.start와 같음). WebGL 겹은 캔버스가 빠지면 스스로 정리됨
+    off = seg ? seg.a - 1 : 0; tot = seg ? SHORT.length : L.length; run(L);
+  }
 
-  function segStart(ov, box) {
-    const L = SHORT.slice(seg.a - 1, seg.b), lv = QS.get('lv');
-    if (/^(easy|normal|hard)$/.test(lv || '')) G.settings.level = lv;   // 이번 판에만
-    G.el('h1', '', box, L.map((x) => esc(x.star)).filter((v, k, A) => A.indexOf(v) === k).join(', '));
-    G.el('p', '', box, `문제 ${seg.a === seg.b ? seg.a : seg.a + '~' + seg.b}번 (${L.length}문제)`);
-    const go = G.btn('cq-go', '문제 풀기', box, async () => {
-      go.disabled = true; go.textContent = '준비 중…';
-      if (!embed && matchMedia('(pointer: coarse)').matches) G.teacher.fs(true);
-      G.audio.unlock(); G.audio.sfx('sfx_tap', 0.6);
-      await pack(['c', 'm', ...new Set(L.map((x) => String(x.n)))], '', (k) => { go.textContent = `준비 중… ${Math.floor(k * 100)}%`; });
-      ov.innerHTML = ''; off = seg.a - 1; tot = SHORT.length; run(L);
-    }, '문제 풀기');
+  // 12/1 선생님: 시작할 때 점자블록이 깔리는 장면 빼기, 풀고 나면 지도에서 바뀐 것을 실제로 보여 주기.
+  //  지도 접근성 표시(G.p4.accessMarks)는 이번 판 문제의 것만 「아직」으로 막아 두고(빈 자리표 <i data-acc>, 본 코드는 이미 있으면 건너뜀),
+  //  풀면 자리표를 빼고 다시 불러 그 자리에서 생기게 함. 점자블록은 본 게임 연출(카메라가 다가가 한 칸씩 깔림) 그대로
+  const hold = new Set();
+  let wrapped = false;
+  const wrapMarks = () => {
+    if (wrapped || !G.p4 || !G.p4.accessMarks) return; wrapped = true;
+    const orig = G.p4.accessMarks;
+    G.p4.accessMarks = (V) => {
+      if (V && V.fx) for (const k of hold) if (!V.fx.querySelector(`[data-acc="${k}"]`)) { const d = G.el('i', 'cq-hold', V.fx); d.dataset.acc = k; d.hidden = true; }
+      const r = orig(V); holdExtra(V); return r;
+    };
+  };
+  // 접근성 표시 말고 다른 코드가 그리는 같은 것: 경사로(explore3 x3-ramp 세 곳), 쉼터 표지(s2-restmark). 이번 판 문제면 숨겨 두었다가 풀면 나타남
+  const EXTRA = { ramp: '.x3-ramp', rest: '.s2-restmark' };
+  const holdExtra = (V) => { if (V && V.fx) for (const k of hold) if (EXTRA[k]) V.fx.querySelectorAll(EXTRA[k]).forEach((e) => e.classList.add('cq-off')); };
+  const camTo = (V, x, y, z, d) => { const a = { ...V.cam }; return G.tween(0, 1, d, (k) => V.setCam(a.x + (x - a.x) * k, a.y + (y - a.y) * k, a.z + (z - a.z) * k), 'io'); };
+  async function reveal(key) {
+    const V = G.map.V; if (!key || !V || !V.fx || !G.st) return;
+    hold.delete(key); V.fx.querySelectorAll('.cq-hold').forEach((e) => { if (e.dataset.acc === key) e.remove(); });
+    G.st.accSeen = (G.st.accSeen || []).filter((k) => k !== key);   // 처음 보는 것처럼: 반짝임·깔리는 연출
+    G.p4.accessMarks(V);
+    if (key === 'block') {   // 본 게임 mapBlocks가 카메라를 움직임: 끝날 때까지 기다림
+      for (let k = 0; k < 30 && !G.map.camFree; k++) await G.wait(0.1);
+      for (let k = 0; k < 80 && G.map.camFree; k++) await G.wait(0.25);
+      return;
+    }
+    const els = [...V.fx.querySelectorAll(`.acc-img[data-acc^="${key}"]`)];
+    if (EXTRA[key]) V.fx.querySelectorAll(EXTRA[key]).forEach((e) => { e.classList.add('cq-on'); e.classList.remove('cq-off'); els.push(e); });
+    if (!els.length) { const o = V.fx.querySelector(`.acc-obj[data-acc="${key}"]`); if (o) els.push(o); }
+    const bx = els.map((e) => [parseFloat(e.style.left), parseFloat(e.style.top), parseFloat(e.style.width) || 0, parseFloat(e.style.height) || 0]).filter((b) => isFinite(b[0]) && isFinite(b[1]));
+    if (!bx.length) return;
+    const h0 = G.map.hero && G.map.hero(), hx = h0 ? h0.x : bx[0][0], hy = h0 ? h0.y : bx[0][1], cen = (b) => [b[0] + b[2] / 2, b[1] + b[3] / 2];
+    const d = (b, q) => Math.hypot(cen(b)[0] - q[0], cen(b)[1] - q[1]), first = bx.slice().sort((a, b) => d(a, [hx, hy]) - d(b, [hx, hy]))[0];
+    const near = bx.filter((b) => d(b, cen(first)) < 600);   // 주인공 가까운 것과 그 둘레만 한 화면에(다른 마을의 같은 표지는 뺌)
+    const x0 = Math.min(...near.map((b) => b[0])), x1 = Math.max(...near.map((b) => b[0] + b[2])), y0 = Math.min(...near.map((b) => b[1])), y1 = Math.max(...near.map((b) => b[1] + b[3]));
+    const x = (x0 + x1) / 2, y = (y0 + y1) / 2;
+    const c0 = { ...V.cam }, g = G.gen;
+    G.map.camFree = true; G.busy++;
+    try {
+      const z = x1 - x0 > 500 ? 1.3 : 2;   // 넓게 퍼진 것(경사로 세 곳)은 덜 다가감
+      await camTo(V, x, y, Math.max(c0.z, z), G.reduced() ? 0.2 : 1.0); if (g !== G.gen) return;
+      if (G.pfx && G.pfx.play) for (const b of near) G.pfx.play('star_burst', { world: true, parent: V.fx, x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, z: Math.round(b[1] + b[3]) + 5, scale: 2 });
+      if (EXTRA[key]) G.audio.sfx('sfx_sparkle', 0.6);
+      await G.wait(2.6); if (g !== G.gen) return;
+      const h = G.map.hero && G.map.hero(); await camTo(V, h ? h.x : c0.x, h ? h.y - 40 : c0.y, c0.z, G.reduced() ? 0.2 : 0.7);
+    } finally { G.map.camFree = false; G.busy = Math.max(0, G.busy - 1); }
   }
 
   async function run(list) {
     const g = G.gen, alive = () => g === G.gen;
     const st = G.st = G.star.before(9, { slot: 0, name: '친구' });
     st.place = 's9home'; st.visited = [...new Set([...(st.visited || []), ...G.D.places.places.map((p) => p.id)])];   // 다녀간 곳이면 [건너뛰기]로 걷기를 넘길 수 있음
+    const ALL = ['block', 'pole', 'rest', 'lamp', 'menu', 'wave', 'ramp', 'button', 'turnboard', 'flag', 'timetable', 'snail', 'bench', 'guide7', 'sign8', 'boat8', 'bridge8'];
+    st.accSeen = ALL.slice();   // 이미 바뀐 것은 조용히 놓여 있음(처음 보기 연출 없음)
+    hold.clear(); list.forEach((s) => { if (s.acc) hold.add(s.acc); }); wrapMarks();
     G.star.maybeBegin = () => { };   // 별 시작 연출 끔(이야기 최소)
     G.$('#game').classList.add('cq');
     G.audio.music('music_night');
     G.screen = 'map'; await G.map.show(); if (!alive()) return;
+    holdExtra(G.map.V);
     await G.wait(0.8);
     const res = [];
     for (let i = 0; i < list.length && alive(); i++) {
@@ -22729,7 +22767,13 @@ G.cq = (() => {
       if (!alive()) return;
       G.$('#hud').style.visibility = '';
       res.push(ok);
-      if (ok) { banner(s, i, list, true); G.audio.sfx('sfx_chime', 0.6); await G.wait(2.4); }
+      if (ok) {
+        banner(s, i, list, true); G.audio.sfx('sfx_chime', 0.6);
+        G.$('#game').classList.add('cq-walk');
+        try { await Promise.all([reveal(s.acc), G.wait(2.4)]); } catch (e) { console.warn('수업판 지도 보이기', e); }
+        G.$('#game').classList.remove('cq-walk');
+        if (!alive()) return;
+      }
     }
     if (!alive()) return;
     unban(); end(list, res);
