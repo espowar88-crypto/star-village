@@ -151,7 +151,7 @@
     T.head(h, 6, '마을이 바뀌면 혼자 할 수 있어요');
     h.photo('pt_haesol.webp', { x: 140, y: 200, w: 520, h: 780, r: -3, contain: true, cap: '해솔', capfs: 60, caph: 96, tape: 'tc', step: 1, snd: 'pop' });
     h.photo('acc_block.png', { x: 1120, y: 220, w: 640, h: 440, r: 2, contain: true, cap: '노란 점자블록 길', capfs: 48, tape: 'tc', step: 1, anim: 'rise' });
-    h.say('노란 길이 뒷문까지 이어졌네.<br>이제 나도 혼자 갈 수 있어!', { x: 700, y: 700, w: 820, h: 250, fs: 50, dir: 'l', step: 2, snd: 'pop', anim: 'pop', vo: 'TD04_haesol_03' });
+    h.say('노란 길도 끝까지 이어졌네.<br>이제 나도 갈 수 있어.', { x: 700, y: 700, w: 820, h: 250, fs: 50, dir: 'l', step: 2, snd: 'pop', anim: 'pop', vo: 'TD04_haesol_03' });
   });
   T.slide('kraft', h => {
     T.head(h, 6, '마을이 이렇게 바뀌었어요');

@@ -9,7 +9,7 @@
   C.FRIENDS = [
     ['haesol', '해솔', '나는 손으로 읽고<br>귀로 들어요', 'board_after.webp', '점자와 소리 게시판', 'teal', '책을 많이 읽어요'],
     ['miru', '미루', '나는 큰 소리가<br>힘들어요', 'guide_rest.webp', '헤드폰과 쉬는 자리', 'purple', '악기를 잘 연주해요'],
-    ['harang', '하랑', '나는 그림 카드로<br>말해요', 'card_yes.webp', '그림 카드', 'orange', '그림으로 길을 잘 알려 줘요'],
+    ['harang', '하랑', '하랑이는 그림 카드로<br>말해요', 'card_yes.webp', '그림 카드', 'orange', '그림으로 길을 잘 알려 줘요'],
     ['nuri', '누리', '나는 휠체어를 타고<br>다녀요', 'guide_ramp.webp', '경사로', 'blue', '마을 지도를 잘 그려요'],
   ];
   C.F8 = [['haesol', '해솔', 'teal'], ['miru', '미루', 'purple'], ['harang', '하랑', 'orange'], ['nuri', '누리', 'blue'], ['suhyeon', '수현', 'red'], ['maru', '마루 할머니', 'pinkd'], ['daon', '다온', 'green'], ['naru', '나루', 'blue']];

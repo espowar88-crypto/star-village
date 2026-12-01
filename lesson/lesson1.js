@@ -45,7 +45,8 @@
   C.FRIENDS.forEach(([k, nm, say, im, how, c, good], i) => T.slide('kraft', h => {
     T.head(h, 2, C.josa(nm, '이를', '를') + ' 만나요');
     h.photo('pt_' + k + '.webp', { x: 130, y: 190, w: 480, h: 640, r: -3, contain: true, cap: nm, capfs: 60, caph: 96, capColor: c, tape: 'tc' });
-    h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo: 'f_' + k });
+    if (k === 'harang') h.paper(say, { x: 720, y: 200, w: 1080, h: 230, r: -1, bg: 'cream', fs: 64, torn: true, tape: 'tc', step: 1, snd: 'pop', anim: 'pop', vo: 'f_' + k });   // 하랑이는 그림 카드로 말해서, 루미가 소개하는 글로
+    else h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo: 'f_' + k });
     h.photo(im, { x: 760, y: 500, w: 560, h: 480, r: 2.5, contain: true, tape: 'tl', step: 2, snd: 'pop', anim: 'rise' });
     h.paper('잘하는 것<br>' + good, { x: 120, y: 860, w: 500, h: 150, r: 2, bg: 'butter', fs: 40, torn: true, tape: 'tc', step: 1, anim: 'pop' });
     h.paper(how, { x: 1360, y: 540, w: 460, h: 200, r: -2, bg: 'white', color: c, fs: 56, torn: true, step: 2, anim: 'slideR' });
