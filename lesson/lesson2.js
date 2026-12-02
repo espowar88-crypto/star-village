@@ -2,7 +2,7 @@
 (function () {
   const C = COMMON;
   const T = DECK.start([['지난 시간', '#8e7cf0'], ['동기유발', '#ff9f43'], ['오늘 공부', '#f0a500'], ['활동 1', '#3a74c9'], ['활동 2', '#0f8f80'], ['활동 3', '#2e9a58'], ['정리', '#d9487a']]);
-  C.cover(T, { kicker: '장애이해교육  |  별의 스펙트럼  |  2차시', t1: '모두가 편한', t2: '마을을 만들어요', t2fs: 96, sub: '사람 말고 마을을 바꿔요', pic: 'pt_nuri.webp', picX: 820 });
+  C.cover(T, { kicker: '장애이해교육  |  별의 스펙트럼  |  2차시', t1: '모두가 편한', t2: '마을을 만들어요', t2fs: 96, sub: '사람이 아니라 마을을 바꿔요', pic: 'pt_nuri.webp', picX: 820 });
 
   // 지난 시간
   T.section(0, '지난 시간에 만난 친구', 'card_friend.webp');
@@ -82,7 +82,7 @@
     T.head(h, 3, '마을을 바꾸니까 모두 편해요');
     h.photo('sc_ramp_nuri.webp', { x: 170, y: 165, w: 720, h: 730, r: -2.5, cap: '누리가 혼자 올라가요', capfs: 50, caph: 100, capColor: 'purple', tape: 'tc', snd: 'pop', anim: 'drop' });
     h.photo('sc_cross_maru.webp', { x: 1030, y: 165, w: 720, h: 730, r: 2, cap: '할머니가 천천히 건너요', capfs: 50, caph: 100, capColor: 'green', tape: 'tc', step: 1, snd: 'pop', anim: 'slideR' });
-    h.paper('사람 말고 마을을 바꿔요', { x: 420, y: 920, w: 800, h: 120, r: -1, bg: 'butter', fs: 58, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+    h.paper('사람이 아니라 마을을 바꿔요', { x: 420, y: 920, w: 800, h: 120, r: -1, bg: 'butter', fs: 58, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
   if (!C.SP) T.slide('kraft', h => {
     T.head(h, 3, '모두를 위한 디자인');
@@ -136,7 +136,7 @@
   // 정리
   T.section(6, '오늘 배운 것', 'card_good.webp');
   T.slide('kraft', h => {
-    T.head(h, 6, '사람 말고 마을을 바꿔요');
+    T.head(h, 6, '사람이 아니라 마을을 바꿔요');
     [['guide_stairs.webp', 'guide_ramp.webp'], ['i7_guide_longtext.webp', 'i7_guide_arrows.webp'], ['guide_drum.webp', 'guide_rest.webp'], ['guide_run.webp', 'guide_snail.webp']].forEach(([a, b], i) => {
       const x = 110 + (i % 2) * 870, y = 190 + Math.floor(i / 2) * 330, st = 1;
       h.paper(null, { x, y, w: 820, h: 300, r: [-1.5, 1, 1, -1.5][i], tape: 'tc', step: st, snd: i === 0 ? 'pop' : undefined, anim: 'drop' });
@@ -168,7 +168,7 @@
     h.photo('pt_hero.webp', { x: 150, y: 540, w: 300, h: 460, r: -2, contain: true, tape: 'tc', step: 2, anim: 'rise' });
     h.say('누리야, 도와줘.<br>미끄러운 곳을 모르겠어.', { x: 480, y: 600, w: 680, h: 240, fs: 50, dir: 'l', step: 2, snd: 'pop', anim: 'pop', vo: 'HM02_hero_11' });
     h.photo('pt_nuri.webp', { x: 1260, y: 330, w: 480, h: 600, r: 2.5, contain: true, cap: '누리', capfs: 52, caph: 86, tape: 'tc', step: 2, anim: 'slideR' });
-    h.paper('누구나 돕고, 누구나 도움을 받아요', { x: 1180, y: 190, w: 640, h: 120, r: -2, bg: 'mint', color: 'green', fs: 44, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+    h.paper('누구나 도울 수 있고, 누구나 도움을 받을 수 있어요', { x: 1180, y: 190, w: 640, h: 120, r: -2, bg: 'mint', color: 'green', fs: 44, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
   if (C.SP) T.slide('kraft', h => {
     T.head(h, 6, '별의 스펙트럼이 전하는 말');

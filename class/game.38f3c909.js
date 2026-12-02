@@ -9398,7 +9398,7 @@ G.p4 = (() => {
   }
   function tiles() {
     return new Promise(async (res) => {
-      const D = PZ().tiles, g = G.gen, ok = () => g === G.gen, easy = !G.lv('normal'), hard = G.lv('hard');
+      const D = PZ().tiles, g = G.gen, ok = () => g === G.gen, easy = !G.lv('normal'), hard = G.lv('hard') || !!(G.cq && G.cq.on && G.lv('normal'));
       const S = screen('p4-tiles', 'E10_rumi_01'), CS = 180, OX = 220, OY = 150, B = board(S.root, 1400, 900, 'p4-tboard');
       const bgArt = G.art('tiles_bg'), K = 1.116, TX = -115, TY = 5;   // 10/1 선생님 그림(1264x848): 그림 속 길이 빈칸 자리에 오게. 10/6 오른쪽 빈 곳 없게 그림을 1384로 늘림(make_tilesbg.py)
       if (bgArt) { B.el.classList.add('art'); Object.assign(B.el.style, { backgroundImage: `url("${bgArt}")`, backgroundSize: `${1384 * K}px ${848 * K}px`, backgroundPosition: `${TX}px ${TY}px` }); }
@@ -9486,6 +9486,7 @@ G.p4 = (() => {
       });
       cur = { solve: () => { C.forEach(c => { c.type = c.d.need; c.rot = c.type === 'line' ? want(c) : 0; draw(c); }); win(); } };
       await G.dialog.play(['E10_rumi_01']); if (!ok()) return;
+      if (G.cq && G.cq.on && G.D.dialogues.CQ_hero_01) { await G.dialog.play(['CQ_hero_01']); if (!ok()) return; }
       await G.dialog.play(hard ? ['E10_haesol_01', 'E10_haesol_02', 'E10_rumi_02'] : ['E10_haesol_01', 'E10_haesol_02'], { partner: 'haesol' });
     });
   }
@@ -22591,21 +22592,21 @@ G.cq = (() => {
 
   // 별마다 퍼즐. short: 짧게(10분)에도 나옴. place: 주인공이 걸어갈 지도 장소. got: 풀면 마을에 생기는 것
   const STOPS = [
-    { n: 1, star: '길의 별', who: 'haesol', place: 'library', short: false, acc: 'pole', line: '해솔이는 손으로 점자를 읽어요. 해솔이가 남긴 점자를 찾아 맞춰요.', got: '점자 안내', open: () => G.pzf.run('ped1') },
-    { n: 1, star: '길의 별', who: 'haesol', place: 'plaza', short: true, acc: 'block', line: '해솔이는 발과 지팡이로 길을 느껴요. 발로 느끼는 노란 길을 깔아요.', got: '점자블록 길', open: () => G.p4.tiles() },
-    { n: 2, star: '소리의 별', who: 'miru', place: 's2rest', short: true, acc: 'rest', line: '미루는 큰 소리가 힘들어요. 미루에게 맞는 방법을 골라 조용한 길을 만들어요.', got: '조용한 길과 쉼터', open: () => G.p4.bellGuide() },
-    { n: 3, star: '말의 별', who: 'harang', place: 's3cafe', short: true, acc: 'menu', line: '사람마다 말하는 방법이 달라요. 손님마다 주문하는 방법을 잘 보고 들어요.', got: '그림 메뉴판', open: () => G.s3.orders() },
-    { n: 3, star: '말의 별', who: 'harang', place: 's3harang', short: false, line: '하랑이는 그림 카드로 말해요. 하랑이가 하고 싶은 말을 카드로 만들어요.', got: '그림 카드', open: () => G.pzf.run('ped3') },
-    { n: 4, star: '문턱의 별', who: 'nuri', place: 's4shop', short: true, acc: 'ramp', line: '누리는 휠체어를 타요. 계단에 어떤 판자를 걸쳐야 바퀴가 끝까지 올라갈까요?', got: '경사로', open: () => (G.s4 && G.s4.planks ? G.s4.planks() : G.pzf.run('ped4')) },   // 12/1 선생님: 줄자 퀴즈 → 경사로 퀴즈(판자 시험대)
-    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: true, acc: 'flag', line: '비 온 뒤 다리가 미끄러워요. 누리의 길 지도에 미끄러운 곳과 쉴 곳을 표시해요.', got: '미끄럼 표시와 쉼터 깃발', open: () => G.s5.slipMap() },   // 12/1 선생님: 수현 퀴즈 → 다른 퀴즈
-    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: false, line: '젖은 다리 위에 매트를 깔아요. 웅덩이 모양에 맞게 돌려서 놓아요.', got: '미끄럽지 않은 매트', open: () => G.s5.mats() },
-    { n: 6, star: '속도의 별', who: 'maru', place: 's6wait', short: false, acc: 'timetable', line: '기차가 언제 오는지 그림으로 보면 쉬워요. 그림 시간표를 맞춰요.', got: '그림 시간표', open: () => G.s6.tablePz() },
-    { n: 6, star: '속도의 별', who: 'maru', place: 's6cross', short: true, acc: 'snail', line: '사람마다 걷는 빠르기가 달라요. 모두 다 건널 수 있게 초록불을 늘려요.', got: '넉넉한 신호등', open: () => G.s6.signalPz() },
-    { n: 7, star: '생각의 별', who: 'daon', place: 's7mill', short: true, acc: 'guide7', line: '다온이는 긴 글보다 그림이 쉬워요. 글로만 쓴 길 안내를 그림으로 바꿔요.', got: '그림 안내판', open: () => { fixPed7(); return G.pzf.run('ped7'); } },
-    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: false, acc: 'sign8', line: '나루는 손으로 말해요. 수어 인사를 따라 해 봐요.', got: '수어 인사 표지', open: () => G.p4.signs([['sign_hello', 'WD03_sign_01'], ['sign_thanks', 'WD03_sign_02'], ['sign_together', 'WD03_sign_03']], 'WD03_rumi_31') },
-    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: true, acc: 'boat8', line: '나루는 손 신호로 길을 알려 줘요. 나루의 손을 보고 배를 몰아요.', got: '두 마을을 잇는 뱃길', open: () => G.s8.pz.boatPz() },
-    { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: false, line: '우리 학교에서는 누가 도와줄까요? 도와주는 사람과 자리를 골라요.', got: '우리 학교 도움 지도', open: () => G.s9.pz.schoolPz('who') },
-    { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: true, line: '모두가 자기 방법으로 별을 찾았어요. 별 조각을 맞춰 마지막 별을 밝혀요.', got: '다시 빛나는 별', open: () => G.s9.pz.piecesPz() },
+    { n: 1, star: '길의 별', who: 'haesol', place: 'library', short: false, acc: 'pole', line: '해솔이는 손으로 점자를 읽어요. 해솔이가 남긴 점자를 찾아 맞춰요.', goal: '해솔이가 읽는 점자를 알아봐요.', got: '점자 안내', open: () => G.pzf.run('ped1') },
+    { n: 1, star: '길의 별', who: 'haesol', place: 'library', short: true, acc: 'block', line: '해솔이는 발과 지팡이로 길을 느껴요. 자전거와 화분을 치우고, 막대 블록은 길 방향으로 돌려 놓고, 점 블록은 꺾이는 곳과 문 앞에 놓아요.', goal: '해솔이가 편하게 걸을 수 있는 길을 만들어요.', got: '점자블록 길', open: () => G.p4.tiles() },
+    { n: 2, star: '소리의 별', who: 'miru', place: 's2rest', short: true, acc: 'rest', line: '미루는 큰 소리가 힘들어요. 미루에게 맞는 방법을 골라 조용한 길을 만들어요.', goal: '미루가 편한 조용한 길을 만들어요.', got: '조용한 길과 쉼터', open: () => G.p4.bellGuide() },
+    { n: 3, star: '말의 별', who: 'harang', place: 's3cafe', short: true, acc: 'menu', line: '사람마다 말하는 방법이 달라요. 손님마다 주문하는 방법을 잘 보고 들어요.', goal: '손님마다 편한 주문 방법을 알아봐요.', got: '그림 메뉴판', open: () => G.s3.orders() },
+    { n: 3, star: '말의 별', who: 'harang', place: 's3harang', short: false, line: '하랑이는 그림 카드로 말해요. 하랑이가 하고 싶은 말을 카드로 만들어요.', goal: '하랑이가 하고 싶은 말을 그림 카드로 전해요.', got: '그림 카드', open: () => G.pzf.run('ped3') },
+    { n: 4, star: '문턱의 별', who: 'nuri', place: 's4shop', short: true, acc: 'ramp', line: '누리는 휠체어를 타요. 계단에 어떤 판자를 걸쳐야 바퀴가 끝까지 올라갈까요?', goal: '누리의 휠체어가 올라갈 수 있는 경사로를 만들어요.', got: '경사로', open: () => (G.s4 && G.s4.planks ? G.s4.planks() : G.pzf.run('ped4')) },   // 12/1 선생님: 줄자 퀴즈 → 경사로 퀴즈(판자 시험대)
+    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: true, acc: 'flag', line: '비 온 뒤 다리가 미끄러워요. 누리의 길 지도에 미끄러운 곳과 쉴 곳을 표시해요.', goal: '누리가 안전하게 다닐 수 있게 지도에 표시해요.', got: '미끄럼 표시와 쉼터 깃발', open: () => G.s5.slipMap() },   // 12/1 선생님: 수현 퀴즈 → 다른 퀴즈
+    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: false, line: '젖은 다리 위에 매트를 깔아요. 웅덩이 모양에 맞게 돌려서 놓아요.', goal: '젖은 다리에 미끄럽지 않은 길을 만들어요.', got: '미끄럽지 않은 매트', open: () => G.s5.mats() },
+    { n: 6, star: '속도의 별', who: 'maru', place: 's6wait', short: false, acc: 'timetable', line: '기차가 언제 오는지 그림으로 보면 쉬워요. 그림 시간표를 맞춰요.', goal: '기차 시간을 누구나 알 수 있게 그림 시간표를 맞춰요.', got: '그림 시간표', open: () => G.s6.tablePz() },
+    { n: 6, star: '속도의 별', who: 'maru', place: 's6cross', short: true, acc: 'snail', line: '사람마다 걷는 빠르기가 달라요. 모두 다 건널 수 있게 초록불을 늘려요.', goal: '모두가 건널 수 있게 초록불 시간을 늘려요.', got: '넉넉한 신호등', open: () => G.s6.signalPz() },
+    { n: 7, star: '생각의 별', who: 'daon', place: 's7mill', short: true, acc: 'guide7', line: '다온이는 긴 글보다 그림이 쉬워요. 글로만 쓴 길 안내를 그림으로 바꿔요.', goal: '다온이가 읽기 쉬운 그림 안내판을 만들어요.', got: '그림 안내판', open: () => { fixPed7(); return G.pzf.run('ped7'); } },
+    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: false, acc: 'sign8', line: '나루는 손으로 말해요. 수어 인사를 따라 해 봐요.', goal: '나루의 수어 인사를 따라 해 봐요.', got: '수어 인사 표지', open: () => G.p4.signs([['sign_hello', 'WD03_sign_01'], ['sign_thanks', 'WD03_sign_02'], ['sign_together', 'WD03_sign_03']], 'WD03_rumi_31') },
+    { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: true, acc: 'boat8', line: '나루는 손 신호로 길을 알려 줘요. 나루의 손을 보고 배를 몰아요.', goal: '나루의 손 신호를 보고 배를 몰아요.', got: '두 마을을 잇는 뱃길', open: () => G.s8.pz.boatPz() },
+    { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: false, line: '우리 학교에서는 누가 도와줄까요? 도와주는 사람과 자리를 골라요.', goal: '우리 학교에서 도와줄 사람과 자리를 찾아요.', got: '우리 학교 도움 지도', open: () => G.s9.pz.schoolPz('who') },
+    { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: true, line: '모두가 자기 방법으로 별을 찾았어요. 별 조각을 맞춰 마지막 별을 밝혀요.', goal: '별 조각을 맞춰 마지막 별을 밝혀요.', got: '다시 빛나는 별', open: () => G.s9.pz.piecesPz() },
   ];
   C.STOPS = STOPS;   // 시험·교사 자료용
   // 12/1 발표 자료에서 잘라 쓰기: ?q=1-2 → 짧게 목록의 1~2번만(시작 화면은 [문제 풀기] 하나, 끝은 「발표 화면으로 돌아가요」). ?lv=easy|normal|hard
@@ -22643,6 +22644,12 @@ G.cq = (() => {
 .cq-in{animation:cqin .4s steps(4,end) both}@keyframes cqin{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,0)}}
 .reduce .cq-in{animation:none}
 #world .cq-off{opacity:0!important}
+.cq-goal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(29,34,56,.82);z-index:30}
+.cq-goal .card{width:min(86%,calc(var(--u)*1500));background:#FBF3DF;color:#3B2010;border:calc(var(--u)*8) solid #7A4526;border-radius:calc(var(--u)*20);padding:calc(var(--u)*44) calc(var(--u)*56);display:flex;flex-direction:column;gap:calc(var(--u)*26);align-items:center;text-align:center}
+.cq-goal .k{font-size:calc(var(--u)*38);color:#7A4526}
+.cq-goal .goal{font-size:calc(var(--u)*72);line-height:1.25;color:#2E1A0E}
+.cq-goal .how{word-break:keep-all;font-size:calc(var(--u)*44);line-height:1.4;background:#F3E4BC;padding:calc(var(--u)*20) calc(var(--u)*34);border-radius:calc(var(--u)*14);width:100%}
+.cq-goal .cq-go{margin-top:calc(var(--u)*8)}
 .cq-lv{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);display:flex;gap:calc(var(--u)*10);align-items:center;background:rgba(29,34,56,.72);color:#FBF3DF;padding:calc(var(--u)*10) calc(var(--u)*16);border-radius:calc(var(--u)*14);font-size:calc(var(--u)*30);z-index:20;opacity:0;pointer-events:none;transition:opacity .6s}
 .title-screen.done .cq-lv{opacity:1;pointer-events:auto}
 .cq-lv button{font-family:var(--f-body);font-size:calc(var(--u)*30);padding:calc(var(--u)*8) calc(var(--u)*18);border:calc(var(--u)*4) solid #7A4526;background:#FBF3DF;color:#3B2010;border-radius:calc(var(--u)*10);cursor:pointer}
@@ -22662,6 +22669,16 @@ G.cq = (() => {
     const d = G.el('div', 'cq-dots', b), j = off + i; for (let k = 0; k < tot; k++) G.el('i', k < j || (got && k === j) ? 'd' : k === j ? 'c' : '', d);
     ban.addEventListener('animationend', () => ban && ban.classList.remove('cq-in'), { once: true });
   };
+  // 12/2 선생님: 퀴즈는 늘 시작 전에 목표와 설명을 보여 주고, 「시작하기」를 눌러야 문제가 열림
+  const goalCard = (s, i) => new Promise((res) => {
+    const g = G.gen, ov = G.$('#overlay'), box = G.el('div', 'cq-goal', ov), c = G.el('div', 'card', box);
+    G.el('div', 'k', c, `${off + i + 1} / ${tot}&nbsp;&nbsp;&nbsp;${esc(s.star)}`);
+    G.el('div', 'k', c, '이번 목표');
+    G.el('div', 'goal', c, esc(s.goal || s.line));
+    G.el('div', 'how', c, '<b>이렇게 해요</b><br>' + esc(s.line));
+    const b = G.btn('cq-go', '시작하기', c, () => { G.audio.sfx('sfx_tap', 0.6); box.remove(); res(g === G.gen); }, '시작하기');
+    try { b.focus({ preventScroll: true }); } catch (_) { }
+  });
   const unban = () => { if (ban) { ban.remove(); ban = null; } };
 
   // 별 묶음 받기(웹 주소판): 지금 별 것을 기다리고, 다음 별 것은 뒤에서
@@ -22682,6 +22699,12 @@ G.cq = (() => {
     style(); G.flow.reset(); G.screen = 'title'; G.st = null;
     G.save.write = () => { };   // 수업판은 저장하지 않음
     fixPed7();
+    // 12/2 선생님: 길별 대신 모두 루미. 수업판은 루미가 떠난 뒤 이야기가 없으니 늘 루미로 보이게(이름·그림·도움 단추)
+    if (G.story) G.story.gone = () => false;
+    // 12/2 선생님: 점자블록 퀴즈 시작 때 주인공이 「자전거와 화분을 먼저 치워 보자」(수업판 전용 대사·목소리 class/voice/)
+    G.D.dialogues.CQ_hero_01 = { speaker: 'hero', name: '나', text: '자전거와 화분을 먼저 치워 보자.', voice: 'CQ_hero_01.mp3', dur: 2.2 };
+    { const vu = G.voiceUrl; G.voiceUrl = (id) => (/^CQ_/.test(id) ? new URL('class/voice/' + id + '.mp3', document.baseURI).href : vu(id)); }
+    for (const d of Object.values(G.D.dialogues || {})) if (d && d.speaker === 'gil') { d.speaker = 'lumi'; d.name = '루미'; if (d.text) d.text = d.text.replace(/길별/g, '루미'); }
     const lv = QS.get('lv'); G.settings.level = /^(easy|normal|hard)$/.test(lv || '') ? lv : 'hard';   // 이번 판에만(설정 저장은 안 바꿈)
     const ov = G.$('#overlay'); let long = false;
     G.titleBook(ov, (mode) => go(ov, long));
@@ -22786,8 +22809,9 @@ G.cq = (() => {
         G.$('#hud').querySelectorAll('.enter-btn').forEach((e) => e.remove());
         if (!alive()) return;
       }
-      await G.wait(1.6); if (!alive()) return;
+      await G.wait(0.8); if (!alive()) return;
       unban();
+      if (!(await goalCard(s, i)) || !alive()) return;
       let ok = false;
       try { ok = !!(await s.open()); } catch (e) { console.warn('수업판 퍼즐', s.got, e); }
       if (!alive()) return;

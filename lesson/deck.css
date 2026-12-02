@@ -43,8 +43,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #3b2f25; f
 /* 종이 조각 */
 .paper { background: var(--pc, var(--cream)); box-shadow: 0 2px 6px rgba(40,30,15,.16), 0 1px 1px rgba(40,30,15,.12);
   background-image: var(--noise); background-size: 300px 300px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; }
-.paper.torn { clip-path: var(--torn); }
 .paper.lined { background-image: repeating-linear-gradient(transparent 0 58px, rgba(90,130,190,.22) 58px 60px), var(--noise); }
+/* 12/2 선생님: 찢은 종이 위 테이프가 잘리지 않게. 찢은 모양은 뒤 바탕 층(::before)에만 주고, 종이 자체는 그림자로 들뜬 느낌 */
+.paper.torn { background: none; box-shadow: none; filter: drop-shadow(0 3px 2px rgba(40,30,15,.28)) drop-shadow(0 1px 0 rgba(40,30,15,.18)); }
+.paper.torn::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--torn); background-color: var(--pc, var(--cream)); background-image: var(--noise); background-size: 300px 300px; }
+.paper.torn.lined::before { background-image: repeating-linear-gradient(transparent 0 58px, rgba(90,130,190,.22) 58px 60px), var(--noise); }
+.paper.torn > span { position: relative; }
 .paper.round { border-radius: 26px; }
 /* 마스킹테이프 */
 .tape { position: absolute; width: 150px; height: 44px; background: rgba(240,226,180,.82); box-shadow: 0 2px 4px rgba(0,0,0,.12);
@@ -52,7 +56,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #3b2f25; f
   background: url(img/tape_cream.webp?v=2) center / 120% 160%; opacity: .9; z-index: 3; }
 .tape.blue { background-image: url(img/tape_blue.webp?v=2); } .tape.pink { background-image: url(img/tape_pink.webp?v=2); } .tape.mint { background-image: url(img/tape_mint.webp?v=2); }
 /* 폴라로이드 */
-.photo { background: #fffdf7; padding: 16px 16px 0; box-shadow: 0 3px 8px rgba(40,30,15,.18), 0 1px 2px rgba(40,30,15,.12); display: flex; flex-direction: column; }
+.photo { background: #fffdf7; filter: drop-shadow(0 6px 6px rgba(40,30,15,.22)); padding: 16px 16px 0; box-shadow: 0 3px 8px rgba(40,30,15,.18), 0 1px 2px rgba(40,30,15,.12); display: flex; flex-direction: column; }
 .photo .img { flex: 1; background-size: cover; background-position: center; border: 1px solid rgba(0,0,0,.08); }
 .photo .img.contain { background-size: contain; background-repeat: no-repeat; background-color: #f6f1e4; }
 .photo .cap { height: var(--caph, 78px); display: flex; align-items: center; justify-content: center; font-size: var(--capfs, 40px); }
@@ -95,6 +99,8 @@ svg.doo path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ox { position: absolute; left: -40px; top: -40px; overflow: visible; pointer-events: none; z-index: 50; filter: url(#boil); }
 .ox path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw .55s ease-out forwards; }
 .slide:has(.ox.o) .ans { visibility: hidden; }
+.okmsg { position: absolute; left: 50%; top: 360px; transform: translateX(-50%) rotate(-3deg); z-index: 60; font-family: 'BlackHan', 'Jua', sans-serif; font-size: 120px; color: #2f7d4a; background: #fbf9f3; padding: 6px 54px 18px; box-shadow: 0 8px 18px rgba(40,30,15,.35); animation: okpop .45s cubic-bezier(.2,.9,.3,1.3) both; pointer-events: none; }
+@keyframes okpop { from { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(.6); } to { opacity: 1; transform: translateX(-50%) rotate(-3deg) scale(1); } }
 
 .vbox { padding: 10px; }
 .vbox video { width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 6px; display: block; }
@@ -108,3 +114,18 @@ svg.doo path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .wiggle { animation: jitS 0.9s steps(1) infinite; }
 @keyframes jitS { 0% { transform: rotate(var(--r, 0deg)); } 33% { transform: rotate(calc(var(--r, 0deg) + 1.2deg)) translateY(-2px); } 66% { transform: rotate(calc(var(--r, 0deg) - .8deg)) translateX(1px); } }
 @media (prefers-reduced-motion: reduce) { .it.ransom span, .bob, .wiggle { animation: none !important; } }
+
+/* 12/2 선생님: 루미는 둥둥 떠 있게(부드럽게 위아래). 툭툭 바뀌는 jit 대신 */
+.float { animation: floaty 3.2s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-22px) rotate(calc(var(--r, 0deg) + 2deg)); } }
+/* 12/2 선생님: 구간 장 오른쪽 위 별 = 노란 종이 별을 테이프로 붙임(크게, 기울여) */
+.starstk { filter: drop-shadow(0 6px 5px rgba(40,30,15,.35)); }
+.starstk svg { width: 100%; height: 100%; overflow: visible; }
+/* 12/2 선생님: 콜라주 느낌 더. 장 가장자리에 오려 붙인 종이 쪼가리(바탕 층, 글을 가리지 않게 맨 뒤) */
+.scrap { z-index: 0; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(40,30,15,.25)); }
+.scrap i { position: absolute; inset: 0; clip-path: var(--torn); }
+.scrap.grid i { background: #f4f1e6 repeating-linear-gradient(0deg, transparent 0 27px, rgba(80,120,170,.28) 27px 28px), repeating-linear-gradient(90deg, transparent 0 27px, rgba(80,120,170,.28) 27px 28px); }
+.scrap.note i { background: #fbf8ef repeating-linear-gradient(transparent 0 34px, rgba(90,130,190,.3) 34px 36px); box-shadow: inset 46px 0 0 -42px rgba(214,69,69,.5); }
+.scrap.news i { background: #e9e3d3 repeating-linear-gradient(90deg, rgba(40,35,25,.22) 0 2px, transparent 2px 9px), #e9e3d3; }
+.scrap.dots i { background: #f6e7c4 radial-gradient(circle, rgba(184,67,47,.35) 3px, transparent 3.5px) 0 0 / 22px 22px; }
+@media (prefers-reduced-motion: reduce) { .float { animation: none !important; } }

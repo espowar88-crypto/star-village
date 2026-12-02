@@ -1,36 +1,63 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>별의 스펙트럼 수업 발표</title><link rel="stylesheet" href="fonts.css">
 <style>
-html,body{margin:0;min-height:100%;font-family:Jua,sans-serif;color:#2a2925;background:#caa77b url(img/bg_kraft.webp) center/cover}
-main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px;box-sizing:border-box;text-align:center}
-h1{font-size:clamp(32px,5.5vw,60px);margin:0;background:#fbf9f3;padding:10px 26px;transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(60,35,10,.25)}
-.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;background:#fbf9f3e6;padding:12px 18px;box-shadow:0 4px 10px rgba(60,35,10,.2)}
-.row b{font-size:24px;margin-right:6px}
-.row label{font-size:clamp(20px,2.6vw,28px);padding:8px 18px;border:3px solid #2a2925;border-radius:8px;cursor:pointer;background:#fff}
-.row input{position:absolute;opacity:0;pointer-events:none}
-.row input:checked+span{color:#fbf9f3}
-.row label:has(input:checked){background:#2a2925;color:#fbf9f3}
-.row input:focus-visible+span{outline:3px solid #b8432f;outline-offset:6px}
-.lessons{display:flex;flex-direction:column;gap:16px;align-items:center}
-.lessons a{display:block;width:min(640px,90vw);padding:22px;font-size:clamp(24px,3.6vw,38px);text-decoration:none;color:#2a2925;box-shadow:0 8px 18px rgba(60,35,10,.28)}
-.lessons a:nth-child(1){background:#f3dc8c;transform:rotate(1deg)}.lessons a:nth-child(2){background:#e2ecd9;transform:rotate(-1deg)}.lessons a:nth-child(3){background:#f4e1d6;transform:rotate(.6deg)}
-.lessons small{display:block;font-size:.55em;margin-top:6px;color:#4a463e}
-p{background:#fbf9f3cc;padding:8px 16px;font-size:18px;margin:0}
+:root{--ink:#2a2925;--paper:#fbf9f3;--red:#b8432f;--green:#2f7d4a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Jua,sans-serif;color:var(--ink);background:#caa77b url(img/bg_kraft.webp) center/cover fixed}
+main{min-height:100vh;max-width:1500px;margin:0 auto;padding:clamp(14px,2vw,28px) clamp(16px,3vw,48px) 20px;display:grid;grid-template-columns:minmax(300px,5fr) 7fr;grid-template-areas:"top top" "set pick" "foot foot";gap:clamp(18px,2.6vw,36px);align-content:center}
+.top{grid-area:top;display:flex;align-items:center;gap:20px;justify-content:center;flex-wrap:wrap}
+h1{margin:0;font-family:BlackHan,Jua,sans-serif;font-weight:400;font-size:clamp(34px,5vw,68px);background:var(--paper);padding:8px 34px 14px;transform:rotate(-1.2deg);box-shadow:0 8px 16px rgba(60,35,10,.3);position:relative}
+h1::before,h1::after{content:"";position:absolute;width:110px;height:34px;background:rgba(236,220,170,.85);top:-16px;box-shadow:0 2px 3px rgba(0,0,0,.15)}
+h1::before{left:-34px;transform:rotate(-32deg)}h1::after{right:-34px;transform:rotate(30deg)}
+.lumi{width:clamp(70px,9vw,130px);animation:fl 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 6px rgba(40,25,10,.35))}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.set{grid-area:set;background:var(--paper);padding:clamp(18px,2.2vw,30px);box-shadow:0 10px 22px rgba(60,35,10,.3);transform:rotate(.5deg);position:relative;align-self:start}
+.set::before{content:"";position:absolute;left:calc(50% - 60px);top:-16px;width:120px;height:34px;background:rgba(190,215,235,.85);transform:rotate(-2deg);box-shadow:0 2px 3px rgba(0,0,0,.15)}
+.step{margin:0 0 22px}.step:last-of-type{margin-bottom:12px}
+.step h2{margin:0 0 10px;font-size:clamp(24px,2.2vw,32px);font-weight:400;display:flex;align-items:center;gap:12px}
+.step h2 i{font-style:normal;font-family:BlackHan,Jua,sans-serif;background:var(--ink);color:var(--paper);width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opts label{flex:1 1 0;min-width:96px;position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:8px 14px;font-size:clamp(24px,2.3vw,32px);border:3px solid var(--ink);border-radius:10px;background:#fff;transition:transform .12s}
+.opts label:hover span{transform:translateY(-2px)}
+.opts input:checked+span{background:var(--ink);color:var(--paper);box-shadow:0 4px 0 var(--red)}
+.opts input:checked+span::before{content:"";width:9px;height:17px;border:solid #f3dc8c;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none}
+.opts input:focus-visible+span{outline:4px solid var(--red);outline-offset:4px}
+.now{margin:6px 0 0;padding:10px 14px;background:#f3dc8c;font-size:clamp(20px,1.9vw,26px);text-align:center;transform:rotate(-.6deg)}
+.pick{grid-area:pick;display:flex;flex-direction:column;gap:clamp(14px,1.8vw,24px);justify-content:center}
+.pick h2{margin:0;font-size:clamp(24px,2.2vw,32px);font-weight:400;align-self:flex-start;background:var(--paper);padding:4px 18px 8px;box-shadow:0 4px 8px rgba(60,35,10,.25);display:flex;align-items:center;gap:12px;transform:rotate(-.8deg)}
+.pick h2 i{font-style:normal;font-family:BlackHan,Jua,sans-serif;background:var(--ink);color:var(--paper);width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:24px}
+.card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(14px,2vw,28px);padding:clamp(16px,2vw,26px) clamp(18px,2.4vw,34px);text-decoration:none;color:var(--ink);box-shadow:0 10px 20px rgba(60,35,10,.32);transition:transform .15s,box-shadow .15s;position:relative}
+.card:nth-of-type(1){background:#f3dc8c;transform:rotate(.7deg)}.card:nth-of-type(2){background:#e7efdc;transform:rotate(-.7deg)}.card:nth-of-type(3){background:#f6e4d8;transform:rotate(.5deg)}
+.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(0);box-shadow:0 16px 26px rgba(60,35,10,.4);outline:none}
+.card:focus-visible{outline:4px solid var(--red);outline-offset:4px}
+.card .no{font-family:BlackHan,Jua,sans-serif;font-size:clamp(34px,4vw,56px);line-height:1;background:var(--ink);color:var(--paper);padding:12px 16px 16px;min-width:clamp(90px,9vw,128px);text-align:center}
+.card .t{font-size:clamp(24px,2.5vw,38px);line-height:1.2;word-break:keep-all;display:block}
+.card small{word-break:keep-all}
+.card small{display:block;margin-top:6px;font-size:clamp(19px,1.8vw,25px);color:#3d3a33;line-height:1.35}
+.card .go{font-family:BlackHan,Jua,sans-serif;font-size:clamp(22px,2.2vw,30px);color:var(--paper);background:var(--red);padding:8px 18px 12px;border-radius:6px;white-space:nowrap}
+.foot{grid-area:foot;justify-self:center;background:var(--paper);padding:10px 22px;font-size:clamp(18px,1.8vw,24px);box-shadow:0 4px 10px rgba(60,35,10,.25);transform:rotate(-.4deg);text-align:center}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-areas:"top" "set" "pick" "foot"}.card{grid-template-columns:auto 1fr}.card .go{grid-column:1/-1;justify-self:end}}
+@media(prefers-reduced-motion:reduce){.lumi{animation:none}*{transition:none!important}}
 </style></head>
 <body><main>
-<h1>별의 스펙트럼 수업 발표</h1>
-<div class="row" role="radiogroup" aria-label="대상"><b>대상</b>
-  <label><input type="radio" name="for" value="sp" checked><span>특수학교</span></label>
-  <label><input type="radio" name="for" value="gen"><span>일반학교</span></label></div>
-<div class="row" role="radiogroup" aria-label="퀴즈 난이도"><b>퀴즈 난이도</b>
-  <label><input type="radio" name="lv" value="easy"><span>쉬움</span></label>
-  <label><input type="radio" name="lv" value="normal"><span>보통</span></label>
-  <label><input type="radio" name="lv" value="hard" checked><span>어려움</span></label></div>
-<div class="lessons">
-  <a data-n="1" href="1.html">1차시 사람마다 편한 방법이 달라요<small>친구 만나기, 게임 퀴즈, 도와줄까? 연습</small></a>
-  <a data-n="2" href="2.html">2차시 모두가 편한 마을을 만들어요<small>막힌 곳 찾기, 게임 퀴즈, 우리 학교에서 찾기</small></a>
-  <a data-n="3" href="3.html"><span class="t3">자기옹호 나에게 편한 방법을 말해요</span><small class="s3">나는 이렇게 하면 편해요, 도와줘, 괜찮아</small></a>
-</div>
-<p>화면을 누르면 다음으로 넘어가요. F 전체 화면, M 소리 끄기</p>
+<div class="top"><img class="lumi" src="img/pt_lumi.webp" alt=""><h1>별의 스펙트럼 수업 발표</h1></div>
+<section class="set" aria-label="수업 설정">
+  <div class="step" role="radiogroup" aria-label="대상"><h2><i>1</i>누구와 수업해요?</h2>
+    <div class="opts"><label><input type="radio" name="for" value="sp" checked><span>특수학교</span></label>
+    <label><input type="radio" name="for" value="gen"><span>일반학교</span></label></div></div>
+  <div class="step" role="radiogroup" aria-label="퀴즈 난이도"><h2><i>2</i>퀴즈 난이도</h2>
+    <div class="opts"><label><input type="radio" name="lv" value="easy"><span>쉬움</span></label>
+    <label><input type="radio" name="lv" value="normal"><span>보통</span></label>
+    <label><input type="radio" name="lv" value="hard" checked><span>어려움</span></label></div></div>
+  <p class="now" id="now"></p>
+</section>
+<section class="pick" aria-label="차시 고르기"><h2><i>3</i>수업을 골라요</h2>
+  <a class="card" data-n="1" href="1.html"><span class="no">1차시</span><span><span class="t">사람마다 편한 방법이 달라요</span><small>친구 만나기, 게임 퀴즈, 도와줄까? 연습</small></span><span class="go">시작</span></a>
+  <a class="card" data-n="2" href="2.html"><span class="no">2차시</span><span><span class="t">모두가 편한 마을을 만들어요</span><small>막힌 곳 찾기, 게임 퀴즈, 우리 학교에서 찾기</small></span><span class="go">시작</span></a>
+  <a class="card" data-n="3" href="3.html"><span class="no">3차시</span><span><span class="t t3">나에게 편한 방법을 말해요</span><small class="s3">나는 이렇게 하면 편해요, 도와줘, 괜찮아</small></span><span class="go">시작</span></a>
+</section>
+<p class="foot">화면을 누르면 다음으로 넘어가요. F 전체 화면, M 소리 끄기</p>
 </main>
 <script>
 (function () {
@@ -40,8 +67,9 @@ p{background:#fbf9f3cc;padding:8px 16px;font-size:18px;margin:0}
   function update() {
     var f = get('for'), lv = get('lv');
     document.querySelectorAll('.lessons a').forEach(function (a) { a.href = a.dataset.n + '.html?for=' + f + '&lv=' + lv; });
-    document.querySelector('.t3').textContent = f === 'gen' ? '자기옹호 서로의 방법을 묻고 존중해요' : '자기옹호 나에게 편한 방법을 말해요';
+    document.querySelector('.t3').textContent = f === 'gen' ? '서로의 방법을 묻고 존중해요' : '나에게 편한 방법을 말해요';
     document.querySelector('.s3').textContent = f === 'gen' ? '물어보는 말, 거절 존중, 도움 요청' : '나는 이렇게 하면 편해요, 도와줘, 괜찮아';
+    document.getElementById('now').textContent = '지금 고른 것: ' + (f === 'gen' ? '일반학교' : '특수학교') + ', 퀴즈 ' + ({ easy: '쉬움', normal: '보통', hard: '어려움' })[lv];
     try { localStorage.setItem(KEY, JSON.stringify({ for: f, lv: lv })); } catch (e) {}
   }
   document.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', update); });

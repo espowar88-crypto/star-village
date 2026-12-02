@@ -18,7 +18,7 @@
   T.section(0, '사람마다 달라요', 'card_friend.webp');
   T.slide('kraft', h => {
     T.head(h, 0, SP ? '친구들은 자기 방법을 말해요' : '사람마다 편한 방법이 달라요');
-    C.FRIENDS.forEach(([k, nm, , , how, c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 190, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm + ': ' + how, capfs: how.length > 6 ? 30 : 36, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
+    C.FRIENDS.forEach(([k, nm, , , how, c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 190, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm + ': ' + how.replace('|', '와 '), capfs: how.length > 6 ? 30 : 36, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
     h.paper(SP ? '나에게 편한 방법도 말할 수 있어요' : '모르면 물어봐야 알 수 있어요', { x: 360, y: 860, w: 1200, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
 
@@ -95,21 +95,21 @@
       h.say('도와줄까?', { x: 700, y: 200, w: 480, h: 170, fs: 60, dir: 'r', color: 'red', step: 1, snd: 'pop', anim: 'pop', vo: 'ask' });
       h.say('괜찮아,<br>내가 갈 수 있어!', { x: 700, y: 430, w: 620, h: 230, fs: 58, dir: 'l', color: 'purple', step: 1, anim: 'pop', vo: 'nuri_ok' });
       h.say('그래, 기다릴게.', { x: 1300, y: 230, w: 520, h: 170, fs: 54, dir: 'r', color: 'green', step: 2, anim: 'pop', vo: 'wait' });
-      h.paper('거절도 하나의 대답이에요. 존중해요', { x: 330, y: 900, w: 1260, h: 130, r: -1, bg: 'butter', fs: 56, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+      h.paper('싫다고 해도 괜찮아요. 그 말대로 해요', { x: 330, y: 900, w: 1260, h: 130, r: -1, bg: 'butter', fs: 56, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
     });
-    C.tpick(T, 2, '어떻게 할까요?', { pt: 'pt_harang.webp', text: '하랑이가 카드로 "혼자 할게"라고 했어요.' }, ['그래도 빨리 대신 해 줘요', '기다리고, 필요하면 다시 물어요'], 1, { after: '친구의 대답을 존중해요' });
+    C.tpick(T, 2, '어떻게 할까요?', { pt: 'pt_harang.webp', text: '하랑이가 카드로 "혼자 할게"라고 했어요.' }, ['그래도 빨리 대신 해 줘요', '기다리고, 필요하면 다시 물어요'], 1, { after: '친구가 한 말대로 해요' });
   }
 
   // 활동 3(일반)·마지막 활동(특수): 짝과 서로 묻기
   T.section(SP ? 3 : 3, SP ? '짝에게 물어봐요' : '서로 물어봐요', 'card_you.webp');
   if (!SP) {
     T.slide('kraft', h => {
-      T.head(h, 3, '도움을 요청하는 것도 좋아요');
+      T.head(h, 3, '도와 달라고 말해도 좋아요');
       h.stk('pt_gil.webp', { x: 160, y: 220, w: 320, h: 320, step: 1, snd: 'pop', anim: 'pop' });
       h.say('모를 땐 이렇게 말해도 돼.<br>도와줘.', { x: 520, y: 230, w: 720, h: 240, fs: 56, dir: 'l', step: 1, anim: 'pop', vo: 'HM02_gil_10' });
       h.stk('pt_hero.webp', { x: 1360, y: 200, w: 300, h: 560, step: 2, anim: 'slideR' });
       h.say('다온아, 도와줘.<br>글이 너무 길어.', { x: 640, y: 560, w: 680, h: 230, fs: 52, dir: 'r', step: 2, snd: 'pop', anim: 'pop', vo: 'IA02_hero_02' });
-      h.paper('누구나 돕고, 누구나 도움을 받아요', { x: 330, y: 900, w: 1260, h: 120, r: -1, bg: 'mint', color: 'green', fs: 54, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+      h.paper('누구나 도울 수 있고, 누구나 도움을 받을 수 있어요', { x: 330, y: 900, w: 1260, h: 120, r: -1, bg: 'mint', color: 'green', fs: 54, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
     });
   }
   waysBoard(3, SP ? '짝은 어떻게 하면 편할까요?' : '나는? 짝은? 서로 물어봐요', SP ? '짝에게 "어떻게 하면 편해?" 물어봐요' : '"너는 어떻게 하면 편해?" 묻고 대답을 들어요');
@@ -119,7 +119,7 @@
   T.slide('kraft', h => {
     T.head(h, 4, '오늘 배운 말');
     T.three(h, SP ? [['나는 (   ) 하면 편해요', 'card_me.webp', 'blue', 'sky'], ['도와줘', 'card_ask.webp', 'red', 'pink'], ['괜찮아, 내가 할게', 'card_okay.webp', 'green', 'mint']]
-      : [['어떻게 하면 편해?', 'card_you.webp', 'blue', 'sky'], ['대답을 기다리고 존중해요', 'card_wait.webp', 'orange', 'butter'], ['나도 도와줘 말해요', 'card_ask.webp', 'green', 'mint']], { steps: [1, 1, 2] });
+      : [['어떻게 하면 편해?', 'card_you.webp', 'blue', 'sky'], ['대답을 기다리고, 그 말대로 해요', 'card_wait.webp', 'orange', 'butter'], ['나도 도와줘 말해요', 'card_ask.webp', 'green', 'mint']], { steps: [1, 1, 2] });
   });
   T.slide('cork', h => {
     T.head(h, 4, '우리는 모두 별의 아이');
