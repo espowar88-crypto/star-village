@@ -178,6 +178,7 @@
     num(n, o) { const e = base('num', Object.assign({ w: 86, h: 86 }, o)); e.style.background = col(o.bg || 'red'); e.textContent = n; return e; },
     // 링크 단추 (게임 열기)
     // 눌러서 맞히기: 맞으면 O, 아니면 X (장을 떠나면 지움)
+    // 12/3 선생님: X도 O처럼 그림 전체를 덮는 크기로(가운데)
     // 12/1 선생님: 굵은 O·X 대신 손으로 그린 얇은 O·X 하나만 (정답 동그라미와 같은 화풍)
     // 12/3 결정판 D3: 키보드(Tab·Enter·Space)로도 고름, 고르기 전에는 바탕을 눌러도 넘어가지 않음(장 잠금), 두 번 틀리면 형광펜 단서
     pick(e, ok, onOk) { const sl = cur; e.classList.add('pick'); e.tabIndex = 0; e.setAttribute('role', 'button');
@@ -188,7 +189,7 @@
       m.setAttribute('class', 'ox ' + (ok ? 'o' : 'x')); m.setAttribute('viewBox', `0 0 ${W} ${Hh}`); m.setAttribute('width', W); m.setAttribute('height', Hh);
       let d;
       if (ok) { const cx = W / 2, cy = Hh / 2, rx = W / 2 - sw, ry = Hh / 2 - sw, pts = []; for (let i = 0; i <= 64; i++) { const a = -2.2 + i / 64 * Math.PI * 2.25, k = 1 + (i / 64) * 0.04; pts.push(`${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}`); } d = 'M' + pts.join(' L'); }
-      else { const s0 = Math.min(W, Hh) * 0.3, x0 = W - 40 - s0 * 0.7, y0 = 40 - s0 * 0.35; d = `M${x0} ${y0 + s0 * .04} C ${x0 + s0 * .35} ${y0 + s0 * .3}, ${x0 + s0 * .62} ${y0 + s0 * .66}, ${x0 + s0} ${y0 + s0} M ${x0 + s0 * .97} ${y0} C ${x0 + s0 * .62} ${y0 + s0 * .36}, ${x0 + s0 * .38} ${y0 + s0 * .6}, ${x0 + s0 * .02} ${y0 + s0 * .98}`; }
+      else { const s0 = Math.min(W, Hh) - sw * 4, x0 = (W - s0) / 2, y0 = (Hh - s0) / 2; d = `M${x0} ${y0 + s0 * .04} C ${x0 + s0 * .35} ${y0 + s0 * .3}, ${x0 + s0 * .62} ${y0 + s0 * .66}, ${x0 + s0} ${y0 + s0} M ${x0 + s0 * .97} ${y0} C ${x0 + s0 * .62} ${y0 + s0 * .36}, ${x0 + s0 * .38} ${y0 + s0 * .6}, ${x0 + s0 * .02} ${y0 + s0 * .98}`; }
       const pth = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pth.setAttribute('d', d); pth.setAttribute('stroke', ok ? col('green') : col('red')); pth.setAttribute('stroke-width', sw);
       m.style.setProperty('--len', Math.ceil((W + Hh) * 3.2)); m.appendChild(pth); m.style.left = (e.offsetLeft - 40) + 'px'; m.style.top = (e.offsetTop - 40) + 'px'; m.style.transform = getComputedStyle(e).transform === 'none' ? '' : getComputedStyle(e).transform; m.style.transformOrigin = `${e.offsetWidth / 2 + 40}px ${Hh / 2}px`; e.after(m); e._ox = m; sfx(ok ? 'chime' : 'no'); if (ok && onOk) { e._done = true; onOk(e); } }); return e; },
     // 영상: 그 장에 들어올 때만 불러오고 나가면 비움. 자막은 [시작 초, 끝 초, 문장]
