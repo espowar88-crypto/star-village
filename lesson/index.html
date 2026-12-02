@@ -66,7 +66,7 @@ h1::before{left:-34px;transform:rotate(-32deg)}h1::after{right:-34px;transform:r
   try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); ['for', 'lv'].forEach(function (n) { if (saved[n]) { var e = document.querySelector('input[name="' + n + '"][value="' + saved[n] + '"]'); if (e) e.checked = true; } }); } catch (e) {}
   function update() {
     var f = get('for'), lv = get('lv');
-    document.querySelectorAll('.lessons a').forEach(function (a) { a.href = a.dataset.n + '.html?for=' + f + '&lv=' + lv; });
+    document.querySelectorAll('a.card').forEach(function (a) { a.href = a.dataset.n + '.html?for=' + f + '&lv=' + lv; });
     document.querySelector('.t3').textContent = f === 'gen' ? '서로의 방법을 묻고 존중해요' : '나에게 편한 방법을 말해요';
     document.querySelector('.s3').textContent = f === 'gen' ? '물어보는 말, 거절 존중, 도움 요청' : '나는 이렇게 하면 편해요, 도와줘, 괜찮아';
     document.getElementById('now').textContent = '지금 고른 것: ' + (f === 'gen' ? '일반학교' : '특수학교') + ', 퀴즈 ' + ({ easy: '쉬움', normal: '보통', hard: '어려움' })[lv];
