@@ -23,7 +23,7 @@
   // unslop(12/1): 종이는 색종이 무지개 대신 실제 종이 몇 가지(미색·갱지·크라프트), 강조는 형광 노랑 하나
   const PAL = { cream: '#f7f2e6', butter: '#f3dc8c', pink: '#f4ede2', sky: '#eff0ea', mint: '#f1efe3', lilac: '#f3efe8', coral: '#f2e9dc', white: '#fbf9f3' };
   // 글자 색은 세 가지 역할만: 먹(본문), 연한 먹(보조), 크레파스 빨강(강조 하나). 초록은 정답 표시에만
-  const COL = { ink: '#2a2925', red: '#b8432f', green: '#3c7a4e', blue: '#4a463e', purple: '#4a463e', orange: '#4a463e', teal: '#4a463e', pinkd: '#4a463e' };
+  const COL = { ink: '#2a2925', red: '#b8432f', green: '#2f6a40', blue: '#4a463e', purple: '#4a463e', orange: '#4a463e', teal: '#4a463e', pinkd: '#4a463e' };
   const col = c => COL[c] || PAL[c] || c;
   const V = window.DV ? '?v=' + window.DV : '';   // 판 번호: 옛 저장본(서비스워커·캐시) 대신 새 파일을 받게
   const img = n => IMG + n + V;
@@ -49,7 +49,7 @@
     cur.appendChild(e);
     return e;
   }
-  const MIX = [['Jua', 1], ['BlackHan', .92], ['DoHyeon', 1.05], ['YeonSung', 1.05], ['Gaegu', 1.12], ['Gamja', 1.15]];
+  const MIX = [['Jua', 1], ['BlackHan', .92], ['DoHyeon', 1.05]];   // 12/3 결정판 D2: 오린 글자 글꼴 3가지까지
   let tapeN = 0;
   function addTape(e, where = 'tc', color = '') {
     where.split(' ').forEach(wh => {
@@ -61,6 +61,7 @@
   const H_ = {
     // 종이 조각 + 글
     paper(text, o) {
+      if (text != null && o.r && Math.abs(o.r) > 1) o = Object.assign({}, o, { r: Math.sign(o.r) });   // 12/3 D2: 글이 있는 종이는 1도까지만 기울임
       const e = base('paper' + (o.torn ? ' torn' : '') + (o.round ? ' round' : '') + (o.lined ? ' lined' : ''), o);
       e.style.setProperty('--pc', col(o.bg || 'cream'));
       if (o.torn) e.style.setProperty('--torn', torn(o.tj || 1.2));
@@ -71,6 +72,7 @@
       if (text != null) e.innerHTML = '<span>' + text + '</span>';
       if (o.tape) addTape(e, o.tape, o.tapeColor);
       if (o.vo) e.dataset.vo = o.vo;
+      if (o.link) { e.classList.add('linkp'); e.tabIndex = 0; e.setAttribute('role', 'link'); }
       return e;
     },
     // 폴라로이드 사진
@@ -78,7 +80,10 @@
       const e = base('photo', o);
       const im = document.createElement('div'); im.className = 'img' + (o.contain ? ' contain' : '') + (o.pixel ? ' pixel' : '');
       im.style.backgroundImage = `url(${img(name)})`; e.appendChild(im);
-      if (o.cap != null) { const c = document.createElement('div'); c.className = 'cap'; c.style.fontFamily = (o.capff || 'Gaegu') + ', Jua, sans-serif'; c.innerHTML = o.cap; if (o.capfs) e.style.setProperty('--capfs', o.capfs + 'px'); if (o.caph) e.style.setProperty('--caph', o.caph + 'px'); if (o.capColor) c.style.color = col(o.capColor); e.appendChild(c); }
+      // 12/3 A2: 그림 뜻을 화면 읽기에 알림(캡션이 있으면 캡션, 없으면 alt, 둘 다 없으면 장식)
+      const alt = o.alt || (o.cap ? String(o.cap).replace(/<[^>]+>/g, ' ').trim() : '');
+      if (alt) { im.setAttribute('role', 'img'); im.setAttribute('aria-label', alt); } else im.setAttribute('aria-hidden', 'true');
+      if (o.cap != null) { const c = document.createElement('div'); c.className = 'cap'; c.style.fontFamily = (o.capff || 'Jua') + ', Jua, sans-serif'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = o.cap; e.style.setProperty('--capfs', Math.max(36, o.capfs || 44) + 'px'); if (o.caph) e.style.setProperty('--caph', o.caph + 'px'); if (o.capColor) c.style.color = col(o.capColor); e.appendChild(c); }
       else e.style.paddingBottom = '16px';
       if (o.tape) addTape(e, o.tape, o.tapeColor);
       return e;
@@ -174,7 +179,11 @@
     // 링크 단추 (게임 열기)
     // 눌러서 맞히기: 맞으면 O, 아니면 X (장을 떠나면 지움)
     // 12/1 선생님: 굵은 O·X 대신 손으로 그린 얇은 O·X 하나만 (정답 동그라미와 같은 화풍)
-    pick(e, ok, onOk) { e.classList.add('pick'); e.addEventListener('click', ev => { ev.stopPropagation(); if (e._ox) e._ox.remove(); if (ok && onOk && e._done) return;
+    // 12/3 결정판 D3: 키보드(Tab·Enter·Space)로도 고름, 고르기 전에는 바탕을 눌러도 넘어가지 않음(장 잠금), 두 번 틀리면 형광펜 단서
+    pick(e, ok, onOk) { const sl = cur; e.classList.add('pick'); e.tabIndex = 0; e.setAttribute('role', 'button');
+      if (!e.getAttribute('aria-label')) e.setAttribute('aria-label', (e.textContent || '').replace(/\s+/g, ' ').trim() || '보기');
+      e.addEventListener('click', ev => { ev.stopPropagation(); if (e._ox) e._ox.remove(); if (ok && onOk && e._done) return;
+      if (ok) { sl._answered = true; say('맞아요'); } else { sl._wrong = (sl._wrong || 0) + 1; say('다시 골라 봐요'); if (sl._wrong >= 2) sl.querySelectorAll('.marker').forEach(m => { m.classList.remove('hide'); m.classList.add('show'); }); }
       const W = e.offsetWidth + 80, Hh = e.offsetHeight + 80, sw = 12, m = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       m.setAttribute('class', 'ox ' + (ok ? 'o' : 'x')); m.setAttribute('viewBox', `0 0 ${W} ${Hh}`); m.setAttribute('width', W); m.setAttribute('height', Hh);
       let d;
@@ -193,6 +202,8 @@
     },
     // 게임 창: 그 장에 들어올 때만 불러오고 나가면 비움(메모리 쌓임 없음)
     frame(href, o) { const e = base('frame', o); const f = document.createElement('iframe'); f.dataset.src = href; f.allow = 'autoplay; fullscreen'; f.title = '게임'; e.appendChild(f); return e; },
+    // 12/3 결정판 D1: 수업 안 작은 놀이(play.js). 장에 들어올 때 만들고 나가면 모두 지움
+    play(def, o) { const e = base('play', Object.assign({ x: 0, y: 150, w: 1920, h: 930 }, o)); e._def = def; (cur._plays = cur._plays || []).push(e); return e; },
     link(t, href, o) { const e = H_.paper(null, o); e.style.cursor = 'pointer'; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; a.style.cssText = 'color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;width:100%;height:100%'; e.appendChild(a); return e; },
   };
 
@@ -202,8 +213,9 @@
   function slide(bg, fn, meta = {}) {
     const s = document.createElement('section'); s.className = 'slide bg-' + (bg || 'kraft');
     stage.appendChild(s); cur = s;
-    if (bg !== 'paper' && !meta.plain) scraps(slides.length);
+    if (meta.scraps) scraps(slides.length);   // 12/3 D2: 종이 쪼가리 장식은 구간 장에만
     fn(H_); cur = null;
+    s._lock = !!s.querySelector('.pick, .play');   // 고를 것이 있는 장은 고르기 전엔 바탕 누르기로 안 넘어감(교사는 →·[다음])
     s._max = Math.max(0, ...[...s.querySelectorAll('.it')].map(e => +e.dataset.step));
     s._meta = meta; slides.push(s); return s;
   }
@@ -239,12 +251,15 @@
     if (old && old !== slides[n]) old.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; });
     if (old && old !== slides[n]) old.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
     stopVoice(); if (old && old !== slides[n]) old.querySelectorAll('.ox, .okmsg').forEach(e => e.remove());
+    if (old) (old._plays || []).forEach(p => { if (p._stop) p._stop(); p._stop = null; });   // 놀이: 타이머·움직임·그림을 모두 지움
     slides.forEach(sl => sl.querySelectorAll('.pick').forEach(p => { p._done = false; }));
-    idx = n; const s = slides[idx];
+    idx = n; const s = slides[idx]; s._answered = false; s._wrong = 0;
+    clearTimeout(calmT); slides.forEach(sl => sl.classList.remove('calm')); calmT = setTimeout(() => s.classList.add('calm'), 8000);   // 12/3 D2: 반복 움직임은 8초 뒤 멈춤
     s.querySelectorAll('iframe').forEach(f => { if (f.src !== f.dataset.src) f.src = f.dataset.src; });
     s.querySelectorAll('video').forEach(v => { if (!v.getAttribute('src')) v.src = v.dataset.src + V; v.muted = muted; v.currentTime = 0; v.play().catch(() => {}); });
     resetSlide(s); s.classList.add('on', 'enter');
     step = 0; reveal(s, 0);
+    (s._plays || []).forEach(p => { if (window.PLAY) p._stop = PLAY.mount(p, p._def, s); });
     if (from === 'back') { for (let k = 1; k <= s._max; k++) { step = k; reveal(s, k); } }
     document.getElementById('count').textContent = `${idx + 1} / ${slides.length}`;
     history.replaceState(null, '', '#' + (idx + 1));
@@ -256,7 +271,12 @@
     if (!ev.data || ev.data.cq !== 'done' || !/github\.io$/.test(new URL(ev.origin).hostname)) return;
     const s = slides[idx]; const e = s && s.querySelector('.cqdone'); if (e) { e.classList.add('done'); sfx('chime'); }
   });
+  let calmT = 0;
   function next() { const s = slides[idx]; if (step < s._max) { step++; reveal(s, step); } else go(idx + 1); }
+  // 학생이 바탕을 누를 때: 고를 것이 남은 장이면 넘기지 않고 보기만 살짝 흔들어 알려 줌
+  function tapNext() { const s = slides[idx]; if (s._lock && !s._answered) { s.querySelectorAll('.pick, .play .tap').forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }); return; } next(); }
+  // 화면 읽기 알림(한 곳)
+  function say(t) { const L = document.getElementById('live'); if (L) { L.textContent = ''; setTimeout(() => { L.textContent = t; }, 30); } }
   function prev() {
     const s = slides[idx];
     if (step > 0) { s.querySelectorAll(`.it[data-step="${step}"]`).forEach(e => { clearTimeout(e._lt); e.classList.remove('show', 'wiggle', 'bob'); e.classList.add('hide'); }); step--; }
@@ -303,14 +323,15 @@
   function boil() {
     const tb = document.getElementById('boilT'); if (!tb) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let k = 0; setInterval(() => { k = (k + 1) % 4; tb.setAttribute('seed', k * 7 + 1); }, 160);
+    let k = 0; setInterval(() => { if (still() || document.hidden) return; k = (k + 1) % 4; tb.setAttribute('seed', k * 7 + 1); }, 160);
   }
 
   // ---------- 화면 크기 맞추기 ----------
-  function fit() { const s = Math.min(innerWidth / W, (innerHeight - 64) / H); stage.style.transform = `scale(${s})`; }
+  function fit() { const ui = document.getElementById('ui'), uh = ui ? ui.offsetHeight : 64; const s = Math.min(innerWidth / W, (innerHeight - uh) / H); stage.style.transform = `scale(${s})`; }
 
   // 12/2 선생님: 글꼴을 더 다양하게. 장 제목은 장마다 글꼴을 돌려 씀(본문은 주아체 그대로)
-  const TITLE_FF = [['Jua', 1], ['DoHyeon', 1.04], ['YeonSung', 1.04], ['SingleDay', 1.0]];
+  // 12/3 D2: 읽어야 하는 장 제목은 굵고 또렷한 두 글꼴만(가는 손글씨 글꼴은 뺌)
+  const TITLE_FF = [['Jua', 1], ['DoHyeon', 1.04], ['Jua', 1], ['DoHyeon', 1.04]];
   // ---------- 공통 틀 (수업 장 모양) ----------
   const T = {
     H: H_, slide, col,
@@ -318,6 +339,7 @@
     head(h, sec, title, o = {}) {
       const [label, c] = T.SECTIONS[sec];
       const k = slides.length % TITLE_FF.length, [ff, sc] = TITLE_FF[k];
+      cur.setAttribute('aria-label', String(title).replace(/<[^>]+>/g, ' '));
       h.paper(label, { x: 60, y: 46, w: 230, h: 84, r: -4, bg: '#2a2925', color: '#f7f2e6', fs: 38, ff: 'BlackHan', tape: 'tl', torn: true, tj: 1.5 });
       h.paper(title, { x: 320, y: 36, w: o.tw || Math.min(1520, 120 + title.length * 66), h: 108, r: o.tr ?? [0.8, -0.6, 1.1, -1][k], bg: ['white', 'white', 'cream', 'white'][k], lined: k === 2, fs: Math.round((o.tfs || 66) * sc), ff, torn: true, tj: 1.0, anim: 'slideL' });
     },
@@ -325,6 +347,7 @@
     section(idx, title, pic, o = {}) {
       const [label, c] = T.SECTIONS[idx];
       slide('cork', h => {
+        cur.setAttribute('aria-label', label + ' ' + title);
         h.starStk({ x: 1600, y: 110, w: 230, h: 230, r: 14, anim: 'pop' });
         h.photo(pic, { x: 160, y: 170, w: 560, h: 640, r: -5, contain: true, tape: 'tc', snd: 'pop', anim: 'drop', pixel: pic.startsWith('acc_') });
         h.paper(label, { x: 820, y: 230, w: 300, h: 100, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 50, ff: 'BlackHan', torn: true, tape: 'tl', anim: 'pop' });
@@ -334,9 +357,9 @@
         h.doo('line', { x: 120, y: 900, w: 1680, h: 20, color: '#6b4a2b', sw: 6, step: 0 });
         T.SECTIONS.forEach(([t, cc], i) => {
           const on = i === idx, done = i < idx;
-          h.paper(t, { x: x0 + i * gap - 95, y: on ? 905 : 920, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'cream' : '#efe6d2', color: on ? '#f7f2e6' : done ? 'ink' : '#9a8a70', fs: on ? 38 : 30, anim: 'fade', torn: true });
+          h.paper(t, { x: x0 + i * gap - 95, y: on ? 905 : 920, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'cream' : '#efe6d2', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 38 : 30, anim: 'fade', torn: true });
         });
-      });
+      }, { scraps: true });
     },
     // 번호 카드 세 장
     three(h, items, o = {}) {
@@ -352,21 +375,29 @@
   };
   // 12/2 선생님: 정답을 누르면 「맞아요!」 + 정답을 읽어 주고, 다 읽으면 다음 장으로
   function okThen(name, text) {
-    const sl = slides[idx]; if (!sl) return; const m = document.createElement('div'); m.className = 'okmsg'; m.textContent = text || '맞아요!'; sl.appendChild(m);
+    const sl = slides[idx]; if (!sl) return; const m = document.createElement('div'); m.className = 'okmsg'; m.setAttribute('aria-hidden', 'true'); m.textContent = text || '맞아요!'; sl.appendChild(m);
     const myIdx = idx; let fired = false; const go1 = () => { if (fired || idx !== myIdx) return; fired = true; clearTimeout(tm); go(idx + 1); };
     const tm = setTimeout(go1, 4200);   // 소리가 꺼져 있거나 못 읽어도 넘어감
     if (name && !muted) { stopVoice(); const onEnd = () => { voEl.removeEventListener('ended', onEnd); setTimeout(go1, 700); }; voEl.addEventListener('ended', onEnd); voEl.src = 'voice/' + name + '.mp3' + V; voEl.play().catch(() => { setTimeout(go1, 1500); }); }
     else setTimeout(go1, 1600);
   }
-  window.DECK = { T, H: H_, slides, go, next, prev, sfx, okThen,
+  // 놀이(play.js)가 쓰는 목소리: 한 줄을 읽고 끝나면 풀림(소리 꺼짐·실패면 바로)
+  function voice1(n) { return new Promise(res => { stopVoice(); if (muted || !n) return res(); let done = false; const fin = () => { if (done) return; done = true; voEl.removeEventListener('ended', fin); voEl.removeEventListener('error', fin); clearTimeout(t); res(); }; const t = setTimeout(fin, 9000); voEl.addEventListener('ended', fin); voEl.addEventListener('error', fin); voEl.src = 'voice/' + n + '.mp3' + V; voEl.play().catch(fin); }); }
+  const still = () => document.documentElement.classList.contains('still');
+  window.DECK = { T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
     start(sections) {
       T.SECTIONS = sections; return T;
     },
     run() {
       fit(); addEventListener('resize', fit); boil();
-      stage.addEventListener('click', e => { if (e.target.closest('a')) return; next(); });
+      stage.addEventListener('click', e => { if (e.target.closest('a, button, .linkp')) return; tapNext(); });
+      const live = document.createElement('div'); live.id = 'live'; live.className = 'sr'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live);
       addEventListener('keydown', e => {
-        if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+        const t = e.target, isBtn = t && t.closest && t.closest('button, .pick, .linkp, a');
+        if (t && t.closest && t.closest('input, [role=slider], .plens, .phold')) return;   // 놀이 밀대·다이얼·손전등의 화살표 키는 장 넘기기가 아님
+        if ((e.key === 'Enter' || e.key === ' ') && isBtn) { if (!t.closest('button, a')) { e.preventDefault(); t.click(); } return; }   // 보기·놀이 단추에 초점이 있으면 그것을 누름
+        if (/^[1-6]$/.test(e.key)) { const ps = [...slides[idx].querySelectorAll('.pick')]; const p = ps[+e.key - 1]; if (p) { e.preventDefault(); p.focus(); p.click(); } return; }   // 숫자로 바로 고르기
+        if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); if (e.key === 'ArrowRight' || e.key === 'PageDown') next(); else tapNext(); }
         else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
         else if (e.key === 'Home') go(0, 'back');
         else if (e.key === 'End') go(slides.length - 1, 'back');
@@ -377,6 +408,10 @@
       const toggleMute = () => { muted = !muted; if (muted) stopVoice(); document.querySelectorAll('video').forEach(v => { v.muted = muted; }); document.getElementById('bMute').textContent = muted ? '소리 켜기' : '소리 끄기'; };
       document.getElementById('bPrev').onclick = prev; document.getElementById('bNext').onclick = next;
       document.getElementById('bFs').onclick = toggleFs; document.getElementById('bMute').onclick = toggleMute;
+      // 12/3 D2·A6: [움직임 줄이기] 교사 단추(기기 설정이 줄이기면 처음부터 켬)
+      const bS = document.getElementById('bStill'), setStill = on => { document.documentElement.classList.toggle('still', on); if (bS) { bS.textContent = on ? '움직임 켜기' : '움직임 줄이기'; bS.setAttribute('aria-pressed', on); } };
+      try { setStill(localStorage.getItem('sv_still') === '1' || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); } catch (e) { setStill(false); }
+      if (bS) bS.onclick = () => { const on = !still(); setStill(on); try { localStorage.setItem('sv_still', on ? '1' : '0'); } catch (e) {} };
       const bM = document.getElementById('bMusic');
       if (bM) bM.onclick = () => { musicOn = !musicOn; bM.textContent = musicOn ? '음악 끄기' : '음악 켜기'; setBgm(); };
       const kick = () => { setBgm(); removeEventListener('pointerdown', kick, true); removeEventListener('keydown', kick, true); };

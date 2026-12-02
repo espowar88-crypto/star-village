@@ -100,6 +100,17 @@
     C.tpick(T, 2, '어떻게 할까요?', { pt: 'pt_harang.webp', text: '하랑이가 카드로 "혼자 할게"라고 했어요.' }, ['그래도 빨리 대신 해 줘요', '기다리고, 필요하면 다시 물어요'], 1, { after: '친구가 한 말대로 해요' });
   }
 
+  // 12/3 E8: 같은 친구도 때마다 달라요(누리의 두 말, 둘 다 게임 대사)
+  T.slide('kraft', h => {
+    T.head(h, SP ? 3 : 2, '같은 친구도 때마다 달라요');
+    h.photo('pt_nuri.webp', { x: 120, y: 200, w: 420, h: 640, r: -1, contain: true, cap: '누리', capfs: 52, caph: 86, tape: 'tc' });
+    h.paper('어떤 날', { x: 640, y: 190, w: 260, h: 80, bg: 'white', fs: 44, torn: true, step: 1, anim: 'pop' });
+    h.say('내 자리에서는 난간에 가려서<br>저 아래가 안 보여.<br>같이 찾아 줄래?', { x: 640, y: 290, w: 560, h: 280, fs: 40, dir: 'bl', step: 1, snd: 'pop', anim: 'pop', vo: 'TD04_nuri_20' });
+    h.paper('다른 날', { x: 1260, y: 190, w: 260, h: 80, bg: 'white', fs: 44, torn: true, step: 2, anim: 'pop' });
+    h.say('괜찮아,<br>내가 갈 수 있어!', { x: 1260, y: 290, w: 560, h: 280, fs: 52, dir: 'bl', color: 'purple', step: 2, snd: 'pop', anim: 'pop', vo: 'nuri_ok' });
+    h.paper('그래서 늘 먼저 물어봐요', { x: 620, y: 860, w: 1000, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+  });
+
   // 활동 3(일반)·마지막 활동(특수): 짝과 서로 묻기
   T.section(SP ? 3 : 3, SP ? '짝에게 물어봐요' : '서로 물어봐요', 'card_you.webp');
   if (!SP) {
@@ -125,9 +136,9 @@
     T.head(h, 4, '우리는 모두 별의 아이');
     h.stk('pt_hero.webp', { x: 150, y: 200, w: 420, h: 820, step: 1, snd: 'pop', anim: 'slideL' });
     h.stk('pt_lumi.webp', { x: 560, y: 220, w: 260, h: 240, step: 1, anim: 'pop' });
-    h.paper('먼저 괜찮아? 하고<br>물어 주는 사람은', { x: 880, y: 230, w: 900, h: 250, r: -2, bg: 'lilac', color: 'purple', fs: 66, torn: true, tape: 'tl tr', step: 1, anim: 'slideR' });
-    h.ransom('누구나 별의 아이예요', { x: 860, y: 600, w: 1040, fs: 78, step: 2, snd: 'chime' });
+    h.paper('묻는 사람도, 도와줘 하는 사람도,<br>내가 할게 하는 사람도', { x: 860, y: 220, w: 960, h: 270, r: -1, bg: 'lilac', fs: 56, torn: true, tape: 'tl tr', step: 1, anim: 'slideR' });   // 12/3 E5
+    h.ransom('모두 별의 아이예요', { x: 860, y: 600, w: 1040, fs: 82, step: 2, snd: 'chime' });
   });
-  C.praise(T, SP ? 'card_me.webp' : 'card_together.webp', SP ? '나에게 편한 방법을 말했어요' : '서로의 방법을 묻고 존중했어요');
+  C.praise(T, SP ? 'card_me.webp' : 'card_together.webp', SP ? '나에게 편한 방법을 말했어요' : '서로의 방법을 묻고 존중했어요', SP ? '내 방법을 말했어요' : '서로 물어봤어요');
   DECK.run();
 })();

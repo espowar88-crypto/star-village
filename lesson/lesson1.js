@@ -4,8 +4,7 @@
   const T = DECK.start([['시작', '#ff9f43'], ['오늘 공부', '#f0a500'], ['활동 1', '#3a74c9'], ['활동 2', '#0f8f80'], ['활동 3', '#2e9a58'], ['정리', '#d9487a'], ['다음 시간', '#5c6fd6']]);
   C.cover(T, { kicker: '장애이해교육  |  별의 스펙트럼  |  1차시', t1: '사람마다', t2: '편한 방법이 달라요', t2fs: 80, sub: '마을 친구들을 만나요', pic: 'pt_hero.webp' });
 
-  // 시작
-  T.section(0, '별이 사라진 마을', 'pt_lumi.webp');
+  // 시작 (12/3 결정판 D5: 표지 다음 구간 장은 빼서 장 수를 줄임)
   // 12/1 18시 선생님: 왜 별이 사라졌는지 짧은 이야기(게임 인트로 영상 + 설명 세 장)
   T.slide('kraft', h => {
     T.head(h, 0, '별의 스펙트럼 첫 이야기');
@@ -25,6 +24,9 @@
     T.head(h, 0, '이 마을에 사는 친구들');
     C.FRIENDS.forEach(([k, nm, , , , c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 210, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm, capfs: 56, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
     h.paper('모두 자기에게 편한 방법이 있어요', { x: 360, y: 860, w: 1200, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+    // 12/3 「손으로 인사해요」 장을 여기로 합침: 손 흔들기도, "안녕"도 인사(보지 못하는 친구·닿기 싫은 친구도 생각)
+    h.stk('hand_wave.webp', { x: 1240, y: 40, w: 120, h: 120, step: 1, anim: 'pop' });
+    h.paper('손을 흔들거나 "안녕" 해요', { x: 1370, y: 52, w: 500, h: 96, r: 1, bg: 'cream', fs: 38, torn: true, step: 1, anim: 'pop' });
   });
 
   // 오늘 공부
@@ -45,20 +47,25 @@
   C.FRIENDS.forEach(([k, nm, say, im, how, c, good], i) => T.slide('kraft', h => {
     T.head(h, 2, C.josa(nm, '이를', '를') + ' 만나요');
     h.photo('pt_' + k + '.webp', { x: 130, y: 190, w: 480, h: 640, r: -3, contain: true, cap: nm, capfs: 60, caph: 96, capColor: c, tape: 'tc' });
-    if (k === 'harang') h.paper(say, { x: 720, y: 200, w: 1080, h: 230, r: -1, bg: 'cream', fs: 64, torn: true, tape: 'tc', step: 1, snd: 'pop', anim: 'pop', vo: 'f_' + k });   // 하랑이는 그림 카드로 말해서, 루미가 소개하는 글로
-    else h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo: 'f_' + k });
+    // 12/3 E4: 하랑이도 자기 방법(그림 카드)으로 스스로 소개(카드 말풍선, 목소리 대신 종이 소리)
+    if (k === 'harang') h.say('<img src="' + DECK.img('card_yes.webp') + '" alt="그림 카드" style="height:150px;vertical-align:middle;margin-right:18px">나는 그림 카드로 말해', { x: 720, y: 200, w: 1080, h: 230, fs: 60, dir: 'l', bg: 'cream', step: 1, snd: 'paper', anim: 'pop' });
+    else h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo: k === 'miru' ? 'f_miru2' : 'f_' + k });
     h.photo(im, { x: 760, y: 500, w: 560, h: 480, r: 2.5, contain: true, tape: 'tl', step: 2, snd: 'pop', anim: 'rise' });
-    h.paper('잘하는 것<br>' + good, { x: 120, y: 860, w: 500, h: 150, r: 2, bg: 'butter', fs: 40, torn: true, tape: 'tc', step: 1, anim: 'pop' });
+    h.paper('잘하는 것<br>' + good, { x: 120, y: 860, w: 500, h: 150, r: 1, bg: 'cream', fs: 40, torn: true, tape: 'tc', step: 1, anim: 'pop' });
     if (how.includes('|')) how.split('|').forEach((t, j) => h.paper(t, { x: 1360 + j * 240, y: 560 + j * 20, w: 220, h: 150, r: j ? 3 : -3, bg: 'white', color: c, fs: 60, torn: true, step: 2, anim: 'slideR' }));
     else h.paper(how, { x: 1360, y: 540, w: 460, h: 200, r: -2, bg: 'white', color: c, fs: 56, torn: true, step: 2, anim: 'slideR' });
     h.paper('이렇게 하면 편해요', { x: 1380, y: 800, w: 430, h: 110, r: 1.5, bg: 'mint', color: 'green', fs: 46, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   }));
-  T.slide('kraft', h => {
-    T.head(h, 2, '손으로 인사해요');
-    h.stk('hand_wave.webp', { x: 170, y: 230, w: 520, h: 640, step: 1, snd: 'pop', anim: 'pop', loop: 'wiggle' });
-    h.paper('손을 흔들어<br>안녕!', { x: 760, y: 300, w: 520, h: 260, r: -3, bg: 'butter', fs: 72, torn: true, tape: 'tc', step: 1, anim: 'slideL' });
-    h.stk('card_hi.webp', { x: 1330, y: 230, w: 480, h: 640, step: 2, snd: 'chime', anim: 'pop', loop: 'bob' });
-    h.paper('친구와 손을<br>마주쳐요', { x: 780, y: 640, w: 500, h: 240, r: 2, bg: 'mint', color: 'green', fs: 66, torn: true, tape: 'tc', step: 2, anim: 'slideR' });
+  // 12/3 결정판 D4: 일반학교 판에만 장애 이름 한 장(게임 기획안 v2.1의 인물 설정 그대로. 하랑이는 진단 이름이 정해져 있지 않아 방법으로만)
+  if (!C.SP) T.slide('kraft', h => {
+    T.head(h, 2, '장애 이름도 알아 두어요');
+    [['haesol', '해솔', '시각장애', '손으로 점자를 읽고, 귀로 들어요'], ['miru', '미루', '감각이 예민해요', '조용한 곳이 편해요'], ['harang', '하랑', '보완대체의사소통', '그림 카드로 말해요'], ['nuri', '누리', '지체장애', '휠체어를 타고 다녀요']].forEach(([k, nm, d, how], i) => {
+      const x = 120 + i * 430;
+      h.photo('pt_' + k + '.webp', { x, y: 190, w: 390, h: 400, r: [-1, 1, -1, 1][i], contain: true, cap: nm, capfs: 48, caph: 76, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined });
+      h.paper(d, { x, y: 620, w: 390, h: 100, bg: 'white', color: 'red', fs: d.length > 6 ? 36 : 46, torn: true, step: 1, anim: 'pop' });
+      h.text(how, { x, y: 735, w: 390, h: 100, fs: 36, color: '#4a463e', step: 1 });
+    });
+    h.paper('이름이 같아도 편한 방법은 사람마다 달라요', { x: 310, y: 900, w: 1300, h: 120, r: -1, bg: 'butter', fs: 52, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_haesol.webp', vo: 'q_haesol', text: '해솔이가 읽기 편한 게시판은?' }, [['board_before.webp', '종이 글만 있어요'], ['board_after.webp', '점자와 소리가 있어요']], 1, 'strong', 'ok_haesol');
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_miru.webp', vo: 'q_miru', text: '미루가 쉬고 싶을 때 좋은 곳은?' }, [['guide_rest.webp', '조용히 쉬는 자리'], ['guide_drum.webp', '북소리가 큰 곳']], 0, 'mid', 'ok_miru');
@@ -68,7 +75,7 @@
     T.head(h, 2, '생각해 봐요');
     h.stk('pt_haesol.webp', { x: 120, y: 200, w: 260, h: 460, anim: 'slideL' });
     h.paper('해솔이에게 "그냥 눈으로 읽어 봐"라고 하면<br>어떨까요?', { x: 430, y: 210, w: 1360, h: 220, r: -1, bg: 'cream', fs: 54, torn: true, tape: 'tl' });
-    h.paper('사람에게 바뀌라고 강요하면 안 돼요', { x: 430, y: 520, w: 1100, h: 140, r: 1, bg: 'pink', color: 'red', fs: 56, torn: true, step: 1, snd: 'pop', anim: 'pop' });
+    h.paper('해솔이는 해솔이 방법으로 읽어요', { x: 430, y: 520, w: 1100, h: 140, r: 1, bg: 'cream', color: 'red', fs: 56, torn: true, step: 1, snd: 'pop', anim: 'pop' });
     h.paper('그 사람에게 맞는 방법을 찾아요', { x: 560, y: 720, w: 1100, h: 140, r: -1, bg: 'mint', color: 'green', fs: 56, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
 
@@ -99,7 +106,7 @@
     T.head(h, 4, title);
     h.photo(pic, { x: 170, y: 170, w: 800, h: 860, r: -2.5, tape: 'tl tr', cap: '', caph: 50, snd: 'pop', anim: 'drop' });
     h.say(q, { x: 1060, y: 330, w: 720, h: 260, fs: 72, color: c, step: 1, anim: 'pop', dir: 'bl', vo: 'q_ask' });
-    h.paper('친구 얼굴을 보고 말해요', { x: 1050, y: 720, w: 760, h: 140, r: 1.5, bg: 'butter', fs: 56, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });
+    h.paper('친구 이름을 부르고 말해요', { x: 1050, y: 720, w: 760, h: 140, r: 1, bg: 'butter', fs: 56, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });   // 12/3 E1: 눈 맞춤 대신 이름 부르기
   });
   scene('누리가 언덕길 앞에 있어요', 'sc_ask_nuri.webp', '뭐라고 물어볼까요?', 'red');
   role('누리가 언덕길 앞에 있어요', [['card_ask.webp', '도와줄까?', 'red', 'ask'], ['pt_nuri.webp', '괜찮아,<br>내가 갈 수 있어!', 'purple', 'nuri_ok'], ['card_wait.webp', '그래, 기다릴게.', 'green', 'wait']], '괜찮다고 하면 기다려요. 그것도 돕는 거예요');
@@ -132,13 +139,12 @@
     [['도와줄까?', 'red', 'pink'], ['기다려요', 'orange', 'butter'], ['친구 방법으로', 'green', 'mint']].forEach(([t, c, bg], i) =>
       h.paper(t, { x: 150 + i * 560, y: 780, w: 500, h: 160, r: [-2, 1, -1][i], bg, color: c, fs: 62, torn: true, tape: 'tc', step: 2, snd: i === 0 ? 'chime' : undefined, anim: 'pop' }));
   });
-  C.praise(T, 'card_friend.webp', '도와줄까? 하고 먼저 물어요');
-  T.section(6, '다음 시간에는', 'acc_ramp.png');
+  C.praise(T, 'card_friend.webp', '묻고, 기다리고, 친구 방법으로 했어요', '먼저 물어봤어요');
   T.slide('kraft', h => {
-    T.head(h, 6, '다음 시간에는');
+    T.head(h, 5, '다음 시간에는');
     [['acc_ramp.png', 140, -3], ['acc_menu.png', 520, 2], ['acc_lamp.png', 860, -2]].forEach(([im, x, r], i) => h.photo(im, { x, y: 260 + (i % 2) * 60, w: 330, h: 480, r, contain: true, pixel: true, tape: 'tc', snd: i === 0 ? 'pop' : undefined }));
     h.ransom('마을을 바꾸어', { x: 1250, y: 330, w: 640, fs: 86 });
-    h.paper('모두가 편하게 해요', { x: 1250, y: 560, w: 580, h: 140, r: -2, bg: 'lilac', color: 'purple', fs: 60, torn: true, tape: 'tl' });
+    h.paper('모두가 편하게 해요', { x: 1250, y: 560, w: 580, h: 140, r: -1, bg: 'lilac', fs: 60, torn: true, tape: 'tl' });
   });
   DECK.run();
 })();

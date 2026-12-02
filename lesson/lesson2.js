@@ -78,7 +78,8 @@
   fix('다온이가 사용법을 읽어요', 'pt_daon.webp', 'i7_guide_longtext.webp', '글이 너무 길어요', [['guide_textsign.webp', '글을 더 써요'], ['i7_guide_arrows.webp', '그림 안내판']], 1, 'mid', '동생도, 처음 온 사람도 쉬워요');
   fix('미루가 음악회에 가요', 'pt_miru.webp', 'guide_drum.webp', '소리가 너무 커요', [['guide_rest.webp', '헤드폰과 쉬는 자리'], ['guide_whistle.webp', '참으라고 해요']], 0, 'light', '피곤한 사람도 쉬어 가요');
   fix('할머니가 길을 건너요', 'pt_maru.webp', 'guide_run.webp', '초록불이 너무 짧아요', [['guide_run.webp', '더 빨리 뛰어요'], ['guide_snail.webp', '기다려 주는 신호등']], 1, 'light', '아기와 함께 온 사람도 편해요');
-  T.slide('kraft', h => {
+  // 12/3 v2: 특수학교 판은 나루 놀이가 들어와 32장을 넘지 않게 이 장을 뺌(놀이마다 「친구가 해요」에서 같은 장면을 직접 봄)
+  if (!C.SP) T.slide('kraft', h => {
     T.head(h, 3, '마을을 바꾸니까 모두 편해요');
     h.photo('sc_ramp_nuri.webp', { x: 170, y: 165, w: 720, h: 730, r: -2.5, cap: '누리가 혼자 올라가요', capfs: 50, caph: 100, capColor: 'purple', tape: 'tc', snd: 'pop', anim: 'drop' });
     h.photo('sc_cross_maru.webp', { x: 1030, y: 165, w: 720, h: 730, r: 2, cap: '할머니가 천천히 건너요', capfs: 50, caph: 100, capColor: 'green', tape: 'tc', step: 1, snd: 'pop', anim: 'slideR' });
@@ -93,8 +94,9 @@
   T.slide('paper', h => {
     T.head(h, 3, '몸으로 별 만들기');
     h.stk('card_star.webp', { x: 200, y: 220, w: 640, h: 700, step: 1, snd: 'pop', anim: 'pop', loop: 'wiggle' });
-    h.paper('팔을 위로 쭉', { x: 960, y: 280, w: 760, h: 200, r: -3, bg: 'butter', fs: 84, torn: true, tape: 'tc', step: 1, anim: 'slideR' });
-    h.paper('다리도 쫙, 나는 별', { x: 940, y: 600, w: 820, h: 200, r: 2, bg: 'mint', color: 'green', fs: 76, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'slideR' });
+    // 12/3: 휠체어를 타는 친구도 함께(손가락으로, 팔로, 할 수 있는 만큼)
+    h.paper('손가락으로, 팔로,<br>할 수 있는 만큼', { x: 960, y: 260, w: 760, h: 240, r: -1, bg: 'cream', fs: 70, torn: true, tape: 'tc', step: 1, anim: 'slideR' });
+    h.paper('나는 별', { x: 1040, y: 620, w: 600, h: 200, r: 1, bg: 'butter', fs: 96, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'slideR' });
   });
 
   // 활동 2: 게임 퀴즈 다시 (짧게, 단계를 한 칸 올림)
@@ -108,8 +110,9 @@
   T.slide('kraft', h => {
     T.head(h, 4, '게임 끝에 나온 말');
     h.stk('card_together.webp', { x: 110, y: 230, w: 640, h: 560 });
-    h.paper('불편한 사람이 아니라', { x: 820, y: 250, w: 980, h: 180, r: -2, bg: 'lilac', color: 'purple', fs: 70, torn: true, tape: 'tl', step: 1, snd: 'pop', anim: 'slideR' });
-    h.paper('불편한 환경을 바꿨어요', { x: 800, y: 480, w: 1020, h: 190, r: 1.5, bg: 'butter', fs: 78, torn: true, tape: 'tr', step: 1, anim: 'slideR' });
+    // 12/3: 특수학교 판은 「환경」 대신 「마을」(추상어 줄이기)
+    h.paper(C.SP ? '사람이 아니라' : '불편한 사람이 아니라', { x: 820, y: 250, w: 980, h: 180, r: -1, bg: 'lilac', fs: 70, torn: true, tape: 'tl', step: 1, snd: 'pop', anim: 'slideR' });
+    h.paper(C.SP ? '마을을 바꿨어요' : '불편한 환경을 바꿨어요', { x: 800, y: 480, w: 1020, h: 190, r: 1, bg: 'cream', fs: 78, torn: true, tape: 'tr', step: 1, anim: 'slideR' });
     h.doo('under', { x: 900, y: 650, w: 820, h: 70, color: 'red', sw: 11, step: 1 });
     h.paper('누구에게 편해졌나요?', { x: 560, y: 840, w: 820, h: 140, r: -1, bg: 'mint', color: 'green', fs: 62, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
@@ -161,6 +164,14 @@
     });
     h.paper('모두 마을 사람들이 함께 찾은 방법이에요', { x: 360, y: 920, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
+  // 12/3 E7: 일반학교 판에만 「권리」 한 장
+  if (!C.SP) T.slide('kraft', h => {
+    T.head(h, 6, '편한 방법은 약속이에요');
+    h.stk('card_together.webp', { x: 140, y: 230, w: 520, h: 520, step: 0 });
+    h.paper('편한 방법을 마련하는 것은<br>친절이 아니라 약속이에요', { x: 760, y: 220, w: 1040, h: 230, r: -1, bg: 'cream', fs: 62, torn: true, tape: 'tl', step: 1, snd: 'pop', anim: 'pop' });
+    h.paper('우리나라에는 「장애인차별금지법」이 있어요', { x: 760, y: 520, w: 1040, h: 140, r: 1, bg: 'white', color: 'red', fs: 50, torn: true, step: 1, anim: 'pop' });
+    h.paper('경사로, 점자, 그림 안내는 모두가 함께 쓰는 마을의 약속이에요', { x: 260, y: 860, w: 1400, h: 130, r: -1, bg: 'butter', fs: 48, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+  });
   if (!C.SP) T.slide('kraft', h => {
     T.head(h, 6, '나도 도와줘 하고 말해요');
     h.stk('pt_gil.webp', { x: 140, y: 210, w: 300, h: 300, step: 1, snd: 'pop', anim: 'pop' });
@@ -189,10 +200,11 @@
     T.head(h, 6, '우리는 모두 별의 아이');
     h.stk('pt_hero.webp', { x: 150, y: 200, w: 420, h: 820, step: 1, snd: 'pop', anim: 'slideL' });
     h.stk('pt_lumi.webp', { x: 560, y: 220, w: 260, h: 240, step: 1, anim: 'pop', loop: 'bob' });
-    h.paper('먼저 괜찮아? 하고<br>물어 주는 사람은', { x: 880, y: 230, w: 900, h: 250, r: -2, bg: 'lilac', color: 'purple', fs: 66, torn: true, tape: 'tl tr', step: 1, anim: 'slideR' });
-    h.ransom('누구나 별의 아이예요', { x: 860, y: 600, w: 1040, fs: 78, step: 2, snd: 'chime' });
+    // 12/3 E5: 돕는 사람만이 아니라 주고받는 사람 모두
+    h.paper('묻는 사람도, 도와줘 하는 사람도,<br>내가 할게 하는 사람도', { x: 860, y: 220, w: 960, h: 270, r: -1, bg: 'lilac', fs: 56, torn: true, tape: 'tl tr', step: 1, anim: 'slideR' });
+    h.ransom('모두 별의 아이예요', { x: 860, y: 600, w: 1040, fs: 82, step: 2, snd: 'chime' });
     h.doo('star', { x: 1650, y: 820, w: 140, h: 140, color: 'butter', fill: '#ffe59a', sw: 6, step: 2 });
   });
-  C.praise(T, 'card_together.webp', '모두가 편한 마을을 만들었어요');
+  C.praise(T, 'card_together.webp', '모두가 편한 마을을 만들었어요', '마을을 바꿨어요');
   DECK.run();
 })();
