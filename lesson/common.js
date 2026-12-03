@@ -18,18 +18,22 @@
   C.GAME = 'https://espowar88-crypto.github.io/star-village/class/';
   // 퀴즈 수업판 짧게 9문제(퀴즈 스레드 classquiz.js 순서). 친구, 마을에 생긴 것 그림, 이름
   C.Q = [null,
-    ['haesol', '해솔', 'acc_block.png', '점자블록 길'], ['miru', '미루', 'acc_rest.png', '조용한 쉼터'], ['harang', '하랑', 'acc_menu.png', '그림 메뉴판'],
-    ['nuri', '누리', 'acc_ramp.png', '경사로'], ['nuri', '누리', 'acc_flag.png', '미끄럼 표시와 쉼터 깃발'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
+    ['haesol', '해솔', 'map_block_path.webp', '점자블록 길'], ['miru', '미루', 'acc_rest.png', '조용한 쉼터'], ['harang', '하랑', 'acc_menu.png', '그림 메뉴판'],
+    ['nuri', '누리', 'acc_ramp.png', '경사로'], ['harang', '하랑', 'card_yes.webp', '그림 카드'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
     ['daon', '다온', 'acc_guide7.png', '그림 안내판'], ['naru', '나루', 'acc_boat8.png', '두 마을 뱃길'], ['lumi', '루미', 'card_star.webp', '다시 빛나는 별']];
+  // 퀴즈 앞 장에서 보여 줄 그 사람의 특징(C.Q와 같은 번호)
+  C.QF = [null, '손과 귀로 길을 알아요', '조용한 곳이 편해요', '그림 카드로 말해요', '휠체어를 타고 다녀요', '하고 싶은 말을 그림 카드로 전해요', '천천히 걸어요', '긴 글보다 그림이 쉬워요', '손으로 말해요', '잃어버린 별을 찾고 있어요'];
   // 퀴즈 한 묶음(1~3문제): 누구를 도울까 → 게임 창 → 정리(무엇이 생겼나, 한 줄 정리)
   C.round = (T, sec, no, qs, sum, lv = C.LV) => {
     const url = C.GAME + '?q=' + (qs.length > 1 ? qs[0] + '-' + qs[qs.length - 1] : qs[0]) + '&lv=' + lv;
     const n = qs.length, w = n === 1 ? 560 : n === 2 ? 520 : 460, gap = n === 1 ? 0 : n === 2 ? 140 : 90;
     const x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
     T.slide('kraft', h => {
-      T.head(h, sec, '퀴즈 ' + no + '  이번에 도울 친구', { tw: 1000 });
-      qs.forEach((q, i) => { const [k, nm] = C.Q[q];
-        h.photo('pt_' + k + '.webp', { x: x0 + i * (w + gap), y: 180, w, h: 600, r: [-3, 2, -2][i], contain: true, cap: nm, capfs: 56, caph: 96, tape: 'tc', snd: i === 0 ? 'pop' : undefined, anim: 'drop' });
+      // 12/3 선생님: 「이번에 도울 친구」 대신 「이번에 만날 사람」, 그 사람의 특징을 한 번 더
+      T.head(h, sec, '퀴즈 ' + no + '  이번에 만날 사람', { tw: 1000 });
+      qs.forEach((q, i) => { const [k, nm] = C.Q[q], x = x0 + i * (w + gap);
+        h.photo('pt_' + k + '.webp', { x, y: 170, w, h: 520, r: [-3, 2, -2][i], contain: true, cap: nm, capfs: 52, caph: 86, tape: 'tc', snd: i === 0 ? 'pop' : undefined, anim: 'drop' });
+        h.paper(C.QF[q], { x: x - 20, y: 715, w: w + 40, h: 100, r: [1, -1, 1][i], bg: 'white', fs: C.QF[q].length > 13 ? 36 : 42, torn: true, step: 1, anim: 'pop' });
       });
       h.paper('어떤 방법이 편할까요? 같이 풀어 봐요', { x: 410, y: 860, w: 1100, h: 140, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl', step: 1, snd: 'chime', anim: 'pop' });
     });
@@ -45,7 +49,7 @@
         h.paper(null, { x, y: 170, w, h: 640, r: [-2, 1.5, -1][i], bg: ['sky', 'mint', 'lilac'][i], tape: 'tc' });
         h.stk('pt_' + k + '.webp', { x: x + 20, y: 190, w: w * .42, h: 300 });
         h.text(nm, { x: x + 10, y: 495, w: w * .46, h: 70, fs: 44 });
-        h.stk(im, { x: x + w * .46, y: 230, w: w * .5, h: 300, pixel: im.startsWith('acc_'), step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'pop' });
+        h.stk(im, { x: x + w * .46, y: 230, w: w * .5, h: 300, pixel: DECK.px(im), step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'pop' });
         h.paper(lb, { x: x + 20, y: 640, w: w - 40, h: 130, r: 1, bg: 'white', color: 'green', fs: lb.length > 7 ? 44 : 54, torn: true, step: 1, anim: 'pop' });
       });
       h.paper(sum, { x: 260, y: 860, w: 1400, h: 150, r: -1, bg: 'butter', fs: sum.length > 22 ? 52 : 60, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
@@ -89,20 +93,20 @@
     const xs = [270, 1030], y = 490, w = 640, hh = 500;
     const hs = hint === 'strong' ? 0 : hint === 'mid' ? 1 : 2;
     h.marker({ x: xs[ans] - 30, y: y - 30, w: w + 60, h: hh + 60, step: hs, r: -1 });
-    opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: im.startsWith('acc_') }), i === ans, () => DECK.okThen(okVo)));
+    opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: DECK.px(im) }), i === ans, () => DECK.okThen(okVo)));
     h.text('그림을 눌러서 골라요', { x: 390, y: 405, w: 1300, h: 60, fs: 40, color: '#4a463e', align: 'left' });   // 12/3: 오른쪽 작은 쪽지 대신 물음 아래 한 줄
   });
 
   // 게임 안내
   C.gameHow = (T, sec) => T.slide('kraft', h => {
     T.head(h, sec, '게임은 이렇게 해요');
-    T.three(h, [['저절로 걸어가요', 'pt_hero.webp', 'blue', 'sky'], ['문제가 나오면 풀어요', 'hand_point.webp', 'teal', 'mint'], ['마을에 생긴 것을 봐요', 'acc_ramp.png', 'orange', 'butter']], { steps: [1, 1, 2] });
+    T.three(h, [['저절로 걸어가요', 'pt_hero.webp', 'blue', 'sky'], ['문제가 나오면 풀어요', 'hand_point.webp', 'teal', 'mint'], ['마을에 생긴 것을 봐요', 'acc_ramp.png', 'orange', 'butter']], { steps: [1, 2, 3] });
   });
   C.friends8 = (h, y0, step) => C.F8.forEach(([k, nm, c], i) => {
     const x = 130 + (i % 4) * 425, y = y0 + Math.floor(i / 4) * 350;
     h.photo('pt_' + k + '.webp', { x, y, w: 380, h: 335, r: [-3, 2, -1, 3, 2, -2, 3, -3][i], contain: true, cap: nm, capfs: nm.length > 3 ? 36 : 44, caph: 66, capColor: c, step, anim: 'drop', snd: i === 0 ? 'pop' : undefined });
   });
-  C.A9 = [['acc_block.png', '점자블록'], ['acc_rest.png', '조용한 쉼터'], ['acc_menu.png', '그림 메뉴판'], ['acc_ramp.png', '경사로'], ['acc_turnboard.png', '그림 차례판'], ['acc_snail.png', '넉넉한 신호등'], ['acc_guide7.png', '그림 안내판'], ['acc_sign8.png', '수어 인사 표지'], ['acc_boat8.png', '두 마을 뱃길']];
+  C.A9 = [['map_block_path.webp', '점자블록'], ['acc_rest.png', '조용한 쉼터'], ['acc_menu.png', '그림 메뉴판'], ['acc_ramp.png', '경사로'], ['acc_turnboard.png', '그림 차례판'], ['acc_snail.png', '넉넉한 신호등'], ['acc_guide7.png', '그림 안내판'], ['acc_sign8.png', '수어 인사 표지'], ['acc_boat8.png', '두 마을 뱃길']];
   // 12/3 행동을 짚는 칭찬: 큰 제목도 한 일(「먼저 물어봤어요」)로
   C.praise = (T, pic, line, title, link) => T.slide('paper', h => {
     h.stk(pic, { x: 150, y: 220, w: 700, h: 640, anim: 'pop', snd: 'yay', loop: 'bob' });

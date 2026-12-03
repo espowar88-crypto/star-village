@@ -8140,18 +8140,18 @@ addEventListener('message',e=>{const d=e.data||{};if(d.pzh!=='hint')return;if(d.
   if(d.n===1&&!window.HINT_OWN1){const t=document.getElementById('sayT');if(t)try{say(t.textContent);}catch(_){}}});
 // 작은 화면: 말 칸과 판 자리를 화면 크기에 맞춤
 const BD=document.getElementById('board'),SY=document.querySelector('.say');
-function fit2(){const s=Math.min(1,innerWidth/1280,innerHeight/720),top=82*s,bot=24*s,k=Math.min((innerWidth-40*s)/1200,(innerHeight-top-bot)/896);
+function fit2(){const s=Math.min(1,innerWidth/1280,innerHeight/720),top=82*s,bot=24*s,BW=window.BW||1200,BH=window.BH||896,k=Math.min((innerWidth-40*s)/BW,(innerHeight-top-bot)/BH);
   if(SY){SY.style.transformOrigin='0 0';SY.style.transform='scale('+s+')';SY.style.maxWidth=((innerWidth-120)/s)+'px';}
-  if(BD){BD.style.transform='scale('+k+')';BD.style.left=((innerWidth-1200*k)/2)+'px';BD.style.top=(top+(innerHeight-top-bot-896*k)/2)+'px';}window.K=k;}
+  if(BD){BD.style.transform='scale('+k+')';BD.style.left=((innerWidth-BW*k)/2)+'px';BD.style.top=(top+(innerHeight-top-bot-BH*k)/2)+'px';}window.K=k;}
 addEventListener('resize',fit2);fit2();
 // 별빛 모으기(11/1 선생님): 아래 퍼즐 그림 전체에서 빛 알갱이가 피어올라 받침대 별로 모임
-window.PZG=(A,S)=>new Promise(res=>{if(!BD)return res();const c=document.createElement('canvas');c.width=1200;c.height=896;
-  c.style.cssText='position:absolute;left:0;top:0;width:1200px;height:896px;pointer-events:none;z-index:13';BD.appendChild(c);const X=c.getContext('2d');
+window.PZG=(A,S)=>new Promise(res=>{if(!BD)return res();const c=document.createElement('canvas');c.width=window.BW||1200;c.height=window.BH||896;
+  c.style.cssText='position:absolute;left:0;top:0;width:'+c.width+'px;height:'+c.height+'px;pointer-events:none;z-index:13';BD.appendChild(c);const X=c.getContext('2d');
   const M=[];for(let n=0;n<110;n++){const sx=A[0]+Math.random()*A[2],sy=A[1]+Math.random()*A[3];
     M.push({sx,sy,d:Math.random()*900,dur:1500+Math.random()*600,mx:(sx+S[0])/2+(Math.random()-.5)*360,my:(sy+S[1])/2-60-Math.random()*80,ex:S[0]+(Math.random()-.5)*16,ey:S[1]+(Math.random()-.5)*16,big:n%7===0,tr:[]});}
   try{LOG.push([Date.now(),'sparkle2']);}catch(e){}
   const t0=performance.now();let rung=0;
-  (function an(){const now=performance.now(),T=now-t0;X.clearRect(0,0,1200,896);X.globalCompositeOperation='lighter';
+  (function an(){const now=performance.now(),T=now-t0;X.clearRect(0,0,c.width,c.height);X.globalCompositeOperation='lighter';
     const gl=Math.max(0,Math.sin(Math.min(1,T/2600)*Math.PI))*.22;if(gl>0){X.fillStyle='rgba(255,220,140,'+gl+')';X.fillRect(A[0],A[1],A[2],A[3]);}
     for(const m of M){const t=T-m.d;if(t<0)continue;let x,y,r;
       if(t<300){x=m.sx;y=m.sy;r=1.5+t/300*3;}else{const k=Math.min(1,(t-300)/m.dur),q=k*k*k*(k*(6*k-15)+10);x=(1-q)*(1-q)*m.sx+2*(1-q)*q*m.mx+q*q*m.ex;y=(1-q)*(1-q)*m.sy+2*(1-q)*q*m.my+q*q*m.ey;r=m.big?3.6:2.4;if(k>=1)m.end=1;}
@@ -8167,9 +8167,9 @@ window.PZG=(A,S)=>new Promise(res=>{if(!BD)return res();const c=document.createE
     const pg = P.has(name) && window.PZ_PAGES[name]; if (!pg) return res(true);
     const g = G.gen, ok = () => g === G.gen;
     const map = {}; for (const [f, dir] of Object.entries(pg.files)) map[f] = G.asset(`assets/pz/${dir}/${f}`);
-    let html = pg.html.replace(/[\w-]+\.(?:png|jpg|webp)/g, (m) => map[m] || m);
+    let html = pg.html.replace(/[\w-]+\.(?:png|jpg|webp)/g, (m) => map[m] || m); if (G.cq && G.cq.pzPatch) html = G.cq.pzPatch(name, html);
     const lv = G.lv('hard') ? 'hard' : G.lv('normal') ? 'normal' : 'easy';
-    const head = `<style>${fonts()}</style><script>window.PZA=${JSON.stringify(map)};const PZ=n=>PZA[n]||n;window.PZLV='${lv}';window.PZDUO=${!!(G.settings && G.settings.duo)};<\/script>`;   // 11/19 별 8 ped8: 두 사람 모드
+    const head = `<style>${fonts()}</style><script>window.PZA=${JSON.stringify(map)};const PZ=n=>PZA[n]||n;window.PZLV='${lv}';window.PZDUO=${!!(G.settings && G.settings.duo)};<\/script>` + (G.cq && G.cq.pzCSS ? '<style>' + G.cq.pzCSS(name) + '<\/style>' : '');   // 11/19 별 8 ped8: 두 사람 모드
     html = html.replace('<body>', () => '<body>' + head).replace(/<\/script>\s*<\/body>/, () => '</script><script>' + SHIM + '<\/script></body>');
     G.hud.hide(true);
     const m = G.el('div', 'pzf', document.body), fr = G.el('iframe', '', m);
@@ -9399,20 +9399,20 @@ G.p4 = (() => {
   function tiles() {
     return new Promise(async (res) => {
       const D = PZ().tiles, g = G.gen, ok = () => g === G.gen, easy = !G.lv('normal'), hard = G.lv('hard') || !!(G.cq && G.cq.on && G.lv('normal'));
-      const S = screen('p4-tiles', 'E10_rumi_01'), CS = 180, OX = 220, OY = 150, B = board(S.root, 1400, 900, 'p4-tboard');
+      const S = screen('p4-tiles', 'E10_rumi_01'), CS = 180, OX = 220, OY = 150, B = board(S.root, G.cq && G.cq.on ? 1600 : 1400, 900, 'p4-tboard');
       const bgArt = G.art('tiles_bg'), K = 1.116, TX = -115, TY = 5;   // 10/1 선생님 그림(1264x848): 그림 속 길이 빈칸 자리에 오게. 10/6 오른쪽 빈 곳 없게 그림을 1384로 늘림(make_tilesbg.py)
       if (bgArt) { B.el.classList.add('art'); Object.assign(B.el.style, { backgroundImage: `url("${bgArt}")`, backgroundSize: `${1384 * K}px ${848 * K}px`, backgroundPosition: `${TX}px ${TY}px` }); }
       const start = G.el('div', 'p4-tmark pole', B.el, G.icon('place_plaza') + '<span>광장</span>'); Object.assign(start.style, { left: (OX - 130) + 'px', top: (OY + 10) + 'px' });   // 10/1: 출발은 광장, 안내 기둥은 도서관 문 옆
       const last = D.cells[D.cells.length - 1].at, doorM = G.el('div', 'p4-tmark door', B.el, G.icon('place_library') + '<span>도서관 문</span>');
       Object.assign(doorM.style, { left: (OX + last[0] * CS + 10) + 'px', top: (OY + (last[1] + 1) * CS + 6) + 'px' });
-      if (bgArt) Object.assign(doorM.style, { left: (OX + last[0] * CS - 300) + 'px', top: (TY + 760 * K) + 'px' });   // 그림 속 문 왼쪽에 이름표
+      if (bgArt) Object.assign(doorM.style, { left: (OX + last[0] * CS - 300) + 'px', top: (TY + (G.cq && G.cq.on ? 676 : 760) * K) + 'px' });   // 그림 속 문 왼쪽에 이름표
       const pole = G.el('div', 'p4-tmark pole', B.el, (G.artImg('opt_bell') || '') + '<span>안내 기둥</span>'); Object.assign(pole.style, { left: (OX + (last[0] + 1) * CS + 10) + 'px', top: (OY + last[1] * CS + 10) + 'px' });
       const C = D.cells.map((d) => {
         const el = G.el('button', 'p4-tcell', B.el); el.type = 'button'; el.setAttribute('aria-label', '빈칸');
         Object.assign(el.style, { left: (OX + d.at[0] * CS) + 'px', top: (OY + d.at[1] * CS) + 'px', width: CS + 'px', height: CS + 'px' });
         const c = { d, el, type: null, rot: 0 }; G.onTap(el, () => tapCell(c)); return c;
       });
-      const pal = G.el('div', 'p4-tpal', B.el); Object.assign(pal.style, { left: '1080px', top: '170px' });
+      const pal = G.el('div', 'p4-tpal', B.el); Object.assign(pal.style, G.cq && G.cq.on ? { left: '1342px', top: '150px' } : { left: '1080px', top: '170px' });
       const kinds = { line: { art: 'block_line_top', label: '막대 블록' }, dot: { art: 'block_dot_top', label: '점 블록' } };
       let sel = null, fin = false, arrow = null;
       const palB = {};
@@ -9433,7 +9433,7 @@ G.p4 = (() => {
       function draw(c) {
         c.el.innerHTML = c.type ? (G.artImg(kinds[c.type].art) || '') : '';
         c.el.classList.toggle('has', !!c.type); c.el.classList.toggle('turn', hard && c.type === 'line' && !ok_(c));
-        const im = c.el.firstChild; if (im) im.style.transform = `rotate(${c.rot}deg)`;
+        const im = c.el.firstChild; if (im) { im.style.transform = `rotate(${c.rot}deg)`; im.style.setProperty('--r', c.rot + 'deg'); }
       }
       function put(c, k) {
         if (fin || G.dialog.active || ok_(c) || c.block) return; clear();
@@ -9643,11 +9643,11 @@ G.p4 = (() => {
     start: [292, 505],
     stops: [
       { at: [322, 412], src: [246, 300], item: 'cover', put: [238, 262, 96], via: [] },
-      { at: [552, 392], src: [552, 228], item: 'fence', put: [552, 300, 170], via: [[470, 392]] },
+      { at: [552, 392], src: [552, 228], item: 'fence', put: [600, 330, 200], via: [[470, 392]] },
       { at: [857, 414], src: [857, 520], item: 'sign', put: [752, 572, 88], via: [[722, 402]] },
     ],
     end: [[962, 362], [1088, 284], [1170, 205]],
-    items: { cover: ['noise_cover', '소리 덮개'], fence: ['noise_fence', '소리 막는 가림막'], sign: ['noise_sign', '조용한 시간 표지'] },
+    items: { cover: ['noise_cover', '헤드셋 쓰기'], fence: ['noise_fence', '공사중 표지판'], sign: ['noise_sign', '조용한 시간 표지'] },
   };
   function bellGuide() {
     return new Promise(async (res) => {
@@ -9656,9 +9656,9 @@ G.p4 = (() => {
       if (G.art('bell_bg')) B.el.style.backgroundImage = `url("${G.art('bell_bg')}")`;
       const gate = G.el('div', 'p4-bgate', B.el, '음악회');
       // 픽셀 인물: 걷기 그림(200x260 칸, 9열 4줄) 한 칸
-      const who = (id) => { const e = G.el('div', 'p4-bwho', B.el); e.style.backgroundImage = `url("${G.asset('assets/chars/walk_' + id + '.png')}")`; return e; };
+      const who = (id) => { const sh = G.el('div', 'cq-bsh', B.el), e = G.el('div', 'p4-bwho', B.el); e._sh = sh; e.style.backgroundImage = `url("${G.asset('assets/chars/walk_' + id + '.png')}")`; return e; };
       const frame = (e, row, col) => { e.style.backgroundPosition = `${col / 8 * 100}% ${row / 3 * 100}%`; };
-      const place = (e, p) => { e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; e._p = p.slice(); };
+      const place = (e, p) => { e.style.left = p[0] + 'px'; e.style.top = p[1] + 'px'; e._p = p.slice(); if (e._sh) { e._sh.style.left = p[0] + 'px'; e._sh.style.top = p[1] + 'px'; } };
       const hero = who('hero'), miru = who('miru'); miru.classList.add('miru');
       place(hero, [BELL.start[0] - 40, BELL.start[1] + 30]); frame(hero, 3, 0); place(miru, BELL.start); frame(miru, 3, 0);
       const dirRow = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return dy < -Math.abs(dx) * 0.3 ? (dx >= 0 ? 3 : 2) : (dx >= 0 ? 0 : 1); };   // 걷기 그림 줄: SE 0 · SW 1 · NW 2 · NE 3 (scene.js와 같음)
@@ -9692,7 +9692,8 @@ G.p4 = (() => {
           return;
         }
         busy = true; G.audio.sfx('sfx_chime', 0.45, 1.2); items[k].classList.add('used'); miru.classList.remove('ears');
-        if (i === 0 && G.D.dialogues.SD08_miru_02) S.say('SD08_miru_02');   // 10/31: 미루가 직접 해 봄
+        if (i === 0 && G.D.dialogues.SD08_miru_02) S.say('SD08_miru_02');
+        if (k === 'cover' && G.cq && G.cq.bellHs) { await G.cq.bellHs(miru, noise[i], spark); if (!ok()) return; return next(); }   // 10/31: 미루가 직접 해 봄
         // 미루가 직접 가서 해결하고 돌아옴
         const near = [st.src[0] + (st.at[0] - st.src[0]) * 0.35, st.src[1] + (st.at[1] - st.src[1]) * 0.35];
         await walk(miru, [near]); if (!ok()) return;
@@ -10303,7 +10304,7 @@ html .s3-pz .pz3-dots i { border-radius: 50%; border-width: calc(var(--u) * 2) !
     // 장소 픽셀 배경과 인물을 뿌리에 넣음 (새 틀 screen과 공통 틀 고리 skin이 같이 씀). 그림 주소만 다르고 듣는 것은 뿌리와 함께 지워짐
     function pzDress(root, bdk, names, calm) {
       const bd = G.el('div', 'pz3-bd'), bi = G.el('img', '', bd); root.insertBefore(bd, root.firstChild);
-      bi.alt = ''; bi.decoding = 'async'; bi.onload = () => bd.classList.add('in'); bi.src = G.asset(PZ_BD[bdk] || PZ_BD[c.bd0]);
+      bi.alt = ''; bi.decoding = 'async'; bi.onload = () => { bd.classList.add('in'); G.cq && G.cq.pxfit && G.cq.pxfit(bi); }; bi.src = G.asset(PZ_BD[bdk] || PZ_BD[c.bd0]);
       bd.addEventListener('animationend', (e) => { if (e.animationName === 'pz3end') root.classList.remove('pz3-new'); });   // 여는 움직임이 다 끝나면 표시를 떼어, 뒤에 카드 모양이 바뀌어도 다시 떨어지지 않게
       const cast = G.el('div', 'pz3-cast', root); cast.setAttribute('aria-hidden', 'true'); if (calm) cast.dataset.calm = '1';
       names.forEach((n, i) => { const c = G.el('img', '', cast); c.alt = ''; c.src = G.asset(PZ_CAST[n]); c.style.setProperty('--i', i); });
@@ -18686,7 +18687,7 @@ G.s8 = (() => {
 .s8z .s8-boat { position: absolute; transition: transform .45s steps(6); pointer-events: none; }
 .s8z .s8-naru { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; }
 .s8z .s8-naru.ask { animation: s8sig .5s steps(3) 2; }
-@keyframes s8sig { 50% { transform: translateY(-10px); } }
+@keyframes s8sig { 50% { translate: 0 -10px; } }
 .s8z .s8-ctl { position: absolute; border: 5px solid #2B1A10; background: #FFF8E7; box-shadow: 6px 6px 0 rgba(0, 0, 0, .36); padding: 0; touch-action: none; }
 .s8z .s8-ctl img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .s8z .s8-arw { position: absolute; width: 170px; height: 150px; border: 5px solid #2B1A10; background: #D9A840; box-shadow: 6px 6px 0 rgba(0, 0, 0, .36); font: 90px/1 var(--f-title); color: #3A2408; padding: 0; }
@@ -18957,7 +18958,7 @@ G.s8 = (() => {
       const world = S.at(G.el('div', 's8-world', S.B), 0, 0, 1600, 900), seaH = G.el('div', 's8-gl', world), objs = G.el('div', 's8-gl', world), fogH = G.el('div', 's8-gl', world);
       let q8 = (G.settings && G.settings.light) ? 0.5 : 1, GL = sea8gl(seaH, fogH, q8), slowT = 0;
       let fogOld = null; const old = () => { world.prepend(bg8(S, 'river')); fogOld = S.at(G.el('div', 's8-fog', world), 0, 0, 1600, 900); }; if (!GL) old();   // WebGL이 없는 기기: 옛 강 그림과 등불 둘레 안개 막
-      const rock = G.el('img', 's8-px s8-obj', objs), other = G.el('img', 's8-px s8-obj', objs); rock.src = G.asset(ROCK8); other.src = G.asset(BOAT8); rock.alt = other.alt = ''; S.at(rock, 0, 0, 225, 166); S.at(other, 0, 0, 297, 242);
+      const rock = G.el('img', 's8-px s8-obj', objs), other = G.el('img', 's8-px s8-obj', objs); rock.src = G.asset(ROCK8); other.src = G.asset(BOAT8); rock.alt = other.alt = ''; S.at(rock, 0, 0, 225, 166); S.at(other, 0, 0, 297, 242); const rock2 = objs.insertBefore(rock.cloneNode(), rock); rock2.style.opacity = '0';
       const far = S.at(G.el('div', 's8-far', S.B), 740, 120, 120, 120);
       const boat = S.at(G.el('div', 's8-boat3', S.B), 0, 0, 1600, 900);
       const bi = S.at(G.el('img', 's8-px', boat), 519, 296, 562, 614); bi.src = G.asset(BOAT3); bi.alt = '';
@@ -19003,30 +19004,41 @@ G.s8 = (() => {
         let x0 = 800; drag8(lamp, { down: () => { x0 = lampX; }, move: (dx) => { lampX = st8.lampX = Math.max(300, Math.min(1300, x0 + dx)); }, up: () => { } });
       }
       let arrows = [];
-      if (L === 'easy') arrows = [[-1, 90], [1, 1340]].map(([d, x]) => S.at(G.btn('s8-arw' + (d > 0 ? ' r' : ''), '<i></i>', S.B, () => steer(d), d < 0 ? '왼쪽으로' : '오른쪽으로'), x, 470, 170, 150));   // 화살표는 판 양 끝(가운데 아래는 도움 말풍선 자리)
+      const stopB = S.at(G.btn('s8-stop', '<i></i><span><img src="' + new URL('class/art/stop_card.png', document.baseURI).href + '" alt=""><b>멈춤</b></span>', S.B, () => halt(), '멈춤'), 1000, 150, 184, 256); arrows = [].concat([[-1, 90], [1, 1340]].slice(0, 0)).map(([d, x]) => S.at(G.btn('s8-arw' + (d > 0 ? ' r' : ''), '<i></i>', S.B, () => steer(d), d < 0 ? '왼쪽으로' : '오른쪽으로'), x, 470, 170, 150));   // 화살표는 판 양 끝(가운데 아래는 도움 말풍선 자리)
       const SIG = { easy: 30, normal: 26, hard: 22 }[L];
       const st8 = { lampX: 800, lane: 0, bx: 0, camX: 0, tilt: 0, vx: 0, tk: 0, face: 0, tr: 0, sp: 3, t: 0, wind: 0, i: 0, step: null, gap: 0.8, fin: false, busy: false, finT: 0, den: { easy: 1.0, normal: 1.35, hard: 1.7 }[L] };
       S.root.st8 = st8;   // 시험에서 읽음
       const sigOf = (d) => d < 0 ? 'left' : d > 0 ? 'right' : 'stop';
-      function signal(d) { naruSig(nr, sigOf(d), 2); G.audio.sfx('sfx_tap', 0.4, 1.3); }
+      function signal(d) { naruSig(nr, sigOf(d), 2); G.audio.sfx('sfx_tap', 0.4, 1.3); cue(d); }
       function spawn() {
         const d = seq[st8.i];
         st8.step = d ? { d, o: { x: st8.lane * LW8, zw: st8.tr + BOW8 + SIG + 3 }, said: false, wait: 0 } : { d: 0, o: { x: -16, zw: st8.tr + BOW8 + 6 }, said: false, moved: false };
       }
       async function pass() {
         if (st8.busy) return; st8.busy = true; G.help.poke(); st8.i++; S.dots(seq.length, st8.i); S.cheer(); G.audio.sfx('sfx_water', 0.45);
-        naruSig(nr, 'idle', 2); st8.step = null; st8.gap = 0.9;
+        if (st8.step && st8.step.d) st8.old = { x: st8.step.o.x, zw: st8.step.o.zw };   // 지나간 암초는 화면 밖으로 나갈 때까지 그림
+        naruSig(nr, 'idle', 2); cue(null); st8.step = null; st8.gap = 0.9;
         if (st8.i >= seq.length) { st8.fin = true; far.classList.add('big'); await G.wait(G.reduced() ? 0.2 : 1.6); off(); kill(); winPz(S, res, far, g); return; }
         await G.wait(G.fast() ? 0.2 : 0.5); st8.busy = false;
+      }
+      function halt() {
+        if (st8.fin || st8.busy || G.dialog.active) return; G.help.poke(); wob(stopB); G.audio.sfx('sfx_click', 0.5); const s = st8.step;
+        if (!s || !s.said || s.d || s.held) return; s.held = true; naruSig(nr, 'idle', 2); cue(null); G.audio.sfx('sfx_water', 0.3, 0.8);   // 멈춤 신호에 멈춤을 누르면 배가 서고 지나가는 배가 건너감
       }
       function steer(dir) {
         if (st8.fin || st8.busy || G.dialog.active) return; G.help.poke(); wob(tiller); st8.tk = dir; st8.face = dir;   // 주인공이 키를 밀고 그쪽을 봄
         const s = st8.step; if (!s || !s.said || s.ok) return;   // 나루 신호 전이나 이미 따른 뒤에는 키만 흔들림
-        if (s.d === 0) { s.moved = true; s.o.x = -16; signal(0); G.audio.sfx('sfx_water', 0.35); return; }   // 멈춤 신호에서 움직이면 지나가는 배를 처음부터 다시 기다림
+        if (s.d === 0) { s.moved = true; s.held = false; s.o.x = -16; signal(0); G.audio.sfx('sfx_water', 0.35); return; }   // 멈춤 신호에서 움직이면 지나가는 배를 처음부터 다시 기다림
         if (dir !== s.d) return;   // 반대쪽: 키만 흔들림(배는 그대로)
-        st8.lane = Math.max(-1, Math.min(1, st8.lane + dir)); s.ok = true; naruSig(nr, 'idle', 2); G.audio.sfx('sfx_water', 0.3, 1.2);   // 따르면 나루가 손을 내림
+        st8.lane = Math.max(-1, Math.min(1, st8.lane + dir)); s.ok = true; naruSig(nr, 'idle', 2); cue(null); G.audio.sfx('sfx_water', 0.3, 1.2);   // 따르면 나루가 손을 내림
       }
-      drag8(tiller, { up: (dx) => { if (dx < -50) steer(-1); else if (dx > 50) steer(1); } });
+      drag8(tiller, { up: (dx) => { if (dx < -30) steer(-1); else if (dx > 30) steer(1); } });
+      const grab = S.at(G.el('div', 's8-grab', boat), 690, 540, 330, 380); grab.setAttribute('role', 'button'); grab.setAttribute('aria-label', '배의 키 손잡이, 왼쪽이나 오른쪽으로 밀기');
+      const gA = [-1, 1].map((d) => S.at(G.el('div', 's8-ga' + (d > 0 ? ' r' : ''), boat), d < 0 ? 440 : 960, 600, 230, 170));
+      const gH = S.at(G.el('img', 's8-gh', boat), 780, 610, 120, 100); gH.src = new URL('class/art/boat_hand.png', document.baseURI).href; gH.alt = '';
+      const cue = (d) => { gA.forEach((a, i) => a.classList.toggle('on', !!d && (i ? d > 0 : d < 0))); stopB.classList.toggle('on', d === 0); boat.classList.toggle('cue', !!d); boat.classList.toggle('cue-l', d < 0); };   // 주인공 빛 테두리 + 잡아 미는 손   // 12/3 선생님: 키를 어느 쪽으로 밀지 움직이는 화살표로
+      drag8(grab, { move: (dx) => { if (!st8.fin) { st8.tk = Math.max(-1, Math.min(1, dx / 90)); st8.face = Math.sign(dx); } }, up: (dx) => { if (dx < -30) steer(-1); else if (dx > 30) steer(1); } });
+      const key8 = (e) => { if (e.repeat) return; if (e.key === 'ArrowLeft') { steer(-1); e.preventDefault(); } else if (e.key === 'ArrowRight') { steer(1); e.preventDefault(); } else if (e.key === 'ArrowDown') { halt(); e.preventDefault(); } }; document.addEventListener('keydown', key8);
       const put = (el, x, z, wm, nw, nh, lift) => {   // 물 위 x(m)·카메라에서 z(m) 자리에 너비 wm(m) 그림: transform 하나
         if (z < 1 || z > 70) { el.style.opacity = '0'; return; }
         const s = wm * PF / z / nw, sx = 800 + (x - st8.camX) * PF / z, sy = PHY + PF * PCH / z;
@@ -19042,8 +19054,9 @@ G.s8 = (() => {
           if (Math.abs(s.o.x - st8.lane * LW8) < 0.5 && z < 4.5) { want = 0; if (z < 1.8) st8.sp = 0; s.wait += dt; if (s.wait > 2.6) { s.wait = 0; s.ok = false; signal(s.d); G.audio.sfx('sfx_water', 0.35); } }   // 바위 앞에서 스스로 멈추고 같은 신호를 다시
           if (z < -2.5) pass();   // 바위가 뱃머리 옆을 지나면 다음 신호(기다림을 줄임)
         } else if (s) {
-          want = 0.25; if (!s.said) { s.said = true; signal(0); }
-          s.o.x += dt * 5.2; s.o.zw = st8.tr + BOW8 + 6; if (s.o.x > 16) pass();
+          if (!s.said) { s.said = true; signal(0); } s.o.zw = st8.tr + BOW8 + 6;
+          if (s.held) { want = 0; s.o.x += dt * 5.2; if (s.o.x > 16) pass(); }
+          else { want = 1.4; s.o.x = Math.min(-5, s.o.x + dt * 5.2); s.wait = (s.wait || 0) + dt; if (s.wait > 3.2) { s.wait = 0; signal(0); if (!s.nag) { s.nag = 1; S.say('CQ_boat_02'); } } }   // 멈춤을 누를 때까지 다른 배는 앞에서 기다리고 나루가 다시 손바닥을 내밂
         }
         if (st8.fin) { st8.finT += dt; st8.den += (0.35 - st8.den) * dt * 0.8; }
         st8.sp += (want - st8.sp) * Math.min(1, dt * (want < st8.sp ? 3 : 1.2)); st8.tr += st8.sp * dt;
@@ -19059,22 +19072,24 @@ G.s8 = (() => {
         const by = calm ? 0 : Math.sin(t * 1.4 + 0.8) * 10 + Math.sin(t * 2.3) * 2.5, pitch = calm ? 1 : 1 + Math.sin(t * 1.4 + 2.2) * 0.014;   // 물결 따라 위아래 출렁 + 뱃머리가 들렸다 내려앉음
         boat.style.transform = `translateX(${ox.toFixed(1)}px) translateY(${by.toFixed(1)}px) rotate(${(st8.tilt + (calm ? 0 : Math.sin(t * 1.1) * 0.8)).toFixed(2)}deg) scaleY(${pitch.toFixed(4)})`;
         spray(st8.t);
-        const ta = Math.max(-24, Math.min(24, -(st8.vx * 5 + st8.tk * 18))), gx = 150 * Math.sin(ta * Math.PI / 180);   // 키: 오른쪽으로 돌 때 손잡이를 왼쪽으로 밂(날은 오른쪽)
+        const ta = Math.max(-24, Math.min(24, st8.vx * 5 + st8.tk * 18)), gx = 150 * Math.sin(ta * Math.PI / 180);   // 키: 오른쪽으로 돌 때 손잡이를 왼쪽으로 밂(날은 오른쪽)
         tl.style.transform = `rotate(${ta.toFixed(1)}deg)`;
         hw.style.transform = `translateX(${(gx * 0.55).toFixed(1)}px) rotate(${(ta * 0.12).toFixed(2)}deg)`;   // 몸이 손잡이를 따라 기욺
         const fr = Math.abs(st8.tk) > 0.15 ? 1 + Math.floor(t * 7) % 3 : 0, nf = `${-230 * fr}px ${st8.face > 0 ? -897 : -598}px`;
         if (nf !== hf) { hf = nf; hi.style.backgroundPosition = nf; }   // 미는 동안 팔이 움직이는 칸, 가는 쪽을 봄
         const s = st8.step;
         if (s && s.d) put(rock, s.o.x, s.o.zw - st8.tr, 2.6, 225, 166, 0.8); else rock.style.opacity = '0';
+        if (st8.old && st8.old.zw - st8.tr < 1) st8.old = null;
+        if (st8.old) put(rock2, st8.old.x, st8.old.zw - st8.tr, 2.6, 225, 166, 0.8); else rock2.style.opacity = '0';
         if (s && !s.d) put(other, s.o.x, s.o.zw - st8.tr, 3.6, 297, 242, 0.75); else other.style.opacity = '0';
         const la = 0.85 + (calm ? 0 : 0.15 * Math.sin(t * 7) * Math.sin(t * 2.3)), lo = (lampX - 800) / 80;
         if (GL) GL.draw({ t, tr: st8.tr, cx: st8.camX, hy: PHY, ch: PCH, f: PF, la, den: st8.den, wind: st8.wind, spd: Math.min(1, st8.sp / 5.5), fog: FOG8,
-          boat: [st8.bx, 4.0, BOW8, 1.1], k: [calm ? 0 : 1, Math.max(-1, Math.min(1, st8.vx / 5)), t * 1.4 + 0.8, 0], lamp: [st8.bx, 1.16, BOW8 - 0.7], brect: [-9, -9, -9, -9], bz: MID8, rocks: s && s.d ? [[s.o.x, s.o.zw - st8.tr, 1.05]] : [],
+          boat: [st8.bx, 4.0, BOW8, 1.1], k: [calm ? 0 : 1, Math.max(-1, Math.min(1, st8.vx / 5)), t * 1.4 + 0.8, 0], lamp: [st8.bx, 1.16, BOW8 - 0.7], brect: [-9, -9, -9, -9], bz: MID8, rocks: (s && s.d ? [[s.o.x, s.o.zw - st8.tr, 1.05]] : []).concat(st8.old ? [[st8.old.x, st8.old.zw - st8.tr, 1.05]] : []),
           clear: [st8.bx + lo, BOW8 + 9, duo ? 0.6 : 0.3] });
         else if (fogOld) { fogOld.style.setProperty('--fx', (800 + ox + (lampX - 800)) + 'px'); fogOld.style.setProperty('--fy', '420px'); }
       }
       let dead = false;
-      function kill() { if (dead) return; dead = true; np8 = 0; if (GL) GL.kill(); }
+      function kill() { if (dead) return; dead = true; document.removeEventListener('keydown', key8); np8 = 0; if (GL) GL.kill(); }
       let last = 0, slow = 0.016, skip = false, nfr = 0;   // nfr: 2초 동안 그린 장 수(초당 28장 아래면 작게)
       const off = G.every(() => {
         if (g !== G.gen || !S.root.isConnected) { off(); kill(); return; }
@@ -19087,11 +19102,11 @@ G.s8 = (() => {
       });
       S.dots(seq.length, 0); naruSig(nr, 'idle', 2); draw();
       K.cur = { solve: async () => { while (!st8.fin && g === G.gen) { const s = st8.step;   // 교사용 바로 풀기: 신호마다 그쪽으로 키를 돌리고 바위 옆을 지나게 앞당김
-        if (!s) st8.gap = 0; else if (!s.d) { if (s.said) s.o.x = 17; } else if (!s.said) st8.tr = Math.max(st8.tr, s.o.zw - BOW8 - SIG + 0.5);
+        if (!s) st8.gap = 0; else if (!s.d) { if (s.said) { s.held = true; s.o.x = 17; } } else if (!s.said) st8.tr = Math.max(st8.tr, s.o.zw - BOW8 - SIG + 0.5);
         else { if (Math.abs(s.o.x - st8.lane * LW8) < 0.5) { s.ok = false; steer(s.d); } else st8.tr = Math.max(st8.tr, s.o.zw - BOW8 + 6); }
         await G.wait(0.05); } } };
-      G.help.set({ l1: () => S.say('TG01_naru_03'), l2: () => { const s = st8.step; if (s) signal(s.d); }, l3: () => { const s = st8.step; if (!s || !s.d) return; wob(arrows.length ? arrows[s.d < 0 ? 0 : 1] : tiller); }, clear: () => { } });
-      S.say('TG01_naru_03');
+      G.help.set({ l1: () => S.say('CQ_boat_01'), l2: () => { const s = st8.step; if (s) signal(s.d); }, l3: () => { const s = st8.step; if (!s || !s.d) return; wob(arrows.length ? arrows[s.d < 0 ? 0 : 1] : tiller); }, clear: () => { } });
+      S.say('CQ_boat_01');
     });
   }
 
@@ -22372,6 +22387,7 @@ G.titleBook = (ov, onStart) => {
   // 연출 중 예상 못 한 오류가 나도 [시작하기]까지는 가게: 오류는 그대로 콘솔에 남기고(진단용) 끝 모습으로
   // 그림 그리기는 requestAnimationFrame 안에서 일어나 그 안의 오류는 위 catch 로 오지 않음 → 40초 안에 끝나지 않으면 끝 모습으로 (첫 연출은 약 15초)
   const stuck = (why) => { console.error('[제목 화면] 연출이 멈춰 끝 모습으로 넘어감:', why); (G.assetErrors || (G.assetErrors = [])).push({ where: 'title', why: String(why && why.message || why) }); finish(); };
+  t._finish = () => finish();
   const open = () => {
     if (t.classList.contains('open')) return;
     depthLoad();
@@ -22595,27 +22611,208 @@ G.cq = (() => {
     { n: 1, star: '길의 별', who: 'haesol', place: 'library', short: false, acc: 'pole', line: '해솔이는 손으로 점자를 읽어요. 해솔이가 남긴 점자를 찾아 맞춰요.', goal: '해솔이가 읽는 점자를 알아봐요.', got: '점자 안내', open: () => G.pzf.run('ped1') },
     { n: 1, star: '길의 별', who: 'haesol', place: 'library', short: true, acc: 'block', line: '해솔이는 발과 지팡이로 길을 느껴요. 자전거와 화분을 치우고, 막대 블록은 길 방향으로 돌려 놓고, 점 블록은 꺾이는 곳과 문 앞에 놓아요.', goal: '해솔이가 편하게 걸을 수 있는 길을 만들어요.', got: '점자블록 길', open: () => G.p4.tiles() },
     { n: 2, star: '소리의 별', who: 'miru', place: 's2rest', short: true, acc: 'rest', line: '미루는 큰 소리가 힘들어요. 미루에게 맞는 방법을 골라 조용한 길을 만들어요.', goal: '미루가 편한 조용한 길을 만들어요.', got: '조용한 길과 쉼터', open: () => G.p4.bellGuide() },
-    { n: 3, star: '말의 별', who: 'harang', place: 's3cafe', short: true, acc: 'menu', line: '사람마다 말하는 방법이 달라요. 손님마다 주문하는 방법을 잘 보고 들어요.', goal: '손님마다 편한 주문 방법을 알아봐요.', got: '그림 메뉴판', open: () => G.s3.orders() },
-    { n: 3, star: '말의 별', who: 'harang', place: 's3harang', short: false, line: '하랑이는 그림 카드로 말해요. 하랑이가 하고 싶은 말을 카드로 만들어요.', goal: '하랑이가 하고 싶은 말을 그림 카드로 전해요.', got: '그림 카드', open: () => G.pzf.run('ped3') },
-    { n: 4, star: '문턱의 별', who: 'nuri', place: 's4shop', short: true, acc: 'ramp', line: '누리는 휠체어를 타요. 계단에 어떤 판자를 걸쳐야 바퀴가 끝까지 올라갈까요?', goal: '누리의 휠체어가 올라갈 수 있는 경사로를 만들어요.', got: '경사로', open: () => (G.s4 && G.s4.planks ? G.s4.planks() : G.pzf.run('ped4')) },   // 12/1 선생님: 줄자 퀴즈 → 경사로 퀴즈(판자 시험대)
-    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: true, acc: 'flag', line: '비 온 뒤 다리가 미끄러워요. 누리의 길 지도에 미끄러운 곳과 쉴 곳을 표시해요.', goal: '누리가 안전하게 다닐 수 있게 지도에 표시해요.', got: '미끄럼 표시와 쉼터 깃발', open: () => G.s5.slipMap() },   // 12/1 선생님: 수현 퀴즈 → 다른 퀴즈
+    { n: 3, star: '말의 별', who: 'harang', place: 's3cafe', short: true, acc: 'menu', line: '사람마다 말하는 방법이 달라요. 손님마다 주문하는 방법을 잘 보고 들어요.', goal: '손님마다 편한 주문 방법을 알아봐요.', got: '그림 메뉴판', open: () => cafePz() },   // 12/3 선생님: 찻집 픽셀 장면에서 줄 선 손님에게 말 걸고 건네기(JRPG식 대화창)
+    { n: 4, star: '문턱의 별', who: 'nuri', place: 's4shop', short: true, acc: 'ramp', line: '누리는 휠체어를 타요. 계단에 어떤 판자를 걸쳐야 바퀴가 끝까지 올라갈까요?', goal: '누리의 휠체어가 올라갈 수 있는 경사로를 만들어요.', got: '경사로', open: () => rampPz() },   // 12/3 선생님: 수업 놀이 9개의 경사로 기울기 놀이를 픽셀 공원 배경으로   // 12/1 선생님: 줄자 퀴즈 → 경사로 퀴즈(판자 시험대)
+    { n: 3, star: '말의 별', who: 'harang', place: 's3harang', short: true, line: '하랑이는 그림 카드로 말해요. 하랑이가 하고 싶은 말을 카드로 만들어요.', goal: '하랑이가 하고 싶은 말을 그림 카드로 전해요.', got: '그림 카드', open: () => G.pzf.run('ped3') },   // 12/3 선생님: 1차시 퀴즈 3(짧게 5번) = 하랑 그림 카드 말하기(누리 미끄럼 지도 대신)
+    { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: false, acc: 'flag', line: '비 온 뒤 다리가 미끄러워요. 누리의 길 지도에 미끄러운 곳과 쉴 곳을 표시해요.', goal: '누리가 안전하게 다닐 수 있게 지도에 표시해요.', got: '미끄럼 표시와 쉼터 깃발', open: () => G.s5.slipMap() },   // 12/1 선생님: 수현 퀴즈 → 다른 퀴즈
     { n: 5, star: '마음의 별', who: 'nuri', place: 's5pond', short: false, line: '젖은 다리 위에 매트를 깔아요. 웅덩이 모양에 맞게 돌려서 놓아요.', goal: '젖은 다리에 미끄럽지 않은 길을 만들어요.', got: '미끄럽지 않은 매트', open: () => G.s5.mats() },
     { n: 6, star: '속도의 별', who: 'maru', place: 's6wait', short: false, acc: 'timetable', line: '기차가 언제 오는지 그림으로 보면 쉬워요. 그림 시간표를 맞춰요.', goal: '기차 시간을 누구나 알 수 있게 그림 시간표를 맞춰요.', got: '그림 시간표', open: () => G.s6.tablePz() },
-    { n: 6, star: '속도의 별', who: 'maru', place: 's6cross', short: true, acc: 'snail', line: '사람마다 걷는 빠르기가 달라요. 모두 다 건널 수 있게 초록불을 늘려요.', goal: '모두가 건널 수 있게 초록불 시간을 늘려요.', got: '넉넉한 신호등', open: () => G.s6.signalPz() },
+    { n: 6, star: '속도의 별', who: 'maru', place: 's6cross', short: true, acc: 'snail', line: '사람마다 건널목을 건너는 방법이 달라요. 모두 건널 수 있게 신호등을 고쳐요.', goal: '모두가 건널 수 있는 건널목을 만들어요.', got: '넉넉한 신호등', open: () => crossPz() },   // 12/3 선생님: 막대 하나 밀기 → 모두가 건너는 건널목 고치기(결정판 가)
     { n: 7, star: '생각의 별', who: 'daon', place: 's7mill', short: true, acc: 'guide7', line: '다온이는 긴 글보다 그림이 쉬워요. 글로만 쓴 길 안내를 그림으로 바꿔요.', goal: '다온이가 읽기 쉬운 그림 안내판을 만들어요.', got: '그림 안내판', open: () => { fixPed7(); return G.pzf.run('ped7'); } },
     { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: false, acc: 'sign8', line: '나루는 손으로 말해요. 수어 인사를 따라 해 봐요.', goal: '나루의 수어 인사를 따라 해 봐요.', got: '수어 인사 표지', open: () => G.p4.signs([['sign_hello', 'WD03_sign_01'], ['sign_thanks', 'WD03_sign_02'], ['sign_together', 'WD03_sign_03']], 'WD03_rumi_31') },
     { n: 8, star: '함께의 별', who: 'naru', place: 's8shore', short: true, acc: 'boat8', line: '나루는 손 신호로 길을 알려 줘요. 나루의 손을 보고 배를 몰아요.', goal: '나루의 손 신호를 보고 배를 몰아요.', got: '두 마을을 잇는 뱃길', open: () => G.s8.pz.boatPz() },
     { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: false, line: '우리 학교에서는 누가 도와줄까요? 도와주는 사람과 자리를 골라요.', goal: '우리 학교에서 도와줄 사람과 자리를 찾아요.', got: '우리 학교 도움 지도', open: () => G.s9.pz.schoolPz('who') },
     { n: 9, star: '마지막 별', who: 'all', place: 'plaza', short: true, line: '모두가 자기 방법으로 별을 찾았어요. 별 조각을 맞춰 마지막 별을 밝혀요.', goal: '별 조각을 맞춰 마지막 별을 밝혀요.', got: '다시 빛나는 별', open: () => G.s9.pz.piecesPz() },
   ];
+  // 12/3 선생님 「판 둘레 그림이 깨져 보임」: 퍼즐 뒤 장소 픽셀 배경(작은 그림)을 2.6배처럼 소수 배율로 키우면 점 크기가 들쭉날쭉해 깨져 보임 → 화면을 덮는 가장 작은 정수배로 키워 가운데 맞춤
+  // 12/3 선생님(미루): 소리 덮개 대신 미루가 목에 건 헤드폰을 귀에 씀(걷기 그림을 헤드폰 쓴 판으로 바꿈, 도구/그림만들기/수업판_1203/miru_hs.py). 확성기 소리는 그대로지만 미루는 편하게 지나감
+  C.bellHs = async (miru, noise, spark) => {
+    G.audio.sfx('sfx_step1', 0.5); if (miru.animate) await miru.animate([{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 320, easing: 'steps(5)' }).finished.catch(() => { });
+    miru.style.backgroundImage = `url("${new URL('class/art/walk_miru_hs.png', document.baseURI).href}")`;
+    G.audio.sfx('sfx_sparkle', 0.4, 1.3); spark(miru, 8); if (noise) noise.classList.add('muff');
+    await G.wait(0.7);
+  };
+  C.pxfit = (img) => {
+    const fit = (i) => { const r = i.parentNode && i.parentNode.getBoundingClientRect(), nw = i.naturalWidth, nh = i.naturalHeight; if (!r || !nw || !r.width) return;
+      const k = Math.max(1, Math.ceil(Math.max(r.width / nw, r.height / nh))); Object.assign(i.style, { position: 'absolute', width: nw * k + 'px', height: nh * k + 'px', left: ((r.width - nw * k) / 2) + 'px', top: ((r.height - nh * k) / 2) + 'px', objectFit: 'fill' }); };
+    if (img) fit(img); else document.querySelectorAll('.pz3-bd img').forEach(fit);
+  };
+  G.resizers && G.resizers.add(() => C.pxfit());
   C.STOPS = STOPS;   // 시험·교사 자료용
+  // 12/3 선생님: 싹둑 잘린 판 둘레 → 퍼즐 틀(iframe) 판에도 배·경사로와 같은 얇은 픽셀 나무 테두리(과하지 않게). 별 7 안내판은 이미 나무 틀이라 지도 둘레·출발 단추만
+  const RIM = 'inset 0 0 0 5px #3B2414,inset 0 0 0 13px #8A5A32,inset 0 0 0 15px #B98555,inset 0 0 0 19px #3B2414,inset 0 0 26px 22px rgba(40,25,10,.28)';
+  const SAY = () => `.say{background:none!important;border-radius:0!important;box-shadow:none!important;border-style:solid!important;border-color:transparent!important;border-width:16px!important;border-image:url("${G.asset('assets/ui/pz11/pz_parch.webp')}") 44 fill / 16px round!important;padding:4px 20px 4px 6px!important;color:#3a2414!important;filter:drop-shadow(0 6px 6px rgba(30,15,5,.35))}.say img{border-radius:0!important;border:0!important;background:none!important}`;   // 12/3 검토판 D1: 퍼즐 틀 안 루미 말도 양피지 띠(게임 쪽 띠와 같은 재료)
+  // 12/3 선생님: 퍼즐 틀 판도 다른 화면처럼 넓은 판(1600x900, 16:9)으로. 판마다 묶음 자리를 옮기고, 그림 좌표를 쓰는 곳(빛 모으기·반짝임·끌기 배율)도 같이 고침.
+  //  바꿀 글이 하나라도 없으면(판이 바뀜) 그 판은 옛 배치 그대로 둠
+  const WIDE = {
+    ped1: { css: '#ped,#pedl{left:465px;top:75px;scale:1.1}.glow,.star{left:760px;top:370px}.rise .star{top:313px}.clues{left:40px;top:60px}#plate{left:1070px;top:604px}.hs{left:1376px;top:330px;scale:1.5}.hb{left:1450px;top:238px}.ba .fr{left:240px;top:198px}',
+      js: [['PZG([515,640,500,225],[765,307])', 'PZG([1080,618,500,225],[760,370])'], ['spark(765,307,24)', 'spark(760,370,24)'], ['spark(765,250,18)', 'spark(760,313,18)'], ['B.getBoundingClientRect().width/1200', 'B.getBoundingClientRect().width/1600']] },
+    ped3: { css: '#ped,#pedl,.star,#tab,#fx,#card,#lamp,#hit{translate:270px 10px}.hcard{left:130px;top:82px;scale:1.15;transform-origin:0 0}.ba .fr{left:240px}',
+      js: [['const atB=e=>{const r=B.getBoundingClientRect(),k=r.width/1200;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k];};', 'const atB=e=>{const r=B.getBoundingClientRect(),k=r.width/1600;return [(e.clientX-r.left)/k-270,(e.clientY-r.top)/k-10];};'],
+        ["q=bb.width/1200;C.style.left=((r.left-bb.left)/q+43)+'px';C.style.top=((r.top-bb.top)/q+64)+'px';", "q=bb.width/1600;C.style.left=((r.left-bb.left+r.width/2)/q-270)+'px';C.style.top=((r.top-bb.top)/q+64*1.15-10)+'px';"],
+        ['PZG([495,495,600,335],[800,216])', 'PZG([765,505,600,335],[1070,226])']] },
+    p10: { css: '#board{background-position:-208px -394px!important;background-size:2016px 1505px!important}.cell{width:120px;height:120px}.tray{left:40px;top:560px;width:1520px;height:318px}',
+      js: [['CS=100,GX=50,GY=280', 'CS=120,GX=140,GY=170'], ['const TRAY=[[540,630,1],[60,625,3],[1000,650,1],[260,620,1],[860,630,1],[700,650,1],[380,630,1]];', 'const TRAY=[[720,600,1],[80,595,3],[1333,615,1],[347,590,1],[1147,600,1],[933,615,1],[507,600,1]];'],
+        ['s.oy<590', 's.oy<550'], ['const bxy=e=>{const r=B.getBoundingClientRect(),k=r.width/1200;', 'const bxy=e=>{const r=B.getBoundingClientRect(),k=r.width/1600;'],
+        ['spark(GX+cx*CS+50,GY+cy*CS+50,10)', 'spark(GX+cx*CS+60,GY+cy*CS+60,10)'], ['spark(GX+x*CS+50,GY+150,4)', 'spark(GX+x*CS+60,GY+180,4)']] },
+    ped7: { css: '.shelf{left:34px;top:24px;width:1180px;height:170px}.note{left:1280px;top:330px}#ped,#pedl{left:1255px;top:24px}.star{left:1405px;top:174px}#board.rise .star{top:148px}#tab,#cv{left:34px;top:212px;width:1180px;height:661px}#tab>img{width:1180px;height:661px}#go{left:1320px;top:715px}#fx{width:1600px;height:900px}',
+      js: [['const S=.96,T=[24,330]', 'const S=1.18,T=[34,212]'], ['const X2=x*S,Y2=y*S', 'const X2=x*.96,Y2=y*.96'],
+        ['per=n>4?Math.ceil(n/2):n,w=836-330,x=330+(i%per)*(w/per)+(w/per-118)/2,y=n>4?40+Math.floor(i/per)*130:110', 'per=n,w=1150,x=50+(i%per)*(w/per)+(w/per-118)/2,y=50'],
+        ['T[0]+40+Math.random()*880,sy=T[1]+40+Math.random()*450', 'T[0]+40+Math.random()*1100,sy=T[1]+40+Math.random()*580'],
+        ['[1030+(Math.random()-.5)*16,166+(Math.random()-.5)*16]', '[1405+(Math.random()-.5)*16,174+(Math.random()-.5)*16]'], ['ring(1030,166,', 'ring(1405,174,'],
+        ['X.clearRect(0,0,1200,896)', 'X.clearRect(0,0,1600,900)'], ['<canvas id="fx" width="1200" height="896">', '<canvas id="fx" width="1600" height="900">']] },
+  };
+  C.pzPatch = (name, html) => {
+    const W = WIDE[name]; if (!W) return html;
+    let h = html; for (const [a, b] of W.js) { if (h.indexOf(a) < 0) { console.warn('수업판 넓은 판: 글 없음', name, a); return html; } h = h.split(a).join(b); }
+    return h.replace('<body>', () => '<body><script>window.BW=1600;window.BH=900;<\/script>');
+  };
+  C.pzCSS = (name) => (WIDE[name] ? '#board{width:1600px!important;height:900px!important}' + WIDE[name].css : '') + SAY() + (name === 'ped7'
+    ? `#tab{border:0!important;box-shadow:0 0 0 4px #3B2414,0 0 0 10px #8A5A32,0 0 0 14px #3B2414,6px 8px 0 14px rgba(0,0,0,.35)!important}#go{border:0!important;border-radius:0!important;box-shadow:none!important;background:url("${G.asset('assets/ui/pz11/pz_ybtn.webp')}") center/100% 100% no-repeat!important;filter:drop-shadow(0 6px 5px rgba(40,20,5,.35))}`
+    : `#board{border-radius:0!important}#board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:60;box-shadow:${RIM}}`);
   // 12/1 발표 자료에서 잘라 쓰기: ?q=1-2 → 짧게 목록의 1~2번만(시작 화면은 [문제 풀기] 하나, 끝은 「발표 화면으로 돌아가요」). ?lv=easy|normal|hard
   const SHORT = STOPS.filter((x) => x.short), QS = new URLSearchParams(location.search);
   const seg = (() => { const m = /^(\d+)(?:-(\d+))?$/.exec(QS.get('q') || ''); if (!m) return null; const a = Math.max(1, +m[1]), b = Math.min(SHORT.length, +(m[2] || m[1])); return a <= b ? { a, b } : null; })();
   const embed = (() => { try { return window.top !== window; } catch (_) { return true; } })();
   let off = 0, tot = 0;   // 배너 번호: 짧게 목록 전체에서 몇 번째인지
 
+  if (!/debug/.test(location.search)) document.documentElement.classList.add('cq-nover');   /* 12/3 검토판 D8: 표지 개발용 날짜는 ?debug 때만 */
   const CSS = `
+.cq-nover .tb-ver{display:none!important}
+/* 12/3 선생님: 배 판 둘레가 툭 잘려 보임 → 나무 틀을 얇게(과하지 않게) 두르고 부드러운 그림자 */
+html body:has(#game.cq) .pzf-x::before,#game.cq .cqx-quit::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.3em;vertical-align:-.16em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4H5v16h4M14 8l5 4-5 4M19 12H9' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4H5v16h4M14 8l5 4-5 4M19 12H9' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat} /* 12/3 검토판 D3: 그만하기 팻말 모두 화살표 있는 것으로 */
+#game.cq .cqx-bg{border-radius:0!important}#game.cq .p4-bboard,#game.cq .p4-tboard{border-radius:0!important}#game.cq .p4-tboard::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:60;box-shadow:inset 0 0 0 5px #3B2414,inset 0 0 0 13px #8A5A32,inset 0 0 0 15px #B98555,inset 0 0 0 19px #3B2414,inset 0 0 26px 22px rgba(40,25,10,.28)}#game.cq .p4-bboard::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:60;box-shadow:inset 0 0 0 5px #3B2414,inset 0 0 0 13px #8A5A32,inset 0 0 0 15px #B98555,inset 0 0 0 19px #3B2414,inset 0 0 26px 22px rgba(40,25,10,.28)}#game.cq .cqx-b::after{content:'';position:absolute;left:0;top:0;width:1600px;height:896px;pointer-events:none;z-index:1900;box-shadow:inset 0 0 0 5px #3B2414,inset 0 0 0 13px #8A5A32,inset 0 0 0 15px #B98555,inset 0 0 0 19px #3B2414,inset 0 0 26px 22px rgba(40,25,10,.28)} /* 12/3: 경사로·찻집·건널목 판도 배와 같은 얇은 나무 테두리 */
+#game.cq .p4-tboard::before{content:'';position:absolute;left:1318px;top:0;width:282px;height:900px;z-index:0;pointer-events:none;background:#B98555 repeating-linear-gradient(0deg,rgba(60,30,10,.13) 0 3px,transparent 3px 58px);box-shadow:inset 6px 0 0 #3B2414,inset 12px 0 0 #8A5A32,-8px 0 14px rgba(20,12,5,.35)} /* 12/3 넓은 점자 블록 판: 오른쪽 블록 선반 */
+#game.cq .s8-boatpz .s3-board{overflow:hidden;filter:drop-shadow(0 8px 10px rgba(30,15,5,.45))}#game.cq .s8-boatpz .s3-board::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 0 5px #3B2414,inset 0 0 0 13px #8A5A32,inset 0 0 0 15px #B98555,inset 0 0 0 19px #3B2414,inset 0 0 26px 22px rgba(40,25,10,.28)}
+/* 12/3 선생님: 판 테두리 그림이 늘어나 흐려 보임 → 늘리지 않고 같은 무늬를 되풀이(round). 판 둘레로 지도 그림이 잘려 보이던 것(미루·해솔)은 어두운 밤빛 바탕으로 덮음 */
+#game.cq .puzzle,#game.cq .puzzle *,#game.cq .puzzle ::before,#game.cq .puzzle ::after{border-image-repeat:round!important}
+#game.cq .p4-btray{left:auto;right:16px;top:340px;bottom:16px;width:200px;height:auto;flex-direction:column;justify-content:space-evenly;gap:8px;padding:10px 8px}
+#game.cq .p4-btray-h{font-size:30px}
+#game.cq .p4-bitem{width:176px;padding:4px 6px;font-size:22px}
+#game.cq .p4-bitem img{height:74px}
+#game.cq .cq-bsh{position:absolute;width:62px;height:16px;margin:-6px 0 0 -31px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,30,20,.42),rgba(40,30,20,0));z-index:5;pointer-events:none}
+#game.cq .p4-bwho{filter:none}
+#game.cq .p4-bput::before{content:'';position:absolute;left:12%;right:12%;bottom:-8px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,30,20,.4),rgba(40,30,20,0));z-index:-1}
+#game.cq .p4-bnoise.muff{opacity:.35;animation:none}
+#game.cq .puzzle:not(.cqx){background:radial-gradient(ellipse at 50% 45%,#3c4470 0%,#262c52 60%,#171b36 100%)!important}
+.cqx{position:absolute;inset:0;z-index:50;background:rgba(20,16,30,.6)}
+.cqx-b{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;font-family:var(--f-body)}
+.cqx-bg{position:absolute;left:0;top:0;width:1600px;height:896px;image-rendering:pixelated;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.cqx-px{position:absolute;left:0;top:0;image-rendering:pixelated}
+.cqx-pole{position:absolute;z-index:360;pointer-events:none}
+.cqx-lamp{position:absolute;width:36px;height:36px;border-radius:50%;opacity:0;mix-blend-mode:screen;transition:opacity .12s}
+.cqx-lamp.red{background:radial-gradient(circle,rgba(255,95,70,.95) 0 34%,rgba(255,95,70,0) 70%)}
+.cqx-lamp.grn{background:radial-gradient(circle,rgba(120,255,140,.95) 0 34%,rgba(120,255,140,0) 70%)}
+.cqx-lamp.on{opacity:1}.cqx-lamp.blink{animation:cqxbl .5s steps(2) infinite}@keyframes cqxbl{50%{opacity:.12}}
+.cqx-shadow{position:absolute;height:16px;border-radius:50%;background:rgba(30,20,10,.32);z-index:390;pointer-events:none}
+.cqx-man{position:absolute;image-rendering:pixelated;background-repeat:no-repeat;pointer-events:none}
+.cqx-tag{position:absolute;transform:translate(-50%,-100%);background:#FBF3DF;color:#3B2010;border:3px solid #7A4526;border-radius:12px;padding:4px 14px;font-size:26px;white-space:nowrap;pointer-events:none}
+.cqx-tray{position:absolute;left:150px;top:690px;display:flex;gap:22px;z-index:900}
+.cqx-card{width:200px;height:180px;background:#FBF3DF;border:5px solid #C9A46A;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:27px;color:#3B2010;touch-action:none;cursor:grab;box-shadow:0 6px 0 rgba(60,35,15,.35);user-select:none}
+.cqx-card .ico{position:static;max-width:150px;max-height:112px;object-fit:contain;pointer-events:none}
+.cqx-card.used{opacity:.35;pointer-events:none}
+.cqx-ghost{z-index:1500;pointer-events:none;opacity:.85}
+.cqx-slot{position:absolute;width:150px;height:150px;margin:-35px 0 0 -35px;border-radius:50%;z-index:1400;pointer-events:none;background:radial-gradient(circle,rgba(255,232,160,.8),rgba(255,232,160,0) 70%);animation:cqxsl 1s ease-in-out infinite}@keyframes cqxsl{50%{opacity:.45}}
+.cqx-go{position:absolute!important;left:auto!important;right:60px;top:735px;font-size:40px!important;padding:24px 44px!important;z-index:900}
+.cqx-go:disabled{opacity:.5}
+.cqx-quit{position:absolute!important;right:calc(var(--u)*24);top:calc(var(--u)*18);z-index:60}
+.cqx-tool.press{filter:brightness(1.35) drop-shadow(0 0 10px #fff2a0);translate:0 3px}
+.cqx-tool.ring{animation:cqxring .45s ease-out}@keyframes cqxring{40%{filter:drop-shadow(0 0 14px rgba(255,240,160,1))}}
+.cqx-bar{position:absolute;background:rgba(22,16,12,.86);pointer-events:none}
+.cqc-bg{height:720px;border-radius:14px 14px 0 0}
+.cqc .cqx-shadow{background:radial-gradient(closest-side,rgba(40,24,12,.45),rgba(40,24,12,0));height:18px}
+.cqc-menu{position:absolute;left:22px;top:22px;width:560px;padding:18px 22px 22px;background:#3B2A1E;border:10px solid #8A5A34;border-radius:10px;box-shadow:inset 0 0 0 4px #5E3D24,0 10px 0 rgba(0,0,0,.35);z-index:800}
+.cqc-mh{font-family:var(--f-title);font-size:40px;color:#FBEFD5;text-align:center;margin-bottom:8px;letter-spacing:4px}
+.cqc-row{display:flex;align-items:center;gap:22px;height:74px;padding:0 12px;border-top:3px dashed rgba(251,239,213,.25);font-family:var(--f-title);font-size:42px;color:#FBEFD5}
+.cqc-row img{width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.cqc-row.pt{background:rgba(255,214,107,.22)}.cqc-row.pt img{animation:cqcpt .5s steps(3) 4}@keyframes cqcpt{50%{transform:scale(1.18)}}
+.cqc-ptr{position:absolute;inset:0;pointer-events:none;z-index:1600}.cqc-ptr svg{position:absolute;left:0;top:0;overflow:visible}
+.cqc-ptr path{fill:none;stroke:#FFE7A0;stroke-width:7;stroke-linecap:round;stroke-dasharray:4 22;filter:drop-shadow(0 2px 0 rgba(60,30,10,.6))}
+.cqc-hand{position:absolute;width:90px;animation:cqcpt .5s steps(3) 4}
+.cqc-man.cqc-next{filter:drop-shadow(0 0 6px #FFE7A0) drop-shadow(0 0 2px #fff);animation:cqcnext 1.1s steps(2) infinite}@keyframes cqcnext{50%{translate:0 -6px}}
+.cqc-man.cqc-drop{filter:drop-shadow(0 0 10px #FFD66B)}
+.cqc-man.cqc-fan{animation:cqcfan .3s steps(2) infinite}@keyframes cqcfan{50%{translate:3px -2px}}
+.cqc-hold{position:absolute;left:50%;top:44%;width:46%;transform:translateX(-50%);image-rendering:auto;pointer-events:none}
+.cqc-bub{position:absolute;transform:translate(-50%,-100%);z-index:1700;pointer-events:none}.cqc-bub img{width:110px;display:block}
+.cqc-note{background:#FFFDF3;border:3px solid #7A4526;padding:6px 16px;font-family:var(--f-title);font-size:34px;color:#3B2010;rotate:-4deg;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.cqc-shelf{position:absolute;left:0;top:720px;width:1600px;height:176px;display:flex;align-items:flex-end;gap:12px;padding:0 30px 14px;box-sizing:border-box;background:#6B4428 url("${new URL('class/art/ramp_plank.png', document.baseURI).href}") 0 0/192px 96px repeat;background-blend-mode:multiply;background-color:#B98A62;image-rendering:pixelated;border-top:8px solid #4A2E1A;box-shadow:inset 0 10px 0 rgba(40,20,8,.35);border-radius:0 0 14px 14px;z-index:900}
+.cqc-sh{align-self:center;margin-right:8px;padding:10px 18px;background:#F3E3C1;border:4px solid #4A2E1A;border-radius:6px;font-family:var(--f-title);font-weight:400;font-size:28px;line-height:1.2;color:#3B2010;image-rendering:auto}
+.cqc-food{position:relative;flex:1;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-family:var(--f-title);font-size:26px;color:#3B2010;cursor:pointer;touch-action:none;transition:translate .15s ease-out;image-rendering:auto}
+.cqc-food img{height:96px;width:auto;max-width:150px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(30,15,5,.35))}
+.cqc-food span{padding:2px 14px;background:#F3E3C1;border:3px solid #4A2E1A;border-radius:4px;white-space:nowrap}
+.cqc-food:hover,.cqc-food:focus-visible{translate:0 -6px;outline:0}
+.cqc-food:hover span,.cqc-food:focus-visible span{background:#FFE9A8}
+.cqc-food.used{opacity:.3;pointer-events:none}
+.cqc-food.hint span{background:#FFD66B;animation:cqcnext 1.1s steps(2) infinite}
+.cqc-ghost{position:absolute;width:120px;height:120px;object-fit:contain;z-index:1500;pointer-events:none}
+.cqc-win{position:absolute;left:0;top:716px;width:1600px;height:184px;box-sizing:border-box;padding:18px 60px 18px 290px;background:#F3E3C1 url("${new URL('class/art/cq_parch.webp', document.baseURI).href}") center/100% 100% no-repeat;border-radius:0 0 14px 14px;overflow:visible;z-index:1000;cursor:pointer;font-family:var(--f-body)}
+.cqc-pf{position:absolute;left:14px;bottom:0;width:250px;height:300px;object-fit:cover;object-position:top center;filter:drop-shadow(0 -2px 0 rgba(255,248,230,.9)) drop-shadow(4px 6px 6px rgba(40,20,5,.35));-webkit-mask-image:linear-gradient(#000 82%,transparent 100%);mask-image:linear-gradient(#000 82%,transparent 100%);pointer-events:none}
+.cqc-nm{position:absolute;left:286px;top:-26px;padding:8px 34px 6px;background:var(--pz-tape) center/100% 100% no-repeat;color:var(--brown);font-family:var(--f-title);font-size:30px}
+.cqc-tx{font-family:var(--f-body);font-size:44px;line-height:1.35;color:var(--brown);padding-top:22px}
+.cqc-nx{position:absolute;right:54px;bottom:22px;font-size:30px;color:#8A5A34;animation:cqcnext .8s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){.cqc *{animation:none!important}}
+.cqr-cv{position:absolute;left:0;top:0;width:1600px;height:893px;image-rendering:pixelated;pointer-events:none;z-index:500}
+.cqr-panel{position:absolute;right:32px;bottom:40px;z-index:900}
+.cqr-row{display:flex;gap:16px}.cqr-row .pill{position:static!important;font-size:32px!important;padding:16px 30px!important}
+.cqr-rail.on{filter:brightness(1.08)}
+.cqr-tag{position:absolute;top:500px;width:260px;padding:10px 0 12px;text-align:center;background:#F3E3C1;border:4px solid #4A2E1E;border-radius:6px;box-shadow:0 6px 0 rgba(40,20,8,.3);font-family:var(--f-title);color:#4A2E1E;z-index:700;pointer-events:none;transition:left .12s steps(3)}
+.cqr-tag::after{content:'';position:absolute;left:50%;bottom:-18px;width:8px;height:14px;margin-left:-4px;background:#6B4428}
+.cqr-lab{font-size:36px;line-height:1.1}
+.cqr-meter{font-size:26px;margin-top:2px}.cqr-meter.bad{color:#A8402F}.cqr-meter.mid{color:#9A6618}.cqr-meter.ok{color:#3F7432}
+.cqr-knob{position:absolute;top:676px;width:72px;height:96px;cursor:ew-resize;z-index:650;touch-action:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24' shape-rendering='crispEdges'%3E%3Cpath fill='%234A2E1E' d='M6 2h6v1h1v15h-1v1H6v-1H5V3h1z'/%3E%3Cpath fill='%23E0A868' d='M6 3h6v15H6z'/%3E%3Cpath fill='%23F6D29A' d='M6 3h2v15H6z'/%3E%3Cpath fill='%23A86F3E' d='M11 3h1v15h-1z'/%3E%3Cpath fill='%234A2E1E' d='M7 6h4v1H7zM7 9h4v1H7zM7 12h4v1H7z'/%3E%3Cpath fill='%234A2E1E' d='M3 8h1v1h1v2H4v1H3v-1H2V9h1zM15 8h-1v1h-1v2h1v1h1v-1h1V9h-1z'/%3E%3Cpath fill='%23FFF4DC' d='M3 9h1v2H3zM14 9h1v2h-1z'/%3E%3C/svg%3E") center/72px 96px no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(30,15,5,.35));transition:translate .12s ease-out}
+.cqr-knob:hover,.cqr-knob:focus-visible,.cqr-knob.drag{translate:0 -6px;outline:0}
+.cqr-knob.off,.cqr-tag.off{opacity:0;pointer-events:none}
+#game.cq .s8z .s8-stop{position:absolute;padding:0;border:0;background:none;cursor:pointer;opacity:0;scale:.3;translate:0 40px;pointer-events:none;transform-origin:50% 90%;transition:opacity .15s,scale .3s cubic-bezier(.3,1.6,.5,1),translate .35s cubic-bezier(.3,1.6,.5,1)}
+#game.cq .s8z .s8-stop img{position:relative;z-index:1;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;-webkit-mask-image:linear-gradient(#000 80%,rgba(0,0,0,.45) 86%,transparent 93%);mask-image:linear-gradient(#000 80%,rgba(0,0,0,.45) 86%,transparent 93%)}
+#game.cq .s8z .s8-stop i{position:absolute;left:50%;top:86%;width:150px;height:30px;margin-left:-75px;border-radius:50%;border:4px solid rgba(236,246,248,.8);box-shadow:inset 0 -6px 0 rgba(40,70,90,.25);pointer-events:none}
+#game.cq .s8z .s8-stop i::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(236,246,248,.6);animation:s8rip 1.6s steps(5) infinite}
+@keyframes s8rip{0%{scale:.7;opacity:1}100%{scale:1.7;opacity:0}}
+#game.cq .s8z .s8-stop span{position:absolute;inset:0;z-index:1;transform-origin:50% 92%}
+#game.cq .s8z .s8-stop.on span{animation:s8bob 2.4s ease-in-out infinite}
+@keyframes s8bob{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 9px;rotate:2.5deg}}
+#game.cq .s8z .s8-stop b{position:absolute;z-index:2;left:0;right:0;top:22%;text-align:center;font:400 56px/1 var(--f-title);color:#FFF4E0;text-shadow:0 4px 0 #6E1A12;pointer-events:none}
+#game.cq .s8z .s8-stop.on{opacity:1;scale:1;translate:0 0;pointer-events:auto}
+#game.cq .s8z .s8-tiller{display:none!important}
+#game.cq .s8z .s8-grab{position:absolute;cursor:grab;z-index:6;pointer-events:auto}
+#game.cq .s8z .s8-grab:active{cursor:grabbing}
+#game.cq .s8z .s8-ga{position:absolute;z-index:7;pointer-events:none;opacity:0;background:url("${new URL('class/art/boat_arrow.png', document.baseURI).href}") center/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(30,15,5,.4))}
+#game.cq .s8z .s8-boat3.cue .s8-hero3 i{filter:drop-shadow(3px 0 0 #FFD66B) drop-shadow(-3px 0 0 #FFD66B) drop-shadow(0 3px 0 #FFD66B) drop-shadow(0 -3px 0 #FFD66B);animation:s8hl 1s steps(2) infinite}
+@keyframes s8hl{50%{filter:drop-shadow(3px 0 0 #FFF1B8) drop-shadow(-3px 0 0 #FFF1B8) drop-shadow(0 3px 0 #FFF1B8) drop-shadow(0 -3px 0 #FFF1B8)}}
+#game.cq .s8z .s8-gh{position:absolute;z-index:8;opacity:0;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(30,15,5,.4))}
+#game.cq .s8z .s8-boat3.cue .s8-gh{animation:s8gh 1.4s steps(7) infinite}
+#game.cq .s8z .s8-boat3.cue-l .s8-gh{scale:-1 1;animation-name:s8ghl}
+@keyframes s8gh{0%{opacity:1;translate:0 0}70%{opacity:1;translate:120px 0}100%{opacity:0;translate:120px 0}}
+@keyframes s8ghl{0%{opacity:1;translate:0 0}70%{opacity:1;translate:-120px 0}100%{opacity:0;translate:-120px 0}}
+#game.cq .s8z .s8-ga:not(.r){scale:-1 1}
+#game.cq .s8z .s8-ga.on{opacity:1;animation:s8ga .8s steps(4) infinite}
+@keyframes s8ga{0%{translate:-14px 0}100%{translate:22px 0}}
+#game.cq .s8z .s8-ga:not(.r).on{animation-name:s8gal}
+@keyframes s8gal{0%{translate:14px 0}100%{translate:-22px 0}}
+@media (prefers-reduced-motion:reduce){#game.cq .s8z .s8-boat3.cue .s8-gh{animation:none;opacity:1}#game.cq .s8z .s8-ga.on,#game.cq .s8z .s8-stop.on span,#game.cq .s8z .s8-stop i::after{animation:none}}
+#game.cq .help-together{top:calc(var(--sat, 0px) + var(--u) * 92)!important;bottom:auto!important;right:calc(var(--sar, 0px) + var(--u) * 20)!important;left:auto!important;transform:none!important}
+/* 12/3 선생님 결정 「대화창만 모든 퀴즈에 통일」: 퀴즈 속 말(pz-say)도 게임 대화창과 같은 양피지·이름 테이프 */
+#game.cq .pz-say{background:var(--pz-parch) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 calc(var(--u)*8) calc(var(--u)*8) rgba(20,10,0,.4));padding:calc(var(--u)*24) calc(var(--u)*48) calc(var(--u)*20)!important;margin-top:calc(var(--u)*22);font-size:calc(var(--u)*34*var(--ts))!important;color:var(--brown)!important;position:relative;overflow:visible}
+#game.cq .pz-say[data-name]::before{content:attr(data-name);position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*-26);background:var(--pz-tape) center/100% 100% no-repeat;font-family:var(--f-title);font-size:calc(var(--u)*26);line-height:1.2;padding:calc(var(--u)*6) calc(var(--u)*28) calc(var(--u)*4);color:var(--brown);filter:drop-shadow(0 2px 1px rgba(20,10,0,.3))}
+#game.cq .pz-say.typing{clip-path:inset(0 var(--clip,0%) 0 0)}
+/* 12/3 선생님: 양피지가 이중(pz3-bub 안에 pz-say)·늘리면 양 끝이 깨짐 → 9칸 자르기(모서리·찢긴 가장자리는 그대로, 가장자리는 늘리지 않고 되풀이), 안쪽 말은 투명 */
+#game.cq .pz-say,#game.cq .pz3-bub{background:none!important;border-style:solid!important;border-width:calc(var(--u)*16)!important;border-color:transparent!important;border-image:var(--pz-parch) 44 fill / calc(var(--u)*16) round!important}
+#game.cq .pz-say{padding:calc(var(--u)*10) calc(var(--u)*34) calc(var(--u)*6)!important}
+#game.cq .pz3-bub .pz-say{border:0!important;border-image:none!important;filter:none!important;margin-top:0!important;padding:calc(var(--u)*6) calc(var(--u)*16)!important}
+/* 12/3 선생님: 양피지가 들어가는 모든 곳을 9칸 자르기로(대화창·과제 띠·이름표·창·말풍선). 양피지 바탕이 아닌 것에는 그림이 없으므로 :is로 양피지 쓰는 것만 */
+html body:has(#game.cq) .pill.warn,html body:has(#game.cq) .dlg-box,html body:has(#game.cq) .quest,html body:has(#game.cq) .quest-banner,html body:has(#game.cq) .sheet:has(> .bag-slots),html body:has(#game.cq) .get .sheet,html body:has(#game.cq) .info .sheet,html body:has(#game.cq) .item-pop .sheet,html body:has(#game.cq) .starget .sheet,html body:has(#game.cq) .p4-elbow,html body:has(#game.cq) .s3-bub,html body:has(#game.cq) .s4-duo{border-style:solid!important;border-color:transparent!important;border-width:calc(var(--u)*16)!important;border-image:var(--pz-parch) 44 fill / calc(var(--u)*16) round!important;background:none!important;border-radius:0!important}
+html body:has(#game.cq) .quest.pz-task,html body:has(#game.cq) .p4-sname,html body:has(#game.cq) .s3-face span,html body:has(#game.cq) .s4-mark{border-style:solid!important;border-color:transparent!important;border-width:calc(var(--u)*9)!important;border-image:var(--pz-parch) 44 fill / calc(var(--u)*9) round!important;background:none!important;border-radius:0!important}
+#game.cq .puzzle .p4-syes{left:770px;top:596px} /* 12/3 검토판 D5: 했어요를 낱말 바로 옆으로 */
+#game.cq .p4-sname{left:50%;right:auto;transform:translateX(-50%);width:max-content;padding:0 calc(var(--u)*14);color:#3a2414;text-shadow:none;line-height:1.2} /* 12/3 수어 낱말: 9칸 양피지 위 흰 글씨가 안 보이던 것 */
+/* 12/3 선생님: 고른 것을 보여 주던 노란 네모(outline·box-shadow) 대신 그림 모양을 따라 빛나고 살짝 뜨기. 모든 퀴즈 */
+@keyframes thint{0%,100%{filter:drop-shadow(0 0 calc(var(--u)*3) rgba(255,214,107,.7));translate:0 0}50%{filter:drop-shadow(0 0 calc(var(--u)*10) rgba(255,232,160,1)) drop-shadow(0 calc(var(--u)*9) calc(var(--u)*5) rgba(40,25,10,.25));translate:0 calc(var(--u)*-6)}}
+@keyframes tshine{50%{filter:drop-shadow(0 0 calc(var(--u)*12) rgba(255,232,160,1))}}
+@keyframes flash{50%{filter:drop-shadow(0 0 calc(var(--u)*10) rgba(255,214,107,.95))}}
+:focus-visible,.slot-card.picked,.rv-card.picked,.lumi-f.lumi-catch:focus-visible,.choice.armed,.place:focus-visible,.p4-picked,.p4-piece.sel,.p4-piece.hint,.acc-obj:focus-visible,.p4-gnote.hint,.p4-baknob.hint,.p4-syes.hint,.p4-mir.hint{outline:none!important}
+button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focus-visible,.p4-picked,.p4-piece.sel,.p4-piece.hint,.acc-obj:focus-visible,.p4-gnote.hint,.p4-baknob.hint,.p4-syes.hint,.p4-mir.hint{animation:glowpulse 1.8s ease-in-out infinite}
+.tlabel.sel,.tlabel.found,.bk-slot.sel,.bk-slot.picked,.p4-bitem.hint,.pz-card.match,.pz2-slot.shine,.pz2-note.shine,.p4-bplate.right,.p4-cell.catch{box-shadow:none!important;filter:drop-shadow(0 0 calc(var(--u)*8) rgba(255,228,150,.95)) drop-shadow(0 calc(var(--u)*7) calc(var(--u)*4) rgba(40,25,10,.3));translate:0 calc(var(--u)*-4)}
+@keyframes glowpulse { 0%, 100% { filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(255, 214, 107, .75)) drop-shadow(0 calc(var(--u) * 7) calc(var(--u) * 4) rgba(40, 25, 10, .32)); translate: 0 calc(var(--u) * -3); } 50% { filter: drop-shadow(0 0 calc(var(--u) * 9) rgba(255, 232, 160, .95)) drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 5) rgba(40, 25, 10, .26)); translate: 0 calc(var(--u) * -7); } }
+.reduce .picked, .reduce :focus-visible, .reduce .armed, .reduce .drop-on, .reduce .hint, .reduce .sel { animation: none !important; filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 228, 150, .9)); }
+@media (prefers-reduced-motion: reduce) { .picked, :focus-visible, .armed, .drop-on, .hint, .sel { animation: none !important; filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 228, 150, .9)); } }
 #game.cq .hud-tr,#game.cq .quest,#game.cq .joy,#game.cq .enter-btn{display:none!important}
 #game.cq-walk #world{pointer-events:none}
 .cq-start,.cq-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*32);background:#1d2238;color:#FBF3DF;text-align:center;padding:calc(var(--u)*44)}
@@ -22653,7 +22850,10 @@ G.cq = (() => {
 .cq-lv{position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*30);display:flex;gap:calc(var(--u)*10);align-items:center;background:rgba(29,34,56,.72);color:#FBF3DF;padding:calc(var(--u)*10) calc(var(--u)*16);border-radius:calc(var(--u)*14);font-size:calc(var(--u)*30);z-index:20;opacity:0;pointer-events:none;transition:opacity .6s}
 .title-screen.done .cq-lv{opacity:1;pointer-events:auto}
 .cq-lv button{font-family:var(--f-body);font-size:calc(var(--u)*30);padding:calc(var(--u)*8) calc(var(--u)*18);border:calc(var(--u)*4) solid #7A4526;background:#FBF3DF;color:#3B2010;border-radius:calc(var(--u)*10);cursor:pointer}
-.cq-lv button.on{background:#FFE27A;box-shadow:0 0 0 calc(var(--u)*4) #FFF6D6}#world .cq-on{transition:opacity 1.4s steps(7,end)}`;
+.cq-lv button.on{background:#FFE27A;box-shadow:0 0 0 calc(var(--u)*4) #FFF6D6}#world .cq-on{transition:opacity 1.4s steps(7,end)}
+/* 12/3 선생님: 막대 블록을 눌러 돌려도 그대로 보이던 것(내려앉기 움직임이 방향을 붙잡음). 학생 웹 style.css가 옛 판이라 여기서 덮음 */
+.p4-tcell.drop>img{animation:cqtdrop .34s steps(4) backwards}
+@keyframes cqtdrop{0%{transform:translateY(-45%) scale(1.08) rotate(var(--r,0deg));opacity:.4}75%{transform:translateY(4%) scale(.98) rotate(var(--r,0deg));opacity:1}100%{transform:rotate(var(--r,0deg))}}`;
   const style = () => { if (!document.getElementById('cq-css')) { const s = document.createElement('style'); s.id = 'cq-css'; s.textContent = CSS; document.head.appendChild(s); } };
   const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
   const face = (who) => { const P = G.D.portraits && (G.D.portraits[who] || G.D.portraits.lumi); return P && P.img ? G.asset(P.img) : ''; };   // 대화 얼굴 그림(일러스트)
@@ -22686,19 +22886,459 @@ G.cq = (() => {
 
   // 12/1 발표 검수: 별 7 화살표 팻말 방향이 헷갈림. 화살표 그림은 늘 「아래에서 올라오는 길」 기준(↰·↱)이라,
   //  오른쪽으로 가다 꺾는 갈림길(가·다)에 놓으면 그 자리 들어오는 방향에 맞게 90도 돌려 보여 줌(지도에서 실제 가는 방향). 정답·조작은 그대로
+  // 12/3 선생님: 화살표가 선반에서와 칸에 넣을 때 방향이 바뀌지 않게. 필요한 네 장은 지도 방향 그대로 고정해 두고,
+  //   다른 방향 카드 넷을 섞어 넣어 알맞은 네 장을 골라 놓게 함. 카드 이름 = 그림@돌린 각도
   function fixPed7() {
     const P = window.PZ_PAGES && window.PZ_PAGES.ped7; if (!P || !P.html || P.cqFix) return;
-    const R = [["{k:'A',xy:[452,390]}", "{k:'A',xy:[452,390],rot:90}"], ["{k:'C',xy:[695,212]}", "{k:'C',xy:[695,212],rot:90}"],
-      ["c.el.classList.add('in');log('chime2');", "c.el.classList.add('in');if(c.el.firstChild)c.el.firstChild.style.transform=s.rot?'rotate('+s.rot+'deg)':'';log('chime2');"],
-      ["c.el.classList.remove('in');}", "c.el.classList.remove('in');if(c.el.firstChild)c.el.firstChild.style.transform='';}"]];
-    if (!R.every(([a]) => P.html.split(a).length === 2)) { console.warn('수업판 ped7 화살표 고침을 못 함(판이 바뀜)'); return; }
-    let h = P.html; for (const [a, b] of R) h = h.replace(a, b); P.html = h; P.cqFix = true;
+    const R = [
+      ["ok:'left',go:[[385,268]]", "ok:'left@90',go:[[385,268]]"], ["ok:'right'", "ok:'right@0'"], ["ok:'bridge'", "ok:'bridge@0'"], ["ok:'left',go:[[785,190]]", "ok:'left@90',go:[[785,190]]"],
+      ["const DECK={easy:['left','right','left'],normal:['left','right','left','bridge','straight'],hard:['left','right','left','bridge','straight','back']}[LV];",
+        "const DECK=(()=>{const need=['left@90','right@0','bridge@0','left@90'].filter((k,i)=>LV!=='easy'||i!==2),pool=['left@0','right@90','right@270','left@180','straight@0','straight@90','back@0','back@90'];shuffle(pool);return need.concat(pool.slice(0,LV==='easy'?2:4));})();"],
+      ["e.innerHTML=`<img src=\"${PZ('arw_'+c.k+'.png')}\" alt=\"\">`;", "e.innerHTML=`<img src=\"${PZ('arw_'+c.k.split('@')[0]+'.png')}\" alt=\"\" style=\"transform:rotate(${c.k.split('@')[1]}deg)\">`;"],
+    ];
+    if (!R.every(([a]) => P.html.split(a).length === 2)) { console.warn('수업판 ped7 화살표 고침을 못 함(판이 바뀜)', R.filter(([a]) => P.html.split(a).length !== 2).map(([a]) => a.slice(0, 30))); return; }
+    let h = P.html; for (const [a, b] of R) h = h.replace(a, b);
+    h = h.replace('function shuffle(a)', 'function shuffle0(a)').replace('<script>', '<script>function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}');
+    P.html = h; P.cqFix = true;
+  }
+  // ---- 12/3 선생님(결정판 「가」): 마루 할머니 건널목 놀이 = 「모두가 건너는 건널목 고치기」 ----
+  //  먼저 그냥 초록불을 켜 건너 봄 → 못 건넌 사람을 보고 도구(남은 시간 막대·소리 신호기·시간 늘림 단추·가운데 쉼터)를 끌어다 붙임 → 다시 건너 봄.
+  //  장애 인물이 스스로 해결: 해솔은 소리를 듣고 스스로 출발, 마루 할머니는 늘림 단추를 직접 누름. 그림은 모두 픽셀(class/art/, 픽셀랩 도구/그림만들기/수업판_1203)
+  //  판 1600x900, 배경 400x224를 4배. 타이머는 G.every(게임 시계)만, 끝나면 모두 지움(쌓임 없음)
+  function crossPz() {
+    return new Promise((res) => {
+      const g = G.gen, ok = () => g === G.gen, easy = G.lv && !G.lv('normal');
+      const ART = (n) => new URL('class/art/cross_' + n + '.png', document.baseURI).href;
+      const root = G.el('div', 'puzzle cqx', G.$('#world')); G.hud && G.hud.hide && G.hud.hide(true);
+      const B = G.el('div', 'cqx-b', root);
+      const bg = G.el('img', 'cqx-bg', B); bg.src = ART('bg'); bg.alt = '';
+      const top = G.el('div', 'pz-top', root), say = G.el('div', 'pz-say cqx-say', top);
+      const tell = (t) => { say.textContent = t; };
+      const pimg = (n, k, par, cls) => { const i = G.el('img', 'cqx-px ' + (cls || ''), par); i.alt = ''; i.onload = () => { i.style.width = i.naturalWidth * k + 'px'; i.style.height = i.naturalHeight * k + 'px'; }; i.src = ART(n); return i; };
+      const at = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; return e; };
+      // 신호등 둘: 왼쪽(기다리는 쪽, 단추·소리 상자를 붙임), 오른쪽(건너편, 사람들이 보는 신호와 남은 시간 막대)
+      const SK = 2.2, poles = [];
+      for (const [px, py] of [[392, 22], [1172, 22]]) {
+        const p = at(G.el('div', 'cqx-pole', B), px, py); pimg('signal', SK, p);
+        const sh = at(G.el('div', 'cqx-shadow', B), px - 10, py + 159 * SK - 14); sh.style.width = '80px';
+        const red = at(G.el('i', 'cqx-lamp red', p), 14 * SK - 18, 23 * SK - 18), grn = at(G.el('i', 'cqx-lamp grn', p), 14 * SK - 18, 44 * SK - 18);
+        poles.push({ p, red, grn });
+      }
+      const light = (s) => poles.forEach(({ red, grn }) => { red.classList.toggle('on', s === 'red'); grn.classList.toggle('on', s === 'green' || s === 'blink'); grn.classList.toggle('blink', s === 'blink'); });
+      light('red');
+      // 도구 자리: [이름, 그림, 배율, 판 위 자리(왼쪽 위), 붙는 곳 설명]
+      const T = {
+        timer: { label: '남은 시간 막대', art: 'timer', k: 2, x: 1162, y: 150 },
+        speaker: { label: '소리 신호기', art: 'speaker', k: 1.5, x: 366, y: 185 },
+        button: { label: '시간 늘림 단추', art: 'button', k: 1.5, x: 362, y: 290 },
+        island: { label: '가운데 쉼터', art: 'island', k: 2.4, x: 733, y: 378 },
+      };
+      const use = easy ? ['button', 'speaker'] : ['timer', 'speaker', 'button', 'island'];
+      const on = {};   // 붙인 도구
+      // 사람: [그림 id, 이름, 발 y, 출발 x, 걸음 빠르기(px/초)]
+      const PEO = (easy ? [['haesol', '해솔', 470, 360, 170], ['maru', '마루 할머니', 540, 380, 95]]
+        : [['garam', '가람', 400, 330, 210], ['seoyeon6', '서연', 450, 300, 165], ['haesol', '해솔', 500, 360, 170], ['maru', '마루 할머니', 550, 385, 95]]).map(([id, nm, fy, x0, sp], i, A) => {
+        const k = 0.6 * (G.ageScale ? G.ageScale(id) : 1), w = 200 * k, h = 260 * k;
+        const sh = G.el('div', 'cqx-shadow', B); sh.style.width = 70 * k / 0.6 + 'px';
+        const el = G.el('div', 'cqx-man', B); el.setAttribute('role', 'img'); el.setAttribute('aria-label', nm);
+        Object.assign(el.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${G.asset('assets/chars/walk_' + id + '.png')}")`, backgroundSize: `${1800 * k}px ${1040 * k}px`, zIndex: String(fy) });
+        const tag = G.el('div', 'cqx-tag', B); tag.hidden = true; tag.style.zIndex = '2000';
+        const P = { id, nm, fy, x0, sp, k, w, h, el, sh, tag, x: x0, f: 8, d: 0, end: 1250 + (i % 2) * 70 + (A.length > 2 ? i * 12 : 0) };   // 건너편에서 서로 겹치지 않게 선 자리
+        P.put = () => { el.style.left = (P.x - w / 2) + 'px'; el.style.top = (fy - 250 * k) + 'px'; el.style.backgroundPosition = `${-P.f * w}px 0px`; sh.style.left = (P.x - parseFloat(sh.style.width) / 2) + 'px'; sh.style.top = (fy - 8) + 'px'; tag.style.left = P.x + 'px'; tag.style.top = (fy - 250 * k - 46) + 'px'; };
+        P.say = (t) => { tag.textContent = t; tag.hidden = !t; };
+        P.put(); return P;
+      });
+      const who = (id) => PEO.find((p) => p.id === id);
+      // 아래 도구 상자
+      const tray = G.el('div', 'cqx-tray', B), cards = {};
+      for (const n of use) {
+        const c = G.el('div', 'cqx-card', tray); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', T[n].label + ' 끌어다 붙이기');
+        pimg(T[n].art, 1.6, c, 'ico'); G.el('span', '', c, T[n].label); cards[n] = c; drag(c, n);
+      }
+      const goB = G.btn('pill gold cqx-go', '초록불 켜기', B, () => run(), '초록불 켜기');
+      const quit = G.btn('pill cqx-quit', '그만하기', root, () => end(false), '그만하기');
+      // 끌어다 붙이기: 카드를 끌면 같은 그림이 손을 따라오고, 붙는 자리가 빛남. 자리 가까이 놓으면 붙음
+      let busy = false, fin = false;
+      function slotEl(n) { const s = at(G.el('div', 'cqx-slot', B), T[n].x, T[n].y); return s; }
+      function attach(n) {
+        if (on[n]) return; const s = T[n]; on[n] = pimg(s.art, s.k, B, 'cqx-tool ' + n); at(on[n], s.x, s.y); on[n].style.zIndex = n === 'island' ? '380' : '700';
+        cards[n].classList.add('used'); G.audio.sfx('sfx_click', 0.6); G.pfx && G.pfx.atEl && G.pfx.atEl('snap_twinkle', on[n], { scale: 2 });
+        if (n === 'timer') { const bar = G.el('div', 'cqx-bar', B); at(bar, s.x + 9 * s.k, s.y + 24 * s.k); bar.style.width = 24 * s.k + 'px'; bar.style.height = 7 * s.k + 'px'; on.bar = bar; bar.style.zIndex = '701'; }
+      }
+      function drag(c, n) {
+        let st = null, gh = null, sl = null;
+        const brd = () => B.getBoundingClientRect(), K = () => brd().width / 1600;
+        c.addEventListener('pointerdown', (e) => { if (busy || fin || on[n]) return; e.preventDefault(); c.setPointerCapture(e.pointerId); st = e.pointerId; gh = pimg(T[n].art, T[n].k, B, 'cqx-ghost'); sl = slotEl(n); mv(e); G.audio.sfx('sfx_tap', 0.4); });
+        const mv = (e) => { if (st !== e.pointerId || !gh) return; const r = brd(), k = K(); const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k; gh.style.left = (x - 40) + 'px'; gh.style.top = (y - 40) + 'px'; gh._x = x; gh._y = y; };
+        c.addEventListener('pointermove', mv);
+        const up = (e) => { if (st !== e.pointerId) return; st = null; const near = gh && Math.hypot(gh._x - (T[n].x + 40), gh._y - (T[n].y + 40)) < 190; if (gh) gh.remove(); if (sl) sl.remove(); gh = sl = null; if (near) attach(n); else { c.animate && c.animate([{ translate: '0 0' }, { translate: '-6px 0' }, { translate: '6px 0' }, { translate: '0 0' }], { duration: 260 }); } };
+        c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+        c.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !fin) { e.preventDefault(); attach(n); } });   // 키보드: 바로 붙임
+      }
+      // 건너 보기
+      const CURB0 = 450, CURB1 = 1150, MID = 800;
+      async function run() {
+        if (busy || fin) return; busy = true; goB.disabled = true; PEO.forEach((p) => { p.say(''); p.x = p.x0; p.f = 8; p.d = 0; p.st = 'wait'; p.put(); });
+        let G0 = 5;
+        if (on.button && who('maru')) {   // 마루 할머니가 스스로 단추를 꾹 누름
+          const m = who('maru'); tell('마루 할머니가 시간 늘림 단추를 꾹 눌러요.'); m.say('꾹!'); on.button.classList.add('press'); G.audio.sfx('sfx_click', 0.7, 0.8);
+          await G.wait(1.1); if (!ok()) return; on.button.classList.remove('press'); m.say(''); G0 = 9.5;
+        }
+        tell('초록불이에요. 모두 건너 볼까요?');
+        const res1 = await cycle(G0); if (!ok()) return;
+        let r = res1;
+        if (PEO.some((p) => p.st === 'island')) { tell('가운데 쉼터에서 다음 초록불을 기다려요.'); light('red'); await G.wait(2.2); if (!ok()) return; tell('다시 초록불이에요.'); r = await cycle(G0); if (!ok()) return; }
+        light('red');
+        if (r) return win();
+        // 못 건넌 까닭을 사람 머리 위에 보여 줌
+        for (const p of PEO) {
+          if (p.st === 'done') continue;
+          if (p.id === 'haesol') p.say(p.st === 'wait' ? '언제 건너면 돼?' : '빨간불이 됐어!');
+          else if (p.id === 'seoyeon6') p.say('얼마나 남았는지 몰라 늦게 출발했어');
+          else if (p.id === 'maru') p.say('초록불이 너무 짧아');
+          else p.say('빨간불이 됐어!');
+        }
+        tell('아직 못 건넌 사람이 있어요. 아래 도구를 끌어다 붙이고 다시 켜 봐요.');
+        await G.wait(2.4); if (!ok()) return;
+        PEO.forEach((p) => { if (p.st !== 'done') { p.x = p.x0; p.f = 8; p.st = 'wait'; p.put(); } else { p.x = p.x0; p.f = 8; p.st = 'wait'; p.put(); } });
+        busy = false; goB.disabled = false;
+      }
+      // 초록불 한 번: 다 건넜으면 true
+      function cycle(G0) {
+        return new Promise((done) => {
+          let t = 0, beep = 0; light('green');
+          const g8 = on.bar ? on.bar : null;
+          const stop = G.every((dt) => {
+            if (!ok() || !root.isConnected) { stop(); return; }
+            t += dt; const left = G0 - t;
+            if (left < 1.6 && left > 0) light('blink');
+            if (g8) { const cells = Math.max(0, Math.ceil(8 * left / G0)); g8.style.clipPath = `inset(0 0 0 ${cells * 12.5}%)`; }
+            if (on.speaker && left > 0 && (beep -= dt) <= 0) { beep = left < 1.6 ? 0.25 : 0.5; G.audio.sfx('sfx_tap', 0.35, left < 1.6 ? 1.8 : 1.4); on.speaker.classList.remove('ring'); void on.speaker.offsetWidth; on.speaker.classList.add('ring'); }
+            for (const p of PEO) {
+              if (p.st === 'done' || p.st === 'stop') continue;
+              let go = left > 0;
+              if (p.st === 'wait') {
+                if (!go) continue;
+                if (p.id === 'haesol' && !on.speaker) continue;   // 신호가 보이지 않으면 언제 건널지 모름
+                if (p.id === 'seoyeon6' && !on.timer && t < 2.4) continue;   // 남은 시간을 몰라 망설임
+                p.st = 'walk';
+              }
+              if (p.st === 'island') { if (!go) continue; p.st = 'walk'; }
+              if (p.st === 'walk') {
+                const fast = p.id === 'garam' && !on.timer, sp = fast ? 330 : p.sp;
+                if (!go && p.x > CURB0 && p.x < CURB1) {   // 빨간불인데 길 위
+                  if (on.island && Math.abs(p.x - MID) < 60) { p.st = 'island'; p.f = 8; p.put(); continue; }
+                  p.st = 'stop'; p.f = 8; p.put(); continue;
+                }
+                if (!go && p.x <= CURB0) { p.st = 'wait'; p.f = 8; p.put(); continue; }
+                // 쉼터가 있으면 남은 시간이 모자랄 때 가운데에서 기다림
+                if (on.island && p.x < MID && p.x + sp * dt >= MID && (CURB1 - MID) / sp > left) { p.x = MID; p.st = 'island'; p.f = 8; p.put(); continue; }
+                p.x += sp * dt; p.d += sp * dt; p.f = Math.floor(p.d / (fast ? 26 : 20)) % 8;
+                if (p.x >= p.end) { p.x = p.end; p.st = 'done'; p.f = 8; }
+                else if (p.x >= CURB1 && left <= 0) { /* 건넜으면 계속 걸어감 */ }
+                p.put();
+                if (p.d % 120 < sp * dt) G.audio.sfx(p.d % 240 < 120 ? 'sfx_step1' : 'sfx_step2', 0.12);
+              }
+            }
+            const moving = PEO.some((p) => p.st === 'walk' && (left > 0 || p.x >= CURB1 || p.x <= CURB0));
+            if (left <= 0) { light('red'); if (!moving) { stop(); PEO.forEach((p) => { if (p.st === 'walk' && p.x >= CURB1) { p.x = p.end; p.st = 'done'; p.f = 8; p.put(); } }); done(PEO.every((p) => p.st === 'done')); } }
+            else if (PEO.every((p) => p.st === 'done')) { stop(); done(true); }
+          });
+        });
+      }
+      async function win() {
+        fin = true; G.pfx && G.pfx.win && G.pfx.win(); G.audio.sfx('sfx_chime', 0.6); G.audio.sfx('sfx_sparkle', 0.8);
+        const ga = who('garam'); if (ga && on.timer) ga.say('남은 시간이 보이니 뛰지 않아도 돼!');
+        const h = who('haesol'); if (h && on.speaker) h.say('소리를 듣고 혼자 건넜어');
+        tell('모두 건넜어요. 한 사람을 위해 붙인 도구가 모두를 편하게 했어요.');
+        await G.wait(3.6); end(true);
+      }
+      function end(v) { fin = true; if (root.isConnected) root.remove(); G.resizers && G.resizers.delete(fit); G.hud && G.hud.hide && G.hud.hide(false); C.crossSolve = null; res(ok() && v); }
+      C.crossSolve = () => { use.forEach(attach); run(); };   // 시험용
+      const fit = () => { if (!root.isConnected) { G.resizers && G.resizers.delete(fit); return; } const r = root.getBoundingClientRect(), tp = top.getBoundingClientRect().bottom - r.top + 8, k = Math.min((r.width - 20) / 1600, (r.height - tp - 10) / 900); B.style.transform = `translate(${(r.width - 1600 * k) / 2}px,${tp + (r.height - tp - 10 - 900 * k) / 2}px) scale(${k})`; };
+      G.resizers && G.resizers.add(fit); fit(); requestAnimationFrame(fit);
+      tell(easy ? '마루 할머니와 해솔이가 건너편으로 가요. 초록불을 켜 볼까요?' : '모두 건너편으로 가요. 먼저 초록불을 켜 볼까요?');
+    });
+  }
+  // ---- 12/3 선생님(하랑 찻집): 찻집 픽셀 장면에서 손님들이 계산대 앞에 줄을 섬. 맨 앞 손님에게 말을 걸면 자기 방법(말·가리키기·부채질·쪽지)으로
+  //  필요한 것을 알려 주고, 아래 진열대 음식을 끌어다 건넴. 받은 손님은 빈자리로 걸어가고 줄이 한 칸씩 앞으로. 메뉴판은 크게 왼쪽 위.
+  //  그림: 찻집 방(assets/scenes/s3cafe_v2_px_color 1200x540 → 4/3배), 인물은 걷기 그림(200x260 칸, 9열 4줄: 0 서기 1~8 걷기, 줄 SE0 SW1 NW2 NE3)
+  //  타이머 없이 G.tween·G.wait만, 끝나면 판을 통째로 지움(쌓임 없음)
+  // ---- 12/3 선생님(누리): 수업 놀이 9개 때 만든 경사로 기울기 놀이(n4)를 퀴즈로. 모눈 대신 옆에서 본 픽셀 공원, 코드 도형 대신 픽셀 판자.
+  //  누리가 「혼자 올라가고 싶어」(또는 「손잡이도 있으면 좋겠어」) 하고 부탁 → 길이 손잡이를 밀어 기울기를 정함(높이 1 : 길이 n) → 누리가 직접 올라가 봄.
+  //  n<8 미끄러져 내려옴, n<12 힘들어서 멈춤, 12 이상(우리나라 기준 1:12)이면 가게까지. 경사로는 배경과 같은 400x224 점판 캔버스에 판자 무늬로 그려 4배.
+  function rampPz() {
+    return new Promise((res) => {
+      const g = G.gen, ok = () => g === G.gen, easy = G.lv && !G.lv('normal'), pref = easy ? 'self' : (Math.random() < 0.5 ? 'rail' : 'self');
+      const ART = (n) => new URL('class/art/ramp_' + n + '.png', document.baseURI).href;
+      const R = C.RAMP;   // 배경 속 땅 높이·현관 자리(점판 단위)
+      const root = G.el('div', 'puzzle cqx cqr', G.$('#world')); G.hud && G.hud.hide && G.hud.hide(true);
+      const B = G.el('div', 'cqx-b', root);
+      const bg = G.el('img', 'cqx-bg', B); bg.src = ART('bg2'); bg.alt = '공원 옆 가게 앞';
+      const cv = G.el('canvas', 'cqr-cv', B); cv.width = R.W; cv.height = R.H; const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
+      const top = G.el('div', 'pz-top', root), say = G.el('div', 'pz-say cqx-say', top);
+      const tell = (t, vo, nm) => { say.textContent = t; say.dataset.name = nm || '루미'; if (vo) { C.lastVo = vo; return G.audio.voice(vo); } return Promise.resolve(); };
+      const plank = new Image(); plank.src = ART('plank'); let pat = null;
+      plank.onload = () => { const t = document.createElement('canvas'); t.width = 24; t.height = 12; const c2 = t.getContext('2d'); c2.imageSmoothingEnabled = false; c2.drawImage(plank, 0, 0, 24, 12); pat = cx.createPattern(t, 'repeat'); draw(); };
+      // 누리(휠체어 걷기 그림, 오른쪽을 봄)
+      const k = 0.72 * (G.ageScale ? G.ageScale('nuri') : 1), w = 200 * k, h = 260 * k;
+      const sh = G.el('div', 'cqx-shadow', B); sh.style.width = 90 + 'px';
+      const nu = G.el('div', 'cqx-man', B); nu.setAttribute('aria-label', '누리');
+      Object.assign(nu.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${G.asset('assets/chars/walk_nuri.webp')}")`, backgroundSize: `${1800 * k}px ${1040 * k}px`, zIndex: '600' });
+      const N = { x: R.start * R.F, y: R.gy * R.F, f: 0, row: 0 };
+      const put = () => { nu.style.left = (N.x - w / 2) + 'px'; nu.style.top = (N.y - 250 * k) + 'px'; nu.style.backgroundPosition = `${-N.f * w}px ${-N.row * h}px`; sh.style.left = (N.x - 45) + 'px'; sh.style.top = (N.y - 8) + 'px'; };
+      const roll = (to, sp) => { const [ax, ay] = [N.x, N.y], L = Math.hypot(to[0] - ax, to[1] - ay); N.row = to[0] >= ax ? 0 : 1; if (L < 2) return Promise.resolve();
+        return G.tween(0, 1, G.fast() ? 0.05 : L / sp, (q) => { N.x = ax + (to[0] - ax) * q; N.y = ay + (to[1] - ay) * q; N.f = 1 + Math.floor(q * L / 20) % 8; put(); }, 'lin').then(() => { N.f = 0; put(); }); };
+      put();
+      // 12/3 unslop 검토: 웹 슬라이더 카드 대신 장면 속 경사로 끝을 직접 끌어 늘림. 비율은 경사로 위 작은 팻말, 버튼은 아래 돌바닥에
+      const pn = G.el('div', 'cqr-panel', B);
+      const sl = G.el('input', 'cqr-sl', pn); sl.hidden = true; sl.type = 'range'; sl.min = 2; sl.max = R.max; sl.step = 1; sl.value = 3; sl.setAttribute('aria-label', '경사로 길이(높이 1에 길이 몇)');
+      const tag = G.el('div', 'cqr-tag', B), lab = G.el('div', 'cqr-lab', tag), meter = G.el('div', 'cqr-meter', tag);
+      const knob = G.el('div', 'cqr-knob', B); knob.tabIndex = 0; knob.setAttribute('role', 'slider'); knob.setAttribute('aria-label', '경사로 끝, 옆으로 끌어 길이 바꾸기'); knob.setAttribute('aria-valuemin', 2); knob.setAttribute('aria-valuemax', R.max);
+      const setN = (v) => { v = Math.max(2, Math.min(R.max, v)); if (v === +sl.value || sl.disabled) return; sl.value = v; sl.dispatchEvent(new Event('input')); };
+      knob.addEventListener('pointerdown', (e) => { if (sl.disabled) return; e.preventDefault(); knob.setPointerCapture(e.pointerId); knob.classList.add('drag'); });
+      knob.addEventListener('pointermove', (e) => { if (!knob.hasPointerCapture(e.pointerId)) return; const br = B.getBoundingClientRect(), bx = (e.clientX - br.left) / (br.width / 1600); setN(Math.round((R.edge * R.F - bx) / (R.h * R.F))); });
+      const drop = () => knob.classList.remove('drag'); knob.addEventListener('pointerup', drop); knob.addEventListener('pointercancel', drop);
+      knob.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { setN(+sl.value + 1); e.preventDefault(); } else if (e.key === 'ArrowRight') { setN(+sl.value - 1); e.preventDefault(); } });
+      const row = G.el('div', 'cqr-row', pn);
+      const railB = easy ? null : G.btn('pill cqr-rail', '손잡이 달기', row, () => { if (busy) return; rail = !rail; railB.classList.toggle('on', rail); railB.textContent = rail ? '손잡이 떼기' : '손잡이 달기'; G.audio.sfx('sfx_click', 0.5); draw(); }, '손잡이 달기');
+      const go = G.btn('pill gold cqr-go', '누리가 올라가 봐요', row, () => tryIt(), '누리가 올라가 봐요');
+      const quit = G.btn('pill cqx-quit', '그만하기', root, () => end(false), '그만하기'); void quit;
+      let busy = true, fin = false, rail = false, n = 3;
+      function draw() {
+        n = +sl.value; const x0 = R.edge - n * R.h, y1 = R.gy - R.h;
+        cx.clearRect(0, 0, R.W, R.H);
+        cx.beginPath(); cx.moveTo(x0, R.gy); cx.lineTo(R.edge, y1); cx.lineTo(R.edge, R.gy); cx.closePath();
+        cx.fillStyle = pat || '#C08A55'; cx.fill();
+        // 점 단위 윤곽: 윗면 밝은 줄 + 바깥 진한 줄(브레젠햄식으로 한 점씩)
+        const line = (ax, ay, bx, by, col, dy = 0) => { cx.fillStyle = col; const L = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); for (let i = 0; i <= L; i++) cx.fillRect(Math.round(ax + (bx - ax) * i / L), Math.round(ay + (by - ay) * i / L) + dy, 1, 1); };
+        line(x0, R.gy, R.edge, y1, '#4A2E1E', -1); line(x0, R.gy, R.edge, y1, '#F2D19A', 0);
+        line(x0, R.gy - 1, x0, R.gy, '#4A2E1E');
+        if (rail) {   // 손잡이: 기둥과 난간(쇠빛)
+          const RH = 24; line(x0 + 2, R.gy - RH, R.edge, y1 - RH, '#5B6270'); line(x0 + 2, R.gy - RH + 1, R.edge, y1 - RH + 1, '#AEB6C2');
+          for (let x = x0 + 2; x <= R.edge; x += 22) { const yy = Math.round(R.gy + (y1 - R.gy) * (x - x0) / (R.edge - x0)); line(x, yy - RH, x, yy - 1, '#5B6270'); }
+        }
+        lab.textContent = `높이 1 : 길이 ${n}`;
+        meter.className = 'cqr-meter ' + (n >= 12 ? 'ok' : n >= 8 ? 'mid' : 'bad'); meter.textContent = n >= 12 ? '완만해요' : n >= 8 ? '조금 가팔라요' : '너무 가팔라요';
+        knob.style.left = (x0 * R.F - 36) + 'px'; knob.setAttribute('aria-valuenow', n); tag.style.left = ((x0 + R.edge) * R.F / 2 - 130) + 'px';
+      }
+      sl.addEventListener('input', () => { if (busy && !fin && sl.disabled) return; draw(); G.audio.sfx('sfx_tap', 0.3, 0.8 + n * 0.06); if (n === 12) G.audio.sfx('sfx_chime', 0.4, 1.3); });
+      draw();
+      const nuriSay = (t, vo) => tell(t, vo, '누리');
+      async function tryIt() {
+        if (busy || fin) return; busy = true; go.disabled = sl.disabled = true; knob.classList.add('off'); tag.classList.add('off'); if (railB) railB.disabled = true;
+        const x0 = (R.edge - n * R.h) * R.F, GY = R.gy * R.F, TOP = [R.edge * R.F, (R.gy - R.h) * R.F];
+        await roll([x0 - 30, GY], 220); if (!ok()) return;
+        const fr = n < 8 ? 0.45 : 1, mid = [x0 + (TOP[0] - x0) * fr, GY + (TOP[1] - GY) * fr];
+        await roll(mid, n < 8 ? 140 : n < 12 ? 60 : 130); if (!ok()) return;
+        let good = false;
+        if (n < 8) { G.audio.sfx('sfx_kung', 0.4); await G.tween(0, 1, 0.7, (q) => { N.x = mid[0] + (x0 - 30 - mid[0]) * q * q; N.y = mid[1] + (GY - mid[1]) * q * q; put(); }, 'lin'); await nuriSay('너무 가팔라서 미끄러져.', 'CQ_n4_no'); }
+        else if (n < 12) await nuriSay('올라가긴 했는데 너무 힘들어. 조금 더 길게 해 줄래?', 'CQ_n4_tired');
+        else if (pref === 'rail' && !rail) await nuriSay('손잡이가 있으면 더 안전해.', 'CQ_n4_rail');
+        else good = true;
+        if (!ok()) return;
+        if (good) { await roll([TOP[0] + 90, TOP[1]], 120); if (!ok()) return; return win(); }
+        await roll([R.start * R.F, GY], 280); if (!ok()) return; N.row = 0; put();
+        busy = false; go.disabled = sl.disabled = false; knob.classList.remove('off'); tag.classList.remove('off'); if (railB) railB.disabled = false;
+      }
+      async function win() {
+        fin = true; G.pfx && G.pfx.win && G.pfx.win(); G.audio.sfx('sfx_door', 0.5); G.audio.sfx('sfx_sparkle', 0.7);
+        G.pfx && G.pfx.atEl && G.pfx.atEl('snap_twinkle', nu, { scale: 2 });
+        await tell('누리가 혼자 가게에 들어갔어요. 가게 앞 경사로는 모두의 약속이에요.'); await G.wait(3); end(true);
+      }
+      function end(v) { fin = true; if (root.isConnected) root.remove(); G.resizers && G.resizers.delete(fit); G.hud && G.hud.hide && G.hud.hide(false); C.rampSolve = null; res(ok() && v); }
+      C.rampSolve = () => { busy = false; sl.value = 12; draw(); if (pref === 'rail' && !rail && railB) railB.click(); tryIt(); };   // 시험용
+      const fit = () => { if (!root.isConnected) { G.resizers && G.resizers.delete(fit); return; } const r = root.getBoundingClientRect(), tp = top.getBoundingClientRect().bottom - r.top + 8, kk = Math.min((r.width - 20) / 1600, (r.height - tp - 10) / 900); B.style.transform = `translate(${(r.width - 1600 * kk) / 2}px,${tp + (r.height - tp - 10 - 900 * kk) / 2}px) scale(${kk})`; };
+      G.resizers && G.resizers.add(fit); fit(); requestAnimationFrame(fit);
+      (async () => {
+        await nuriSay(pref === 'rail' ? '바퀴는 계단을 못 올라가. 경사로를 놓아 줄래? 손잡이도 있으면 좋겠어.' : '바퀴는 계단을 못 올라가. 혼자 올라갈 수 있게 경사로를 놓아 줄래?', pref === 'rail' ? 'CQ_n4_ask_rail' : 'CQ_n4_ask_self'); if (!ok() || fin) return;
+        busy = false; tell('경사로 끝 말뚝을 옆으로 끌어 경사로를 늘리고, 누리가 올라가 보게 해요.');
+      })();
+    });
+  }
+  C.RAMP = { gy: 326, edge: 466, h: 18, start: 40, max: 14, W: 688, H: 384, F: 1600 / 688 };   // 12/3 선생님: 화소 1.7배 배경(ramp_bg2 688x384, ramp_bg2_make.py) 속 땅 줄·현관 앞 모서리·현관 높이(점)
+  const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function cafePz() {
+    return new Promise((res) => {
+      const g = G.gen, ok = () => g === G.gen, lvN = !G.lv || G.lv('normal'), lvH = !G.lv || G.lv('hard');
+      const FOOD = { tea: 'assets/pz/s3/f_tea.webp', bread: 'assets/pz/s3/f_bread.webp', juice: 'assets/pz/s3/f_juice.webp', milk: 'assets/pz/s3/f_milk.webp' };
+      const fImg = (k) => FOOD[k] ? G.asset(FOOD[k]) : (G.art('card_' + k) || '');
+      const WORD = { tea: '따뜻한 차', bread: '빵', juice: '시원한 주스', milk: '우유', cookie: '쿠키' };
+      const GU = [
+        { id: 'v3', nm: '다솜 아주머니', want: 'tea', how: 'say', line: 'WD02_v3_01', ok: 'WD02_v3_02', help: '다솜 아주머니는 말로 주문했어요. 무엇을 달라고 했지요?' },
+        { id: 'v7', nm: '빵집 아이', want: 'bread', how: 'point', line: 'CQ_sandeul_01', ok: 'CQ_sandeul_02', help: '빵집 아이는 메뉴판 그림을 손가락으로 가리켰어요. 손끝을 보아요.' },
+        lvN && { id: 'v8', nm: '소담 아주머니', want: 'juice', how: 'fan', line: 'CQ_sodam_01', ok: 'WD02_v6_02', help: '소담 아주머니는 더워서 부채질을 해요. 시원한 것이 필요해요.' },
+        lvH && { id: 'v4', nm: '청람 할아버지', want: 'milk', how: 'note', note: '우유 한 잔', line: 'WD02_v4_01', ok: 'WD02_v4_02', help: '청람 할아버지는 쪽지에 써 오셨어요. 쪽지를 읽어 보아요.' },
+      ].filter(Boolean);
+      const MENU = ['tea', 'bread', 'juice', 'milk', 'cookie'], SHELF = mix(MENU.filter((k) => k === 'cookie' || GU.some((q) => q.want === k)));
+      const root = G.el('div', 'puzzle cqx cqc', G.$('#world')); G.hud && G.hud.hide && G.hud.hide(true);
+      const B = G.el('div', 'cqx-b', root);
+      const bg = G.el('img', 'cqx-bg cqc-bg', B); bg.src = G.asset('assets/scenes/s3cafe_v2_px_color.png'); bg.alt = '모아 아주머니의 찻집';
+      const top = G.el('div', 'pz-top', root), say = G.el('div', 'pz-say cqx-say', top);
+      const tell = (t) => { say.textContent = t; };
+      // 크게 만든 그림 메뉴판(왼쪽 위)
+      const mb = G.el('div', 'cqc-menu', B), rows = {};
+      G.el('div', 'cqc-mh', mb, '메뉴판');
+      MENU.forEach((k) => { rows[k] = G.el('div', 'cqc-row', mb, `<img src="${fImg(k)}" alt=""><span>${WORD[k]}</span>`); });
+      // 인물
+      const K0 = 0.56, Q = [[1165, 492], [1080, 448], [995, 404], [910, 360]], SEAT = [[1440, 630], [1290, 690], [620, 650], [440, 700]];   // 줄: 모아 아주머니 앞에서 벽을 따라 왼쪽 위로(맨 앞은 아주머니 쪽, 뒤 사람들은 앞을 봄)
+      function man(id, nm, x, y, row) {
+        const k = K0 * (G.ageScale ? G.ageScale(id) : 1), w = 200 * k, h = 260 * k;
+        const sh = G.el('div', 'cqx-shadow', B); sh.style.width = 64 * k / K0 + 'px';
+        const el = G.el('div', 'cqx-man cqc-man', B); el.setAttribute('aria-label', nm);
+        Object.assign(el.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${G.asset('assets/chars/walk_' + id + '.webp')}")`, backgroundSize: `${1800 * k}px ${1040 * k}px` });
+        const P = { id, nm, k, w, h, el, sh, x, y, row, f: 0 };
+        P.put = () => { el.style.left = (P.x - w / 2) + 'px'; el.style.top = (P.y - 250 * k) + 'px'; el.style.zIndex = String(Math.round(P.y)); el.style.backgroundPosition = `${-P.f * w}px ${-P.row * h}px`; const sw = parseFloat(sh.style.width); sh.style.left = (P.x - sw / 2) + 'px'; sh.style.top = (P.y - 8) + 'px'; sh.style.zIndex = String(Math.round(P.y) - 1); };
+        P.walk = async (to, sp = 190) => {
+          const [ax, ay] = [P.x, P.y], [bx, by] = to, L = Math.hypot(bx - ax, by - ay); if (L < 2) return;
+          P.row = by < ay - Math.abs(bx - ax) * 0.3 ? (bx >= ax ? 3 : 2) : (bx >= ax ? 0 : 1);
+          await G.tween(0, 1, G.fast() ? 0.05 : L / sp, (q) => { P.x = ax + (bx - ax) * q; P.y = ay + (by - ay) * q; P.f = 1 + Math.floor(q * L / 22) % 8; P.put(); if (Math.floor(q * L / 44) !== P._st) { P._st = Math.floor(q * L / 44); G.audio.sfx(P._st % 2 ? 'sfx_step1' : 'sfx_step2', 0.1); } }, 'lin');
+          P.x = bx; P.y = by; P.f = 0; P.put();
+        };
+        P.put(); return P;
+      }
+      const moa = man('moa', '모아 아주머니', 1268, 452, 1), hero = man('hero', '나', 1400, 520, 1);
+      const line = GU.map((q, i) => Object.assign(man(q.id, q.nm, Q[i][0], Q[i][1], i ? 0 : 3), { q, done: false, heard: false }));
+      // 말풍선(머리 위)
+      const bub = G.el('div', 'cqc-bub', B); bub.hidden = true;
+      const bubAt = (P, html) => { bub.innerHTML = html; bub.hidden = false; bub.style.left = P.x + 'px'; bub.style.top = (P.y - 250 * P.k - 12) + 'px'; };
+      const bubOff = () => { bub.hidden = true; };
+      // 12/3 선생님 「JRPG 방식」: 아래 대화창(얼굴·이름표·한 자씩 나오는 글·▼). 말이 끝나면 ▼를 누르거나 조금 뒤 저절로 넘어감
+      const jw = G.el('div', 'cqc-win', B); jw.hidden = true;
+      const jpf = G.el('img', 'cqc-pf', jw), jnm = G.el('div', 'cqc-nm', jw), jtx = G.el('div', 'cqc-tx', jw), jnx = G.el('div', 'cqc-nx', jw, '▼'); jpf.alt = '';
+      let jtok = 0, jskip = null;
+      jw.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (jskip) jskip(); });
+      async function jsay(id, nm, text, vo, extra) {
+        const my = ++jtok, P = G.D.portraits && G.D.portraits[id]; jw.hidden = false; shelf.hidden = true; jnx.hidden = true;
+        jpf.hidden = !P; if (P) { jpf.src = G.asset(P.img); jpf.style.transform = P.side === 'R' ? 'scaleX(-1)' : ''; } /* 12/3 선생님: 얼굴이 대화창(오른쪽)을 보게, side R 그림은 뒤집음 */ jnm.textContent = nm; jtx.innerHTML = extra || ''; const sp = G.el('span', '', jtx);
+        const v = vo ? G.audio.voice(vo) : G.wait(0.2), n = [...text];
+        await new Promise((done) => { let i = 0; jskip = () => { i = n.length; }; const st = G.every((dt) => { if (my !== jtok || !ok()) { st(); return done(); } i += dt * 22; sp.textContent = n.slice(0, Math.floor(i)).join(''); if (i >= n.length) { sp.textContent = text; st(); done(); } }); });
+        await v; if (my !== jtok || !ok()) return;
+        jnx.hidden = false; await new Promise((done) => { jskip = done; G.wait(2.6).then(done); }); jskip = null;
+      }
+      const jclose = () => { jtok++; jw.hidden = true; shelf.hidden = false; };
+      let ptr = null;
+      const ptrOff = () => { if (ptr) ptr.remove(); ptr = null; Object.values(rows).forEach((r) => r.classList.remove('pt')); };
+      function point(P, k) {   // 가리키는 손님: 손끝에서 메뉴판 그림까지 점선, 메뉴판 그 줄에 손 그림
+        ptrOff(); const r = rows[k], mr = mb.getBoundingClientRect(), rr = r.getBoundingClientRect(), br = B.getBoundingClientRect(), s = br.width / 1600;
+        const x1 = (rr.right - br.left) / s - 190, y1 = (rr.top - br.top + rr.height / 2) / s, x0 = P.x - 30, y0 = P.y - 140 * P.k / K0;
+        ptr = G.el('div', 'cqc-ptr', B); const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', 1600); svg.setAttribute('height', 900); ptr.appendChild(svg);
+        const pa = document.createElementNS(ns, 'path'); pa.setAttribute('d', `M${x0} ${y0} Q${(x0 + x1) / 2} ${Math.min(y0, y1) - 90} ${x1 + 70} ${y1}`); svg.appendChild(pa);
+        if (G.art('hand_point')) { const h = G.el('img', 'cqc-hand', ptr); h.src = G.art('hand_point'); h.alt = ''; h.style.left = (x1 + 40) + 'px'; h.style.top = (y1 - 30) + 'px'; }
+        r.classList.add('pt'); void mr;
+      }
+      // 진열대(아래)
+      const shelf = G.el('div', 'cqc-shelf', B), items = {};
+      G.el('div', 'cqc-sh', shelf, '무엇을<br>건넬까요?');
+      SHELF.forEach((k) => { const c = G.el('div', 'cqc-food', shelf, `<img src="${fImg(k)}" alt=""><span>${WORD[k]}</span>`); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', WORD[k] + ' 건네기'); items[k] = c; drag(c, k); });
+      const quit = G.btn('pill cqx-quit', '그만하기', root, () => end(false), '그만하기');
+      let busy = false, fin = false;
+      const front = () => line.find((p) => !p.done);
+      const mark = () => { line.forEach((p) => p.el.classList.toggle('cqc-next', !fin && p === front() && !p.heard)); };
+      // 맨 앞 손님 누르기(말 걸기)
+      B.addEventListener('pointerdown', (e) => {
+        if (busy || fin) return; const P = front(); if (!P || e.target.closest('.cqc-food,.cqc-menu')) return;
+        const br = B.getBoundingClientRect(), s = br.width / 1600, x = (e.clientX - br.left) / s, y = (e.clientY - br.top) / s;
+        const hit = line.find((p) => !p.done && x > p.x - p.w / 2 && x < p.x + p.w / 2 && y > p.y - 250 * p.k && y < p.y + 6);
+        if (!hit) return;
+        if (hit !== P) { G.audio.sfx('sfx_tap', 0.35); wob(hit.el); tell(`${P.q.nm}부터 차례로 말을 걸어요.`); return; }
+        talk(P);
+      });
+      root.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === root) { e.preventDefault(); const P = front(); if (P && !busy && !fin) talk(P); } });
+      root.tabIndex = 0;
+      async function talk(P) {
+        busy = true; G.audio.sfx('sfx_tap', 0.45); ptrOff(); P.el.classList.remove('cqc-next');
+        const d = G.D.dialogues[P.q.line] || {}, t = d.text || '';
+        // 말 말고도 몸으로 보여 줌: 가리키기는 메뉴판까지 점선과 손, 부채질은 몸을 흔들며 땀, 쪽지는 머리 위에 종이
+        if (P.q.how === 'point') point(P, P.q.want);
+        if (P.q.how === 'fan') { P.el.classList.add('cqc-fan'); if (G.art('hint_hot')) bubAt(P, `<img src="${G.art('hint_hot')}" alt="">`); }
+        if (P.q.how === 'note') bubAt(P, `<div class="cqc-note">${P.q.note}</div>`);
+        await jsay(P.id, P.q.nm, t, P.q.line); if (!ok()) return;
+        P.el.classList.remove('cqc-fan'); bubOff(); jclose(); P.heard = true; busy = false;
+        tell(`${P.q.nm}에게 필요한 것을 골라 건네요.`);
+        if (!lvN) items[P.q.want].classList.add('hint');
+      }
+      // 음식 끌어다 건네기
+      function drag(c, k) {
+        let st = null, gh = null;
+        const brd = () => B.getBoundingClientRect(), K = () => brd().width / 1600;
+        c.addEventListener('pointerdown', (e) => {
+          if (busy || fin || c.classList.contains('used')) return; e.preventDefault(); e.stopPropagation();
+          const P = front(); if (P && !P.heard) { G.audio.sfx('sfx_tap', 0.35); tell('먼저 맨 앞 손님을 눌러 말을 걸어 봐요.'); mark(); wob(P.el); return; }
+          c.setPointerCapture(e.pointerId); st = e.pointerId; gh = G.el('img', 'cqc-ghost', B); gh.src = fImg(k); gh.alt = ''; mv(e); gh._x0 = gh._x; gh._y0 = gh._y; G.audio.sfx('sfx_tap', 0.4);
+          const P2 = front(); if (P2) P2.el.classList.add('cqc-drop');
+        });
+        const mv = (e) => { if (st !== e.pointerId || !gh) return; const r = brd(), s = K(); gh._x = (e.clientX - r.left) / s; gh._y = (e.clientY - r.top) / s; gh.style.left = (gh._x - 60) + 'px'; gh.style.top = (gh._y - 60) + 'px'; };
+        c.addEventListener('pointermove', mv);
+        const up = (e) => {
+          if (st !== e.pointerId) return; st = null; const P = front(); if (P) P.el.classList.remove('cqc-drop');
+          const near = gh && P && Math.hypot(gh._x - P.x, gh._y - (P.y - 110 * P.k / K0)) < 150, r = brd(), s = K();
+          const tap = gh && Math.hypot(gh._x - gh._x0, gh._y - gh._y0) < 24; if (gh) gh.remove(); gh = null;
+          if (near || tap) give(k, P); else wob(c);
+        };
+        c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+        c.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !fin) { e.preventDefault(); const P = front(); if (P && P.heard) give(k, P); } });
+      }
+      const wob = (el) => el.animate && el.animate([{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '0 0' }], { duration: 300, easing: 'steps(4)' });
+      async function give(k, P) {
+        if (busy || fin || !P.heard) return;
+        if (k !== P.q.want) { G.audio.sfx('sfx_tap', 0.4); wob(P.el); wob(items[k]); tell(P.q.help); return; }
+        busy = true; items[k].classList.remove('hint'); ptrOff(); bubOff(); tell('');
+        if (!line.some((p) => !p.done && p !== P && p.q.want === k)) items[k].classList.add('used');
+        // 음식이 진열대에서 손님 손으로 날아감
+        const cr = items[k].getBoundingClientRect(), br = B.getBoundingClientRect(), s = br.width / 1600, fx = (cr.left - br.left + cr.width / 2) / s, fy = (cr.top - br.top + cr.height / 2) / s;
+        const fl = G.el('img', 'cqc-ghost', B); fl.src = fImg(k); fl.alt = ''; fl.style.left = (fx - 60) + 'px'; fl.style.top = (fy - 60) + 'px';
+        const tx = P.x - fx, ty = P.y - 120 * P.k / K0 - fy;
+        if (fl.animate && !G.reduced()) await fl.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${tx / 2}px,${ty / 2 - 150}px) scale(.9)`, offset: 0.5 }, { transform: `translate(${tx}px,${ty}px) scale(.55)` }], { duration: G.fast() ? 60 : 560, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => { });
+        fl.remove(); if (!ok()) return;
+        P.done = true; G.audio.sfx('sfx_chime', 0.5); G.pfx && G.pfx.atEl && G.pfx.atEl('snap_twinkle', P.el, { scale: 2 });
+        const hold = G.el('img', 'cqc-hold', P.el); hold.src = fImg(k); hold.alt = '';
+        const od = G.D.dialogues[P.q.ok] || {}; busy = true;
+        await jsay(P.id, P.q.nm, od.text || '고마워요!', P.q.ok); if (!ok()) return; jclose();
+        const idx = line.indexOf(P);
+        const moves = [P.walk(SEAT[idx % SEAT.length], 210).then(() => { P.row = 1; P.put(); })];
+        line.filter((p) => !p.done).forEach((p, j) => moves.push(G.wait(0.25 + j * 0.15).then(() => p.walk(Q[j], 170)).then(() => { p.row = j ? 0 : 3; p.put(); })));
+        await Promise.all(moves); if (!ok()) return;
+        busy = false;
+        if (line.every((p) => p.done)) return win();
+        tell('다음 손님에게도 말을 걸어 보아요.'); mark();
+      }
+      async function win() {
+        fin = true; mark(); G.pfx && G.pfx.win && G.pfx.win(); G.audio.sfx('sfx_sparkle', 0.8);
+        const d = G.D.dialogues.WD02_moa_19; tell('손님마다 말하는 방법이 달랐어요. 잘 보고 들으니 모두 알 수 있었어요.');
+        await jsay('moa', '모아 아주머니', d ? d.text : '다들 다양한 방법으로 주문을 했네요.', 'WD02_moa_19'); if (!ok()) return; await G.wait(0.6); end(true);
+      }
+      function end(v) { fin = true; if (root.isConnected) root.remove(); G.resizers && G.resizers.delete(fit); G.hud && G.hud.hide && G.hud.hide(false); C.cafeSolve = C.cafeSkip = null; res(ok() && v); }
+      C.cafeSkip = () => { if (jskip) jskip(); };
+      C.cafeSolve = async () => { while (!fin && ok()) { const P = front(); if (!P) break; if (!P.heard) await talk(P); await give(P.q.want, P); } };   // 시험용
+      const fit = () => { if (!root.isConnected) { G.resizers && G.resizers.delete(fit); return; } const r = root.getBoundingClientRect(), tp = top.getBoundingClientRect().bottom - r.top + 8, k = Math.min((r.width - 20) / 1600, (r.height - tp - 10) / 900); B.style.transform = `translate(${(r.width - 1600 * k) / 2}px,${tp + (r.height - tp - 10 - 900 * k) / 2}px) scale(${k})`; };
+      G.resizers && G.resizers.add(fit); fit(); requestAnimationFrame(fit);
+      tell('손님들에게 말을 걸어 보아요. 맨 앞 손님을 눌러요.'); mark();
+      jsay('lumi', '루미', '손님들에게 말을 걸어 보아요.', 'CQ_cafe_01').then(() => { if (ok() && !busy && !fin) jclose(); });
+    });
+  }
+  // 12/3 선생님: 퍼즐 판(그림 속 문제) 안의 노란 네모 고른 표시도 그림 모양 빛+살짝 뜨기로
+  function sayNames() {
+    if (C.sayObs) return;
+    const vo = G.audio.voice; G.audio.voice = (id, ...a) => { C.lastVo = id; return vo(id, ...a); };
+    const name = (el) => { const d = G.D.dialogues[C.lastVo]; const t = (el.textContent || '').trim(); el.dataset.name = d && d.name && d.text && t && d.text.trim() === t ? d.name : '루미'; };
+    C.sayObs = new MutationObserver((ms) => { for (const m of ms) { const el = m.target.nodeType === 1 ? m.target.closest && m.target.closest('.pz-say') : m.target.parentElement && m.target.parentElement.closest('.pz-say'); if (el) name(el); } });
+    C.sayObs.observe(G.$('#world'), { subtree: true, childList: true, characterData: true });
+  }
+  function fixPzSel() {
+    const PP = window.PZ_PAGES || {}, st = '<style>:focus-visible,.hot{outline:none!important}.hot,.sel{box-shadow:none!important;filter:drop-shadow(0 0 8px rgba(255,228,150,.95)) drop-shadow(0 7px 4px rgba(40,25,10,.3));translate:0 -4px;transition:translate .15s}</style>';
+    for (const k in PP) { const P = PP[k]; if (!P || !P.html || P.cqSel) continue; const i = P.html.indexOf('</head>'); if (i < 0) continue; P.html = P.html.slice(0, i) + st + P.html.slice(i); P.cqSel = true; }
   }
   // 12/1 선생님: 첫 화면은 게임과 같은 별의 스펙트럼 로고 화면(G.titleBook), [문제 풀기]를 누르면 시작. 모든 문제 어려움(?lv로만 바꿈)
   C.start = () => {
     style(); G.flow.reset(); G.screen = 'title'; G.st = null;
     G.save.write = () => { };   // 수업판은 저장하지 않음
-    fixPed7();
+    fixPed7(); fixPzSel(); sayNames();
+    if (G.D.dialogues.WD02_v6_01) { G.D.dialogues.WD02_v6_01.name = G.D.dialogues.WD02_v6_02.name = '소담 아주머니'; }   // 12/3 선생님: 「강아지 아주머니」 대신 게임 속 이름
+    for (const [id, sp, nm, text, dur] of [['CQ_cafe_01', 'lumi', '루미', '손님들에게 말을 걸어 보아요.', 2.4], ['CQ_sodam_01', 'villager', '소담 아주머니', '아이고, 더워라. 뭐 시원한 거 없나?', 3], ['CQ_sandeul_01', 'villager', '빵집 아이', '저… 이거요.', 1.6], ['CQ_sandeul_02', 'villager', '빵집 아이', '맞아요, 이 빵이요!', 1.8], ['CQ_boat_01', 'lumi', '루미', '나루는 말 대신 손으로 길을 알려 줘. 손을 잘 보고, 멈추라는 손이면 멈춤 버튼을 눌러.', 6], ['CQ_boat_02', 'lumi', '루미', '나루가 손바닥을 내밀었어. 멈춤 버튼을 눌러 봐.', 3.4]])
+      G.D.dialogues[id] = { speaker: sp, name: nm, text, voice: id + '.mp3', dur };
+    { const st0 = G.st; void st0; }
+    { const A = (G.D.story || {}).art; if (A) { A.noise_cover = 'class/art/bell_headset.png'; A.noise_fence = 'class/art/bell_sign.png'; } }   // 12/3 미루: 헤드셋·공사중 표지판 그림
     // 12/2 선생님: 길별 대신 모두 루미. 수업판은 루미가 떠난 뒤 이야기가 없으니 늘 루미로 보이게(이름·그림·도움 단추)
     if (G.story) G.story.gone = () => false;
     // 12/2 선생님: 점자블록 퀴즈 시작 때 주인공이 「자전거와 화분을 먼저 치워 보자」(수업판 전용 대사·목소리 class/voice/)
@@ -22708,6 +23348,7 @@ G.cq = (() => {
     const lv = QS.get('lv'); G.settings.level = /^(easy|normal|hard)$/.test(lv || '') ? lv : 'hard';   // 이번 판에만(설정 저장은 안 바꿈)
     const ov = G.$('#overlay'); let long = false;
     G.titleBook(ov, (mode) => go(ov, long));
+    if (seg && seg.a > 1) { const ts = ov.querySelector('.title-screen'); if (ts && ts._finish) ts._finish(); }   // 12/3 선생님: 책 펴기는 1차시 퀴즈 1에서만
     const sb = ov.querySelector('.t-start'), cb = ov.querySelector('.t-cont');
     const name = (b, t) => { if (b) { b.textContent = t; b.setAttribute('aria-label', t); } };
     name(sb, '문제 풀기');
@@ -22790,6 +23431,7 @@ G.cq = (() => {
     st.place = 's9home'; st.visited = [...new Set([...(st.visited || []), ...G.D.places.places.map((p) => p.id)])];   // 다녀간 곳이면 [건너뛰기]로 걷기를 넘길 수 있음
     const ALL = ['block', 'pole', 'rest', 'lamp', 'menu', 'wave', 'ramp', 'button', 'turnboard', 'flag', 'timetable', 'snail', 'bench', 'guide7', 'sign8', 'boat8', 'bridge8'];
     st.accSeen = ALL.slice();   // 이미 바뀐 것은 조용히 놓여 있음(처음 보기 연출 없음)
+    st.seen = [...new Set([...(st.seen || []), 'demo_drag'])];   // 12/3 선생님: 처음 끌기 시범(루미가 우유를 다솜 아주머니께 옮김)이 헷갈림 → 수업판은 시범 없음
     hold.clear(); list.forEach((s) => { if (s.acc) hold.add(s.acc); }); wrapMarks();
     G.star.maybeBegin = () => { };   // 별 시작 연출 끔(이야기 최소)
     G.$('#game').classList.add('cq');

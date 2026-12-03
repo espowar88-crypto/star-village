@@ -50,6 +50,9 @@
     return e;
   }
   const MIX = [['Jua', 1], ['BlackHan', .92], ['DoHyeon', 1.05]];   // 12/3 결정판 D2: 오린 글자 글꼴 3가지까지
+  // 12/3 선생님: 흐린 픽셀 아이콘은 Real-ESRGAN으로 올림(그림원본_1203/). 올린 것은 부드럽게, 나머지 acc_만 점 선명하게. 12/3 오후: 안내판·신호등·뱃길 등 8개는 픽셀랩으로 크게 다시 그려(도구/그림만들기/수업판_1203/deck_icons_pl.py) 점 선명하게
+  const HQ = new Set(['bench','bridge8','button','flag','wave'].map(n => 'acc_' + n + '.png'));
+  const px = n => typeof n === 'string' && n.startsWith('acc_') && !HQ.has(n);
   let tapeN = 0;
   function addTape(e, where = 'tc', color = '') {
     where.split(' ').forEach(wh => {
@@ -78,7 +81,7 @@
     // 폴라로이드 사진
     photo(name, o) {
       const e = base('photo', o);
-      const im = document.createElement('div'); im.className = 'img' + (o.contain ? ' contain' : '') + (o.pixel ? ' pixel' : '');
+      const im = document.createElement('div'); im.className = 'img' + (o.contain ? ' contain' : '') + ((o.pixel ?? px(name)) ? ' pixel' : '');
       im.style.backgroundImage = `url(${img(name)})`; e.appendChild(im);
       // 12/3 A2: 그림 뜻을 화면 읽기에 알림(캡션이 있으면 캡션, 없으면 alt, 둘 다 없으면 장식)
       const alt = o.alt || (o.cap ? String(o.cap).replace(/<[^>]+>/g, ' ').trim() : '');
@@ -92,7 +95,7 @@
     stk(name, o) {
       if (name === 'pt_lumi.webp' && !o.still) o = Object.assign({}, o, { loop: 'float' });   // 12/2 선생님: 루미는 늘 둥둥
       const e = base('', o);
-      const im = document.createElement('img'); im.src = img(name); im.className = 'stk' + (o.plain ? ' plain' : '') + (o.pixel ? ' pixel' : ''); im.alt = o.alt || '';
+      const im = document.createElement('img'); im.src = img(name); im.className = 'stk' + (o.plain ? ' plain' : '') + ((o.pixel ?? px(name)) ? ' pixel' : ''); im.alt = o.alt || '';
       im.draggable = false; e.appendChild(im);
       if (o.move) im.classList.add(o.move);
       return e;
@@ -350,7 +353,7 @@
       slide('cork', h => {
         cur.setAttribute('aria-label', label + ' ' + title);
         h.starStk({ x: 1600, y: 110, w: 230, h: 230, r: 14, anim: 'pop' });
-        h.photo(pic, { x: 160, y: 170, w: 560, h: 640, r: -5, contain: true, tape: 'tc', snd: 'pop', anim: 'drop', pixel: pic.startsWith('acc_') });
+        h.photo(pic, { x: 160, y: 170, w: 560, h: 640, r: -5, contain: true, tape: 'tc', snd: 'pop', anim: 'drop', pixel: px(pic) });
         h.paper(label, { x: 820, y: 230, w: 300, h: 100, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 50, ff: 'BlackHan', torn: true, tape: 'tl', anim: 'pop' });
         h.ransom(title, { x: 820, y: 370, w: 1040, fs: o.fs || Math.min(112, Math.floor(1000 / title.length) - 18), anim: 'fade' });
         // 일과표: 끈에 매단 꼬리표
@@ -369,7 +372,7 @@
         const x = 150 + i * 560, st = o.steps ? o.steps[i] : step != null ? step : (o.each ? i + 1 : 0);
         h.paper(null, { x, y, w: 480, h: hh, r: [-2, 1.5, -1][i], bg: bg || 'cream', tape: 'tc', step: st, snd: i === 0 || o.each || o.steps ? 'pop' : undefined, anim: 'rise' });
         h.num(i + 1, { x: x - 22, y: y - 26, bg: 'ink', step: st, anim: 'pop', r: -6 });
-        h.stk(im, { x: x + 50, y: y + 50, w: 380, h: hh - 220, step: st, anim: 'pop', pixel: im.startsWith('acc_') });
+        h.stk(im, { x: x + 50, y: y + 50, w: 380, h: hh - 220, step: st, anim: 'pop', pixel: px(im) });
         h.text(t, { x: x + 10, y: y + hh - 160, w: 460, h: 140, fs: t.length > 9 ? 46 : 54, color: c, step: st, anim: 'fade' });
       });
     },
@@ -385,7 +388,7 @@
   // 놀이(play.js)가 쓰는 목소리: 한 줄을 읽고 끝나면 풀림(소리 꺼짐·실패면 바로)
   function voice1(n) { return new Promise(res => { stopVoice(); if (muted || !n) return res(); let done = false; const fin = () => { if (done) return; done = true; voEl.removeEventListener('ended', fin); voEl.removeEventListener('error', fin); clearTimeout(t); res(); }; const t = setTimeout(fin, 9000); voEl.addEventListener('ended', fin); voEl.addEventListener('error', fin); voEl.src = 'voice/' + n + '.mp3' + V; voEl.play().catch(fin); }); }
   const still = () => document.documentElement.classList.contains('still');
-  window.DECK = { T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
+  window.DECK = { px, T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
     start(sections) {
       T.SECTIONS = sections; return T;
     },
@@ -415,6 +418,14 @@
       if (bS) bS.onclick = () => { const on = !still(); setStill(on); try { localStorage.setItem('sv_still', on ? '1' : '0'); } catch (e) {} };
       const bM = document.getElementById('bMusic');
       if (bM) bM.onclick = () => { musicOn = !musicOn; bM.textContent = musicOn ? '음악 끄기' : '음악 켜기'; setBgm(); };
+      // 12/3 검토판 D7: [설정] 묶음과 쉬는 동안 단추 흐리기(타이머 하나를 다시 씀, 쌓이지 않음)
+      const bSet = document.getElementById('bSet'), menu = document.getElementById('setMenu');
+      const openSet = on => { if (!menu) return; menu.hidden = !on; bSet.setAttribute('aria-expanded', on); };
+      if (bSet) bSet.onclick = (e) => { e.stopPropagation(); openSet(menu.hidden); };
+      addEventListener('pointerdown', (e) => { if (menu && !menu.hidden && !e.target.closest('.set')) { openSet(false); e.stopPropagation(); addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); } }, true);   // 메뉴 닫는 첫 누름은 장을 넘기지 않음
+      addEventListener('keydown', (e) => { if (e.key === 'Escape') openSet(false); });
+      let idleT = 0; const wake = () => { document.documentElement.classList.remove('ui-idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (menu && !menu.hidden) return; const ae = document.activeElement; if (ae && ae.closest && ae.closest('#ui') && ae.matches(':focus-visible')) return; document.documentElement.classList.add('ui-idle'); }, 3000); };
+      ['pointermove', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, wake, { passive: true })); wake();
       const kick = () => { setBgm(); removeEventListener('pointerdown', kick, true); removeEventListener('keydown', kick, true); };
       addEventListener('pointerdown', kick, true); addEventListener('keydown', kick, true);
       const start = parseInt(location.hash.slice(1)) || 1; go(Math.min(start, slides.length) - 1);

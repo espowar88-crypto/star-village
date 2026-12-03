@@ -130,7 +130,7 @@
   T.slide('kraft', h => {
     T.head(h, 4, '오늘 배운 말');
     T.three(h, SP ? [['나는 (   ) 하면 편해요', 'card_me.webp', 'blue', 'sky'], ['도와줘', 'card_ask.webp', 'red', 'pink'], ['괜찮아, 내가 할게', 'card_okay.webp', 'green', 'mint']]
-      : [['어떻게 하면 편해?', 'card_you.webp', 'blue', 'sky'], ['대답을 기다리고, 그 말대로 해요', 'card_wait.webp', 'orange', 'butter'], ['나도 도와줘 말해요', 'card_ask.webp', 'green', 'mint']], { steps: [1, 1, 2] });
+      : [['어떻게 하면 편해?', 'card_you.webp', 'blue', 'sky'], ['대답을 기다리고, 그 말대로 해요', 'card_wait.webp', 'orange', 'butter'], ['나도 도와줘 말해요', 'card_ask.webp', 'green', 'mint']], { steps: [1, 2, 3] });
   });
   T.slide('cork', h => {
     T.head(h, 4, '우리는 모두 별의 아이');

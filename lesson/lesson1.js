@@ -39,7 +39,7 @@
   C.answerWays(T, 1, '해솔!', 'a_haesol');
   T.slide('kraft', h => {
     T.head(h, 1, '도와줄 때 세 가지 약속');
-    T.three(h, [['도와줄까? 물어요', 'card_ask.webp', 'red', 'pink'], ['대답을 기다려요', 'card_wait.webp', 'orange', 'butter'], ['친구 방법으로 해요', 'card_together.webp', 'green', 'mint']], { steps: [1, 1, 2] });
+    T.three(h, [['도와줄까? 물어요', 'card_ask.webp', 'red', 'pink'], ['대답을 기다려요', 'card_wait.webp', 'orange', 'butter'], ['친구 방법으로 해요', 'card_together.webp', 'green', 'mint']], { steps: [1, 2, 3] });
   });
 
   // 활동 1: 친구 만나기
@@ -85,7 +85,7 @@
   // 1~3문제씩 풀고 바로 정리(12/1 선생님)
   C.round(T, 3, 1, [1, 2], '해솔이는 발로 느끼는 길, 미루는 조용한 곳이 편해요');
   C.round(T, 3, 2, [3, 4], '하랑이는 그림으로 말하고, 누리는 경사로로 올라가요');
-  if (!C.SP) C.round(T, 3, 3, [5], '누리는 미끄러운 곳과 쉼터를 미리 알면 편해요');   // 12/1 평가: 특수학교는 두 묶음(시간)
+  if (!C.SP) C.round(T, 3, 3, [5], '하랑이는 그림 카드로 하고 싶은 말을 전해요');   // 12/3 선생님: 누리 미끄럼 지도 대신 하랑 그림 카드(퀴즈 수업판 5번)
 
   // 활동 3: 도와줄까? 연습
   T.section(4, '도와줄까? 연습', 'card_ask.webp');
@@ -142,7 +142,7 @@
   C.praise(T, 'card_friend.webp', '묻고, 기다리고, 친구 방법으로 했어요', '먼저 물어봤어요');
   T.slide('kraft', h => {
     T.head(h, 5, '다음 시간에는');
-    [['acc_ramp.png', 140, -3], ['acc_menu.png', 520, 2], ['acc_lamp.png', 860, -2]].forEach(([im, x, r], i) => h.photo(im, { x, y: 260 + (i % 2) * 60, w: 330, h: 480, r, contain: true, pixel: true, tape: 'tc', snd: i === 0 ? 'pop' : undefined }));
+    [['acc_ramp.png', 140, -3], ['acc_menu.png', 520, 2], ['acc_lamp.png', 860, -2]].forEach(([im, x, r], i) => h.photo(im, { x, y: 260 + (i % 2) * 60, w: 330, h: 480, r, contain: true, pixel: DECK.px(im), tape: 'tc', snd: i === 0 ? 'pop' : undefined }));
     h.ransom('마을을 바꾸어', { x: 1250, y: 330, w: 640, fs: 86 });
     h.paper('모두가 편하게 해요', { x: 1250, y: 560, w: 580, h: 140, r: -1, bg: 'lilac', fs: 60, torn: true, tape: 'tl' });
   });

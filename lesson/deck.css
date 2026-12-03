@@ -47,7 +47,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #3b2f25; f
   background-image: var(--noise); background-size: 300px 300px; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.25; }
 .paper.lined { background-image: repeating-linear-gradient(transparent 0 58px, rgba(90,130,190,.22) 58px 60px), var(--noise); }
 /* 12/2 선생님: 찢은 종이 위 테이프가 잘리지 않게. 찢은 모양은 뒤 바탕 층(::before)에만 주고, 종이 자체는 그림자로 들뜬 느낌 */
-.paper.torn { background: none; box-shadow: none; filter: drop-shadow(0 3px 2px rgba(40,30,15,.28)) drop-shadow(0 1px 0 rgba(40,30,15,.18)); }
+.paper.torn { background: none; box-shadow: none; isolation: isolate; }
+/* 12/3 선생님: 사파리에서 찢은 종이 위 테이프가 잘려 보임(종이 filter가 밖으로 나간 테이프를 자름) → filter 대신 같은 찢은 모양 그림자 층(::after) */
+.paper.torn::after { content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--torn); background: rgba(40,30,15,.26); transform: translateY(3px); }
 .paper.torn::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--torn); background-color: var(--pc, var(--cream)); background-image: var(--noise); background-size: 300px 300px; }
 .paper.torn.lined::before { background-image: repeating-linear-gradient(transparent 0 58px, rgba(90,130,190,.22) 58px 60px), var(--noise); }
 .paper.torn > span { position: relative; }
@@ -92,7 +94,28 @@ svg.doo path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #ui button { color: var(--ink); background: #fcf8ee; border: 0; }
 #ui button:focus-visible, #ui a:focus-visible { outline: 4px solid #ffe59a; outline-offset: 3px; }
 #ui #bNext { background: #ffe59a; min-width: clamp(90px, 8vw, 180px); justify-content: center; }
-@media (max-width: 700px) { #ui { gap: 6px; } #ui #bMusic, #ui #bStill { display: none; } }
+/* 12/3 검토판 D7: 앞·다음은 크게 가운데, 소리·음악·움직임·전체 화면은 [설정] 하나 안에. 마우스를 3초 안 움직이면 단추만 흐려짐(띠는 남음) */
+#ui { display: grid; grid-template-columns: 1fr auto 1fr; }
+#ui .home { justify-self: start; }
+#ui .nav { display: flex; align-items: center; gap: clamp(10px, 1vw, 22px); }
+#ui .nav button { min-width: clamp(90px, 8vw, 180px); justify-content: center; }
+#ui .set { justify-self: end; position: relative; }
+#setMenu { position: absolute; right: 0; bottom: calc(100% + 10px); display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #2b2119; border-radius: 10px; box-shadow: 0 8px 18px rgba(0,0,0,.4); }
+#setMenu[hidden] { display: none; }
+#setMenu button { white-space: nowrap; }
+/* 12/3 unslop 간격: 띠 양 끝 여백 24, 단추 높이·둥글기 하나(종이 재료라 4), 강조는 [다음] 하나(노란 테이프색), 나머지는 종이색 */
+#ui { padding: 0 24px; gap: 16px; }
+#ui a, #ui button { min-height: clamp(48px, 5.6vh, 88px); padding: 0 clamp(16px, 1.4vw, 28px); border-radius: 4px; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#ui a.home, #ui button { background: #fbf9f3; color: #2a2925; }
+#ui #bNext { background: #f3dc8c; }
+#ui .nav { gap: 12px; }
+#ui span#count { min-width: clamp(80px, 6vw, 120px); font-variant-numeric: tabular-nums; }
+#setMenu { padding: 12px; gap: 8px; border-radius: 4px; min-width: clamp(180px, 13vw, 260px); }
+#setMenu button { width: 100%; justify-content: flex-start; }
+#ui > * { transition: opacity .4s; }
+html.ui-idle #ui > * { opacity: 0; pointer-events: none; }
+html.still #ui > * { transition: none; }
+@media (max-width: 700px) { #ui { gap: 6px; } }
 #count { font-family: 'Jua', sans-serif; font-size: clamp(18px, 1.5vw, 36px); color: #fcf8ee; align-self: center; padding: 0 6px; }
 @media (prefers-reduced-motion: reduce) { .wiggle, .bob { animation: none; } }
 
