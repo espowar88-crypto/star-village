@@ -159,6 +159,8 @@
       else if (type === 'spark') d = `M${w / 2} ${sw} L${w / 2} ${h * .3} M${w / 2} ${h * .7} L${w / 2} ${h - sw} M${sw} ${h / 2} L${w * .3} ${h / 2} M${w * .7} ${h / 2} L${w - sw} ${h / 2} M${w * .2} ${h * .2} L${w * .33} ${h * .33} M${w * .8} ${h * .8} L${w * .67} ${h * .67} M${w * .8} ${h * .2} L${w * .67} ${h * .33} M${w * .2} ${h * .8} L${w * .33} ${h * .67}`;
       else if (type === 'check') d = `M${sw} ${h * .55} L${w * .38} ${h - sw} L${w - sw} ${sw}`;
       else if (type === 'swirl') d = `M${sw} ${h * .6} C ${w * .2} ${sw}, ${w * .45} ${sw}, ${w * .4} ${h * .5} C ${w * .35} ${h * .9}, ${w * .7} ${h * .9}, ${w * .65} ${h * .45} C ${w * .62} ${h * .15}, ${w * .9} ${h * .15}, ${w - sw} ${h * .5}`;
+      else if (type === 'q') d = `M${w * .22} ${h * .3} C ${w * .22} ${sw}, ${w * .8} ${sw}, ${w * .78} ${h * .3} C ${w * .76} ${h * .48}, ${w * .5} ${h * .48}, ${w * .5} ${h * .66} M${w * .5} ${h * .86} L${w * .52} ${h * .9}`;
+      else if (type === 'x') d = `M${sw} ${sw} L${w - sw} ${h - sw} M${w - sw} ${sw} L${sw} ${h - sw}`;
       else if (type === 'line') d = `M${sw} ${h / 2} L${w - sw} ${h / 2}`;
       const pth = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       pth.setAttribute('d', d); pth.setAttribute('stroke', c); pth.setAttribute('stroke-width', sw);
@@ -167,6 +169,7 @@
       e.style.setProperty('--len', Math.ceil((w + h) * 3.2));
       if (o.dd) e.style.setProperty('--dd', o.dd + 's');
       e.style.setProperty('--anim', 'fade'); e.style.setProperty('--dur', '.15s');
+      if (!o.dd) e.style.setProperty('--dd', type === 'line' ? '.5s' : '.6s');
       return e;
     },
     // 12/2 선생님: 잘 보이는 노란 종이 별을 테이프로 붙임(크게, 살짝 기울여)
@@ -205,7 +208,13 @@
       return e;
     },
     // 게임 창: 그 장에 들어올 때만 불러오고 나가면 비움(메모리 쌓임 없음)
-    frame(href, o) { const e = base('frame', o); const f = document.createElement('iframe'); f.dataset.src = href; f.allow = 'autoplay; fullscreen'; f.title = '게임'; e.appendChild(f); return e; },
+    frame(href, o) { const e = base('frame', o); const f = document.createElement('iframe'); f.dataset.src = href; f.allow = 'autoplay; fullscreen'; f.title = '게임'; e.appendChild(f);
+      // 12/3 P7 선생님: 게임이 열릴 때까지 루미가 기다리는 종이 화면(검은 상자 대신)
+      const ld = document.createElement('div'); ld.className = 'ld'; ld.setAttribute('aria-hidden', 'true');
+      ld.innerHTML = `<img src="${img('pt_lumi.webp')}" alt=""><p>마을로 가는 중<span>.</span><span>.</span><span>.</span></p>`; e.appendChild(ld);
+      addTape(e, 'tl tr', 'mint');
+      f.addEventListener('load', () => { if (f.src && f.src !== 'about:blank') { clearTimeout(e._lt2); e._lt2 = setTimeout(() => e.classList.add('ready'), 700); } else e.classList.remove('ready'); });
+      return e; },
     // 12/3 결정판 D1: 수업 안 작은 놀이(play.js). 장에 들어올 때 만들고 나가면 모두 지움
     play(def, o) { const e = base('play', Object.assign({ x: 0, y: 150, w: 1920, h: 930 }, o)); e._def = def; (cur._plays = cur._plays || []).push(e); return e; },
     link(t, href, o) { const e = H_.paper(null, o); e.style.cursor = 'pointer'; const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; a.style.cssText = 'color:inherit;text-decoration:none;display:flex;align-items:center;justify-content:center;width:100%;height:100%'; e.appendChild(a); return e; },
@@ -214,6 +223,10 @@
   // ---------- 장 목록과 넘기기 ----------
   const slides = [];
   const stage = document.getElementById('stage');
+  // 12/3 P5 선생님: 펜 선이 살짝 떨리는(boil) 필터 세 장, 1초에 6번 바꿔 낌
+  (() => { const ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'); sv.setAttribute('width', 0); sv.setAttribute('height', 0); sv.style.position = 'absolute';
+    sv.innerHTML = [3, 17, 41].map((sd, i) => `<filter id="boil${i}"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${sd}"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`).join('');
+    document.body.appendChild(sv); })();
   function slide(bg, fn, meta = {}) {
     const s = document.createElement('section'); s.className = 'slide bg-' + (bg || 'kraft');
     stage.appendChild(s); cur = s;
@@ -250,7 +263,8 @@
   function go(n, from = 'next') {
     if (n < 0 || n >= slides.length) return;
     const old = slides[idx];
-    if (old && old !== slides[n]) { old.classList.remove('on', 'enter'); old.classList.add('leaving'); setTimeout(() => { old.classList.remove('leaving'); resetSlide(old); }, 420); }
+    const back = n < idx; stage.classList.toggle('back', back);
+    if (old && old !== slides[n]) { old.classList.remove('on', 'enter'); old.classList.add('leaving'); setTimeout(() => { old.classList.remove('leaving'); resetSlide(old); }, 520); }
     if (old && old !== slides[n]) old.querySelectorAll('.cqdone').forEach(e => e.classList.remove('done'));
     if (old && old !== slides[n]) old.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; });
     if (old && old !== slides[n]) old.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
@@ -350,20 +364,23 @@
     // 구간 시작 장 (시각적 일과표)
     section(idx, title, pic, o = {}) {
       const [label, c] = T.SECTIONS[idx];
-      slide('cork', h => {
+      slide('sheet', h => {
         cur.setAttribute('aria-label', label + ' ' + title);
-        h.starStk({ x: 1600, y: 110, w: 230, h: 230, r: 14, anim: 'pop' });
-        h.photo(pic, { x: 160, y: 170, w: 560, h: 640, r: -5, contain: true, tape: 'tc', snd: 'pop', anim: 'drop', pixel: px(pic) });
-        h.paper(label, { x: 820, y: 230, w: 300, h: 100, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 50, ff: 'BlackHan', torn: true, tape: 'tl', anim: 'pop' });
-        h.ransom(title, { x: 820, y: 370, w: 1040, fs: o.fs || Math.min(112, Math.floor(1000 / title.length) - 18), anim: 'fade' });
-        // 일과표: 끈에 매단 꼬리표
+        // 12/3 P3 선생님: 미색 종이 위 넓은 여백, 오려 붙인 인물 하나, 가는 펜 낙서 몇 개(별 스티커·쪼가리 없음)
+        h.paper(label, { x: 200, y: 200, w: 280, h: 92, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 46, ff: 'BlackHan', torn: true, tape: 'tl', anim: 'pop' });
+        h.ransom(title, { x: 200, y: 330, w: 1500, fs: o.fs || Math.min(118, Math.floor(1300 / title.length) - 10), anim: 'fade' });
+        h.stk(pic, { x: 1120, y: 400, w: 640, h: 470, pixel: px(pic), anim: 'drop', snd: 'pop' });
+        h.doo('spark', { x: 1730, y: 560, w: 60, h: 60, color: '#3b342b', sw: 4, step: 0 });
+        h.doo('x', { x: 110, y: 90, w: 34, h: 34, color: '#7a6f60', sw: 3, step: 0 });
+        h.doo('x', { x: 1790, y: 120, w: 28, h: 28, color: '#7a6f60', sw: 3, step: 0 });
+        h.doo('spark', { x: 560, y: 760, w: 40, h: 40, color: '#7a6f60', sw: 3, step: 0 });
         const n = T.SECTIONS.length, x0 = 170, gap = (1580) / (n - 1);
-        h.doo('line', { x: 120, y: 900, w: 1680, h: 20, color: '#6b4a2b', sw: 6, step: 0 });
+        h.doo('line', { x: 120, y: 940, w: 1680, h: 16, color: '#8a7a62', sw: 4, step: 0 });
         T.SECTIONS.forEach(([t, cc], i) => {
           const on = i === idx, done = i < idx;
-          h.paper(t, { x: x0 + i * gap - 95, y: on ? 905 : 920, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'cream' : '#efe6d2', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 38 : 32, anim: 'fade', torn: true });
+          h.paper(t, { x: x0 + i * gap - 95, y: on ? 945 : 958, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'white' : '#f7f2e6', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 38 : 32, anim: 'fade', torn: true });
         });
-      }, { scraps: true });
+      });
     },
     // 번호 카드 세 장
     three(h, items, o = {}) {

@@ -183,3 +183,32 @@ html.still svg.doo, html.still .ox, html.still .marker { filter: none; }
 .it.show.ransom span, .it.ransom.show span { animation: jit .9s steps(1) infinite var(--jd, 0s), stick .25s steps(3, end) backwards calc(var(--d, 0s) + var(--li, 0) * .06s); }
 @keyframes stick { from { opacity: 0; transform: translateY(-24px) scale(1.25) rotate(var(--rr)); } to { opacity: 1; transform: rotate(var(--rr)) translateY(var(--ty)); } }
 html.still .it.show > .tape { animation: none !important; }
+
+.bg-sheet { background: #efe8d8 url(img/bg_sheet.webp) center / cover no-repeat; }
+/* 12/3 P5 선생님: 펜으로 그려진 뒤에도 선이 아주 살짝 떨림(손그림 boil, 1초 6번) */
+.it.show.draw svg, .it.show svg.draw { animation: boil .5s steps(1) infinite; }
+@keyframes boil { 0% { filter: url(#boil0); } 33% { filter: url(#boil1); } 66% { filter: url(#boil2); } }
+.it.show.draw path { stroke-linecap: round; stroke-linejoin: round; }
+html.still .it.show.draw svg, html.still .it.show svg.draw { animation: none !important; filter: none; }
+@media (prefers-reduced-motion: reduce) { .it.show.draw svg { animation: none !important; } }
+/* 12/3 P6 선생님: 새 종이가 오른쪽에서 밀려 들어와 앞 종이를 덮음(끊어지는 손맛) */
+.slide.on.enter { animation: pushIn .5s steps(6, end) both; z-index: 3; box-shadow: -18px 0 26px rgba(30,20,10,.35); }
+.slide.leaving { animation: pushOut .5s steps(6, end) both; z-index: 2; }
+@keyframes pushIn { from { transform: translateX(104%) rotate(1.5deg); } 70% { transform: translateX(-1.2%) rotate(-.3deg); } to { transform: none; } }
+@keyframes pushOut { from { transform: none; filter: brightness(1); } to { transform: translateX(-12%) rotate(-1deg); filter: brightness(.7); } }
+html.still .slide.leaving { animation: none !important; display: none; }
+#stage.back .slide.on.enter { animation-name: pushInB; box-shadow: 18px 0 26px rgba(30,20,10,.35); }
+#stage.back .slide.leaving { animation-name: pushOutB; }
+@keyframes pushInB { from { transform: translateX(-104%) rotate(-1.5deg); } 70% { transform: translateX(1.2%) rotate(.3deg); } to { transform: none; } }
+@keyframes pushOutB { to { transform: translateX(12%) rotate(1deg); filter: brightness(.7); } }
+/* 12/3 P7 선생님: 게임 틀 = 사진 대지처럼 미색 종이에 테이프, 열리는 동안 루미 */
+.frame { background: #f4ecda; padding: 16px; border-radius: 2px; box-shadow: 0 6px 14px rgba(40,30,15,.28), 0 1px 2px rgba(40,30,15,.2); }
+.frame iframe { border-radius: 2px; background: #efe8d8; outline: 2px solid #3b342b; }
+.frame .ld { position: absolute; inset: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #efe8d8 url(img/bg_sheet.webp) center / cover; pointer-events: none; transition: opacity .25s steps(3, end); }
+.frame.ready .ld { opacity: 0; }
+.frame .ld img { width: 230px; animation: floaty 2.4s steps(10, end) infinite; }
+.frame .ld p { font-size: 58px; color: #3b342b; margin: 0; }
+.frame .ld span { animation: dot 1.2s steps(1) infinite; }
+.frame .ld span:nth-child(2) { animation-delay: .3s; } .frame .ld span:nth-child(3) { animation-delay: .6s; }
+@keyframes dot { 0%, 30% { opacity: 0; } 31%, 100% { opacity: 1; } }
+html.still .frame .ld img, html.still .frame .ld span { animation: none !important; }

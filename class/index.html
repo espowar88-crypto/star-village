@@ -1710,7 +1710,13 @@ html.lg-hold .arrow .lg .lg0 { visibility: hidden; } html.lg-hold .arrow .lg .lg
 @keyframes p4hg { 0%, 40% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
 
 </style>
-</head>
+<style id="cq-paper">
+.loading, .loadwait { background: #efe8d8 url(lesson/img/bg_sheet.webp) center / cover !important; color: #3b342b !important; }
+.loadwait .lw-lumi { width: 150px; height: 150px; animation: lwbob 2.4s steps(10, end) infinite; }
+.loadwait .lw-txt { font-size: 30px; color: #3b342b; }
+.loadwait .lw-track { height: 16px; border-radius: 2px; background: #fbf7ec; outline: 2px solid #3b342b; }
+.loadwait .lw-bar { border-radius: 0; background: #e8b93c; transition: width .25s steps(3, end); }
+</style></head>
 <body>
 <div id="game">
   <div id="world" class="layer"></div>
