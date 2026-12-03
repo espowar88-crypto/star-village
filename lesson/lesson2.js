@@ -49,7 +49,7 @@
   C.answerWays(T, 2, '경사로!', 'a_ramp');
   T.slide('kraft', h => {
     T.head(h, 2, '마을을 바꾸는 3단계');
-    T.three(h, [['막힌 곳을 찾아요', 'card_look.webp', 'red', 'pink'], ['바꿀 방법을 골라요', 'hand_point.webp', 'orange', 'butter'], ['모두 편해져요', 'card_good.webp', 'green', 'mint']], { steps: [1, 2, 3] });
+    T.three(h, [['막힌 곳을 찾아요', 'card_look.webp', 'red', 'pink'], ['바꿀 방법을 골라요', 'hand_point.webp', 'orange', 'butter'], ['모두 편해져요', 'card_together.webp', 'green', 'mint']], { steps: [1, 2, 3] });
   });
 
   // 활동 1: 무엇을 바꿀까요? (단서 강 -> 중 -> 약 -> 약, 정답 자리 왼 오 왼 오)
@@ -139,7 +139,7 @@
   });
 
   // 정리
-  T.section(6, '오늘 배운 것', 'card_good.webp');
+  T.section(6, '오늘 배운 것', 'card_together.webp');
   T.slide('kraft', h => {
     T.head(h, 6, '사람이 아니라 마을을 바꿔요');
     [['guide_stairs.webp', 'guide_ramp.webp'], ['i7_guide_longtext.webp', 'i7_guide_arrows.webp'], ['guide_drum.webp', 'guide_rest.webp'], ['guide_run.webp', 'guide_snail.webp']].forEach(([a, b], i) => {
@@ -162,7 +162,7 @@
     T.head(h, 6, '마을이 이렇게 바뀌었어요');
     C.Q.slice(1).forEach(([, , im, nm], i) => {
       const row = i < 5 ? 0 : 1, col = row ? i - 5 : i, n = row ? 4 : 5, w = 320, gap = 40, x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
-      h.photo(im, { x: x0 + col * (w + gap), y: 180 + row * 360, w, h: 320, r: [-2, 1.5, -1, 2, -1.5][col], contain: true, cap: nm, capfs: nm.length > 8 ? 30 : 38, caph: 70, tape: 'tc', step: row + 1, snd: col === 0 ? 'pop' : undefined, anim: 'drop' });
+      h.photo(im, { x: x0 + col * (w + gap), y: 180 + row * 360, w, h: 320, r: [-2, 1.5, -1, 2, -1.5][col], contain: true, cap: nm, capfs: nm.length > 8 ? 34 : 42, caph: 70, tape: 'tc', step: row + 1, snd: col === 0 ? 'pop' : undefined, anim: 'drop' });
     });
     h.paper('모두 마을 사람들이 함께 찾은 방법이에요', { x: 360, y: 920, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });

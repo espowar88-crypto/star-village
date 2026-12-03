@@ -18,7 +18,7 @@
   T.section(0, '사람마다 달라요', 'card_friend.webp');
   T.slide('kraft', h => {
     T.head(h, 0, SP ? '친구들은 자기 방법을 말해요' : '사람마다 편한 방법이 달라요');
-    C.FRIENDS.forEach(([k, nm, , , how, c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 190, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm + ': ' + how.replace('|', '와 '), capfs: how.length > 6 ? 30 : 36, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
+    C.FRIENDS.forEach(([k, nm, , , how, c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 190, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm + ': ' + how.replace('|', '와 '), capfs: how.length > 6 ? 34 : 40, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
     h.paper(SP ? '나에게 편한 방법도 말할 수 있어요' : '모르면 물어봐야 알 수 있어요', { x: 360, y: 860, w: 1200, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
 
@@ -49,7 +49,7 @@
       h.photo(pic, { x: 130, y: 190, w: 640, h: 520, r: -2, contain: true, cap: prob, capfs: 50, caph: 96, tape: 'tc' });
       h.paper('뭐라고 말할까요?', { x: 860, y: 220, w: 860, h: 150, r: 1.5, bg: 'cream', fs: 64, torn: true, tape: 'tc', nudge: 1 });
       h.stk(who, { x: 860, y: 460, w: 280, h: 520, step: 1, anim: 'slideL' });
-      h.say(line, { x: 1170, y: 470, w: 700, h: 300, fs: 46, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo });
+      h.say(line, { x: 1170, y: 470, w: 700, h: 300, fs: 50, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo });
       h.paper('잘했어요. 도움을 말했어요', { x: 1170, y: 820, w: 680, h: 120, r: -1, bg: 'mint', color: 'green', fs: 48, torn: true, step: 2, snd: 'chime', anim: 'pop' });
     });
     help('미루: 상자가 잠겼어요', 'st_restbox.webp', '쉼터 물건이 상자 안에', '혹시 나를 좀 도와줄래?<br>쉼터 물건이<br>상자에 잠겨 있어.', 'SD04_miru_05', 'pt_miru.webp');
@@ -105,7 +105,7 @@
     T.head(h, SP ? 3 : 2, '같은 친구도 때마다 달라요');
     h.photo('pt_nuri.webp', { x: 120, y: 200, w: 420, h: 640, r: -1, contain: true, cap: '누리', capfs: 52, caph: 86, tape: 'tc' });
     h.paper('어떤 날', { x: 640, y: 190, w: 260, h: 80, bg: 'white', fs: 44, torn: true, step: 1, anim: 'pop' });
-    h.say('내 자리에서는 난간에 가려서<br>저 아래가 안 보여.<br>같이 찾아 줄래?', { x: 640, y: 290, w: 560, h: 280, fs: 40, dir: 'bl', step: 1, snd: 'pop', anim: 'pop', vo: 'TD04_nuri_20' });
+    h.say('내 자리에서는 난간에 가려서<br>저 아래가 안 보여.<br>같이 찾아 줄래?', { x: 640, y: 290, w: 560, h: 280, fs: 46, dir: 'bl', step: 1, snd: 'pop', anim: 'pop', vo: 'TD04_nuri_20' });
     h.paper('다른 날', { x: 1260, y: 190, w: 260, h: 80, bg: 'white', fs: 44, torn: true, step: 2, anim: 'pop' });
     h.say('괜찮아,<br>내가 갈 수 있어!', { x: 1260, y: 290, w: 560, h: 280, fs: 52, dir: 'bl', color: 'purple', step: 2, snd: 'pop', anim: 'pop', vo: 'nuri_ok' });
     h.paper('그래서 늘 먼저 물어봐요', { x: 620, y: 860, w: 1000, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
@@ -126,7 +126,7 @@
   waysBoard(3, SP ? '짝은 어떻게 하면 편할까요?' : '나는? 짝은? 서로 물어봐요', SP ? '짝에게 "어떻게 하면 편해?" 물어봐요' : '"너는 어떻게 하면 편해?" 묻고 대답을 들어요');
 
   // 정리
-  T.section(4, '오늘 배운 것', 'card_good.webp');
+  T.section(4, '오늘 배운 것', 'card_together.webp');
   T.slide('kraft', h => {
     T.head(h, 4, '오늘 배운 말');
     T.three(h, SP ? [['나는 (   ) 하면 편해요', 'card_me.webp', 'blue', 'sky'], ['도와줘', 'card_ask.webp', 'red', 'pink'], ['괜찮아, 내가 할게', 'card_okay.webp', 'green', 'mint']]

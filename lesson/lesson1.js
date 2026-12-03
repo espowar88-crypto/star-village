@@ -12,9 +12,9 @@
   });
   T.slide('kraft', h => {
     T.head(h, 0, '어느 밤, 별이 떨어졌어요');
-    h.photo('st_party.webp', { x: 110, y: 190, w: 560, h: 330, r: -2, cap: '별이 빛나던 마을', capfs: 38, tape: 'tl', step: 1, snd: 'pop' });
+    h.photo('st_party.webp', { x: 110, y: 190, w: 560, h: 330, r: -2, cap: '별이 빛나던 마을', capfs: 42, tape: 'tl', step: 1, snd: 'pop' });
     h.doo('arrow', { x: 690, y: 330, w: 130, h: 80, color: 'ink', sw: 9, step: 1 });
-    h.photo('st_grey.webp', { x: 840, y: 190, w: 560, h: 330, r: 2, cap: '빛을 잃은 마을', capfs: 38, tape: 'tc', step: 1, anim: 'rise' });
+    h.photo('st_grey.webp', { x: 840, y: 190, w: 560, h: 330, r: 2, cap: '빛을 잃은 마을', capfs: 42, tape: 'tc', step: 1, anim: 'rise' });
     h.paper('그런데 어느 밤,<br>별이 하나둘 떨어졌어요', { x: 1440, y: 230, w: 420, h: 260, r: 2, bg: 'cream', color: 'red', fs: 42, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_07' });
     h.stk('pt_lumi.webp', { x: 130, y: 640, w: 240, h: 240, step: 2, anim: 'pop' });
     h.say('별이 하던 일을 알아내면,<br>별을 다시 올릴 수 있을 거야', { x: 400, y: 620, w: 700, h: 250, fs: 48, dir: 'l', step: 2, anim: 'pop', vo: 'S01_rumi_08' });
@@ -63,7 +63,7 @@
       const x = 120 + i * 430;
       h.photo('pt_' + k + '.webp', { x, y: 190, w: 390, h: 400, r: [-1, 1, -1, 1][i], contain: true, cap: nm, capfs: 48, caph: 76, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined });
       h.paper(d, { x, y: 620, w: 390, h: 100, bg: 'white', color: 'red', fs: d.length > 6 ? 36 : 46, torn: true, step: 1, anim: 'pop' });
-      h.text(how, { x, y: 735, w: 390, h: 100, fs: 36, color: '#4a463e', step: 1 });
+      h.text(how, { x, y: 735, w: 390, h: 100, fs: 40, color: '#4a463e', step: 1 });
     });
     h.paper('이름이 같아도 편한 방법은 사람마다 달라요', { x: 310, y: 900, w: 1300, h: 120, r: -1, bg: 'butter', fs: 52, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
@@ -126,7 +126,7 @@
   // 12/1 평가: 끝에 이해 확인 (형성평가)
   C.tpick(T, 4, '어떻게 할까요?', { pt: 'pt_nuri.webp', text: '누리가 "괜찮아, 내가 할게" 했어요.' }, ['그래도 대신 해 줘요', '기다려요'], 1, { after: '괜찮다고 하면 기다려요' });
   if (!C.SP) C.tpick(T, 4, '어떻게 할까요?', { pt: 'pt_harang.webp', text: '하랑이가 카드를 떨어뜨렸어요.' }, ['말없이 주워서 정리해 줘요', '"도와줄까?" 하고 먼저 물어요'], 1, { after: '먼저 묻고, 친구 방법으로 해요' });
-  T.section(5, '오늘 배운 것', 'card_good.webp');
+  T.section(5, '오늘 배운 것', 'card_together.webp');
   T.slide('kraft', h => {
     T.head(h, 5, '친구마다 편한 방법이 달라요');
     C.FRIENDS.forEach(([k, nm, , im, , c], i) => {

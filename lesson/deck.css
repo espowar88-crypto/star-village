@@ -169,3 +169,17 @@ html.still .it.show, html.still .float, html.still .bob, html.still .wiggle, htm
 html.still .it.show svg.draw path, html.still .it.show.draw path, html.still .ox path { animation: none !important; stroke-dashoffset: 0 !important; }
 html.still svg.doo, html.still .ox, html.still .marker { filter: none; }
 .linkp { cursor: pointer; }
+/* 12/3 P4 선생님 마음에 듦: 끊어지는 손맛(1초 12장). 다섯 가지가 서로 다르게 */
+.it.show { animation-duration: .42s; animation-timing-function: steps(5, end); }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-70px) rotate(calc(var(--r, 0deg) - 3deg)); } 1% { opacity: 1; } 55% { transform: translateY(8px) rotate(var(--r, 0deg)); } 78% { transform: translateY(-4px) rotate(var(--r, 0deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.55) rotate(var(--r, 0deg)); } 1% { opacity: 1; } 50% { transform: scale(1.14) rotate(calc(var(--r, 0deg) + 3deg)); } 75% { transform: scale(.95) rotate(var(--r, 0deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes slideL { 0% { opacity: 0; transform: translateX(-90px) rotate(calc(var(--r, 0deg) - 5deg)); } 1% { opacity: 1; } 60% { transform: translateX(10px) rotate(calc(var(--r, 0deg) + 1deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes slideR { 0% { opacity: 0; transform: translateX(90px) rotate(calc(var(--r, 0deg) + 5deg)); } 1% { opacity: 1; } 60% { transform: translateX(-10px) rotate(calc(var(--r, 0deg) - 1deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes rise { 0% { opacity: 0; transform: scale(1.18) rotate(calc(var(--r, 0deg) - 2deg)); filter: drop-shadow(0 26px 18px rgba(40,30,15,.35)); } 1% { opacity: 1; } 60% { transform: scale(.97) rotate(var(--r, 0deg)); filter: drop-shadow(0 4px 4px rgba(40,30,15,.2)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); filter: none; } }
+/* 사진 테이프는 사진이 눌린 뒤에 찍 */
+.it.show > .tape { animation: tapeOn .25s steps(3, end) both; animation-delay: calc(var(--d, 0s) + .38s); }
+@keyframes tapeOn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* 오린 글자는 한 자씩 툭 */
+.it.show.ransom span, .it.ransom.show span { animation: jit .9s steps(1) infinite var(--jd, 0s), stick .25s steps(3, end) backwards calc(var(--d, 0s) + var(--li, 0) * .06s); }
+@keyframes stick { from { opacity: 0; transform: translateY(-24px) scale(1.25) rotate(var(--rr)); } to { opacity: 1; transform: rotate(var(--rr)) translateY(var(--ty)); } }
+html.still .it.show > .tape { animation: none !important; }

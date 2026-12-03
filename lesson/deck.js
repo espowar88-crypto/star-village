@@ -118,7 +118,7 @@
         const rr = (rnd() - 0.5) * 12, ty = (rnd() - 0.5) * 10;
         s.style.transform = `rotate(${rr}deg) translateY(${ty}px)`;
         // 12/1 콜라주 레퍼런스: 스톱모션처럼 글자가 제자리에서 툭툭 바뀜(CSS만, 타이머 없음)
-        s.style.setProperty('--rr', rr.toFixed(1) + 'deg'); s.style.setProperty('--ty', ty.toFixed(1) + 'px'); s.style.animationDelay = (-rnd() * 0.9).toFixed(2) + 's';
+        s.style.setProperty('--rr', rr.toFixed(1) + 'deg'); s.style.setProperty('--ty', ty.toFixed(1) + 'px'); s.style.setProperty('--jd', (-rnd() * 0.9).toFixed(2) + 's'); s.style.setProperty('--li', e.childElementCount);
         e.appendChild(s);
       });
       return e;
@@ -361,19 +361,21 @@
         h.doo('line', { x: 120, y: 900, w: 1680, h: 20, color: '#6b4a2b', sw: 6, step: 0 });
         T.SECTIONS.forEach(([t, cc], i) => {
           const on = i === idx, done = i < idx;
-          h.paper(t, { x: x0 + i * gap - 95, y: on ? 905 : 920, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'cream' : '#efe6d2', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 38 : 30, anim: 'fade', torn: true });
+          h.paper(t, { x: x0 + i * gap - 95, y: on ? 905 : 920, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'cream' : '#efe6d2', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 38 : 32, anim: 'fade', torn: true });
         });
       }, { scraps: true });
     },
     // 번호 카드 세 장
     three(h, items, o = {}) {
-      const y = o.y || 300, hh = o.h || 640, step = o.step;
-      items.forEach(([t, im, c, bg], i) => {
-        const x = 150 + i * 560, st = o.steps ? o.steps[i] : step != null ? step : (o.each ? i + 1 : 0);
-        h.paper(null, { x, y, w: 480, h: hh, r: [-2, 1.5, -1][i], bg: bg || 'cream', tape: 'tc', step: st, snd: i === 0 || o.each || o.steps ? 'pop' : undefined, anim: 'rise' });
-        h.num(i + 1, { x: x - 22, y: y - 26, bg: 'ink', step: st, anim: 'pop', r: -6 });
-        h.stk(im, { x: x + 50, y: y + 50, w: 380, h: hh - 220, step: st, anim: 'pop', pixel: px(im) });
-        h.text(t, { x: x + 10, y: y + hh - 160, w: 460, h: 140, fs: t.length > 9 ? 46 : 54, color: c, step: st, anim: 'fade' });
+      // 12/3 P2 선생님 가: 흰 카드 대신 길 따라 세 걸음(오린 그림 + 펜 화살표), 가운데가 위로
+      const small = (o.y || 300) > 400, top = small ? 460 : 300, low = small ? 560 : 500, ih = small ? 280 : 330;
+      const P = [[150, low], [750, top], [1370, low]];
+      items.forEach(([t, im, c], i) => {
+        const [x, y] = P[i], st = o.steps ? o.steps[i] : o.step != null ? o.step : (o.each ? i + 1 : 0);
+        h.stk(im, { x, y, w: 420, h: ih, step: st, anim: 'drop', snd: i === 0 || o.each || o.steps ? 'pop' : undefined, pixel: px(im) });
+        h.num(i + 1, { x: x - 10, y: y - 10, bg: 'ink', step: st, anim: 'pop', r: -6 });
+        h.paper(t, { x: x - 10, y: y + ih + 20, w: 440, h: 96, r: [-2, 1.5, -1.5][i], bg: 'white', color: c, fs: t.length > 9 ? 40 : 46, torn: true, step: st, anim: 'fade' });
+        if (i < 2) { const nx = o.steps ? o.steps[i + 1] : st; h.doo('arrow', { x: x + 420, y: i ? y + ih / 3 : y + 10, w: 170, h: 90, color: '#3b342b', sw: 9, r: i ? 18 : -18, step: nx }); }
       });
     },
   };

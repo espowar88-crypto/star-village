@@ -104,7 +104,7 @@
   });
   C.friends8 = (h, y0, step) => C.F8.forEach(([k, nm, c], i) => {
     const x = 130 + (i % 4) * 425, y = y0 + Math.floor(i / 4) * 350;
-    h.photo('pt_' + k + '.webp', { x, y, w: 380, h: 335, r: [-3, 2, -1, 3, 2, -2, 3, -3][i], contain: true, cap: nm, capfs: nm.length > 3 ? 36 : 44, caph: 66, capColor: c, step, anim: 'drop', snd: i === 0 ? 'pop' : undefined });
+    h.photo('pt_' + k + '.webp', { x, y, w: 380, h: 335, r: [-3, 2, -1, 3, 2, -2, 3, -3][i], contain: true, cap: nm, capfs: nm.length > 3 ? 40 : 46, caph: 70, capColor: c, step, anim: 'drop', snd: i === 0 ? 'pop' : undefined });
   });
   C.A9 = [['map_block_path.webp', '점자블록'], ['acc_rest.png', '조용한 쉼터'], ['acc_menu.png', '그림 메뉴판'], ['acc_ramp.png', '경사로'], ['acc_turnboard.png', '그림 차례판'], ['acc_snail.png', '넉넉한 신호등'], ['acc_guide7.png', '그림 안내판'], ['acc_sign8.png', '수어 인사 표지'], ['acc_boat8.png', '두 마을 뱃길']];
   // 12/3 행동을 짚는 칭찬: 큰 제목도 한 일(「먼저 물어봤어요」)로
