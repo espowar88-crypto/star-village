@@ -77,6 +77,17 @@
   fix('다온이가 사용법을 읽어요', 'pt_daon.webp', 'i7_guide_longtext.webp', '글이 너무 길어요', [['guide_textsign.webp', '글을 더 써요'], ['i7_guide_arrows.webp', '그림 안내판']], 1, 'mid', '다온이도, 처음 온 사람도 알 수 있어요');
   fix('미루가 음악회에 가요', 'pt_miru.webp', 'guide_drum.webp', '소리가 너무 커요', [['guide_rest.webp', '헤드폰과 쉬는 자리'], ['guide_whistle.webp', '참으라고 해요']], 0, 'light', '미루도, 피곤한 사람도 쉬어 가요');
   fix('할머니가 길을 건너요', 'pt_maru.webp', 'guide_run.webp', '초록불이 너무 짧아요', [['guide_run.webp', '더 빨리 뛰어요'], ['guide_snail.webp', '기다려 주는 신호등']], 1, 'light', '할머니도, 아기와 함께 온 사람도 건너요');
+  // 12/5 선생님 「할 수 있는 것」: 하랑이 강점(그림으로 잘 알려 줌)으로 직접 마을을 바꿈(게임 속도의 별 그림 시간표, SP01_harang_01)
+  T.slide('kraft', h => {
+    T.head(h, 3, '하랑이가 마을을 바꿔요');
+    h.stk('pt_harang.webp', { x: 110, y: 230, w: 300, h: 560, snd: 'pop', anim: 'pop' });
+    h.say('나, 알아', { x: 330, y: 190, w: 330, h: 150, fs: 58, dir: 'bl', color: 'orange', anim: 'pop', vo: 'SP01_harang_01' });
+    h.paper('기차 시간표가 글뿐이라<br>헷갈려요', { x: 520, y: 430, w: 440, h: 190, r: -2, bg: 'white', color: 'red', fs: 44, torn: true, tape: 'tc', step: 1, anim: 'pop' });
+    h.doo('arrow', { x: 970, y: 470, w: 130, h: 80, color: 'ink', sw: 9, step: 2 });
+    h.photo('harang_timetable.webp', { x: 1120, y: 190, w: 640, h: 560, r: 2, contain: true, cap: '하랑이가 만든 그림 시간표', capfs: 42, caph: 80, tape: 'tc', step: 2, snd: 'pop', anim: 'drop' });
+    h.paper('할머니도, 처음 온 사람도 기차를 타요', { x: 1000, y: 790, w: 860, h: 110, r: 1, bg: 'mint', color: 'green', fs: 44, torn: true, step: 3, anim: 'pop' });
+    h.paper('하랑이가 잘하는 것으로 모두를 도왔어요', { x: 260, y: 930, w: 1400, h: 110, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 3, snd: 'chime', anim: 'pop' });
+  });
   // 12/3 v2: 특수학교 판은 나루 놀이가 들어와 32장을 넘지 않게 이 장을 뺌(놀이마다 「친구가 해요」에서 같은 장면을 직접 봄)
   if (!C.SP) T.slide('kraft', h => {
     T.head(h, 3, '마을을 바꾸니까 모두 편해요');

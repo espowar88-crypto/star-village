@@ -189,6 +189,9 @@ html.still .it.show > .tape { animation: none !important; }
 .it.show.draw svg, .it.show svg.draw { animation: boil .5s steps(1) infinite; }   /* 12/4 선생님: 펜 떨림은 유지 */
 @keyframes boil { 0% { filter: url(#boil0); } 33% { filter: url(#boil1); } 66% { filter: url(#boil2); } }
 .it.show.draw path { stroke-linecap: round; stroke-linejoin: round; }
+/* 12/5 선생님: 펜글씨 화살표는 그려진 뒤에도 가리키는 쪽으로 콕콕 움직임(끊어지는 손맛, transform만 써서 가벼움) */
+.it.show.draw svg.arw { animation: boil .5s steps(1) infinite, arwpoke 1.1s steps(4, end) .9s infinite; }
+@keyframes arwpoke { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
 html.still .it.show.draw svg, html.still .it.show svg.draw { animation: none !important; filter: none; }
 @media (prefers-reduced-motion: reduce) { .it.show.draw svg { animation: none !important; } }
 /* 12/3 P6 선생님: 새 종이가 오른쪽에서 밀려 들어와 앞 종이를 덮음(끊어지는 손맛) */

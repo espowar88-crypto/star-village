@@ -62,11 +62,11 @@
   if (!C.SP) T.slide('kraft', h => {
     T.head(h, 2, '장애 이름도 알아 두어요');
     // 12/5 평가 개선 9·10: 다온(지적장애, 게임 기획안 v2.2 생각의 별 당사자)을 더하고, 미루는 한 특성을 장애 전체로 말하지 않게
-    [['haesol', '해솔', '시각장애', '손으로 점자를 읽고,<br>귀로 들어요'], ['miru', '미루', '자폐성장애', '소리에 예민한 사람이<br>많아요. 미루도 그래요'], ['harang', '하랑', '의사소통장애', '그림 카드로<br>말해요'], ['nuri', '누리', '지체장애', '휠체어를 타고<br>다녀요'], ['daon', '다온', '지적장애', '긴 글보다<br>그림이 쉬워요']].forEach(([k, nm, d, how], i) => {
-      const x = 80 + i * 360;
-      h.photo('pt_' + k + '.webp', { x, y: 190, w: 330, h: 400, r: [-1, 1, -1, 1, -1][i], contain: true, cap: nm, capfs: 48, caph: 76, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined });
-      h.paper(d, { x, y: 620, w: 330, h: 100, bg: 'white', color: 'red', fs: d.length > 5 ? 36 : 44, torn: true, step: 1, anim: 'pop' });
-      h.text(how, { x: x - 10, y: 735, w: 350, h: 120, fs: 38, color: '#2a2925', step: 1 });
+    [['haesol', '해솔', '시각장애', '손으로 점자를 읽고,<br>귀로 들어요'], ['miru', '미루', '자폐성장애', '소리에 예민한 사람이<br>많아요. 미루도 그래요'], ['harang', '하랑', '의사소통장애', '그림 카드로<br>말해요'], ['nuri', '누리', '지체장애', '휠체어를 타고<br>다녀요'], ['daon', '다온', '지적장애', '긴 글보다<br>그림이 쉬워요'], ['naru', '나루', '청각장애', '손으로 말하는<br>수어를 써요']].forEach(([k, nm, d, how], i) => {   // 12/5 선생님 「할 수 있는 것」: 나루(청각장애, 게임 함께의 별)
+      const x = 66 + i * 302;
+      h.photo('pt_' + k + '.webp', { x, y: 190, w: 280, h: 400, r: [-1, 1, -1, 1, -1, 1][i], contain: true, cap: nm, capfs: 46, caph: 76, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined });
+      h.paper(d, { x, y: 620, w: 280, h: 100, bg: 'white', color: 'red', fs: d.length > 5 ? 34 : 42, torn: true, step: 1, anim: 'pop' });
+      h.text(how, { x: x - 10, y: 735, w: 300, h: 120, fs: 34, color: '#2a2925', step: 1 });
     });
     h.paper('이름이 같아도 편한 방법은 사람마다 달라요', { x: 310, y: 900, w: 1300, h: 120, r: -1, bg: 'butter', fs: 52, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });

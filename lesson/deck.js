@@ -145,7 +145,7 @@
     doo(type, o) {
       const e = base('draw', o, 'div'); e.style.width = o.w + 'px'; e.style.height = o.h + 'px';
       const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      sv.setAttribute('class', 'doo'); sv.setAttribute('viewBox', `0 0 ${o.w} ${o.h}`); sv.setAttribute('width', o.w); sv.setAttribute('height', o.h);
+      sv.setAttribute('class', type === 'arrow' ? 'doo arw' : 'doo'); sv.setAttribute('viewBox', `0 0 ${o.w} ${o.h}`); sv.setAttribute('width', o.w); sv.setAttribute('height', o.h);
       sv.style.left = '0'; sv.style.top = '0';
       const w = o.w, h = o.h, sw = o.sw || 9, c = col(o.color || 'red');
       let d = '';

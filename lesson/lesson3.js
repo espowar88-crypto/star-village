@@ -119,6 +119,21 @@
     h.paper('그래서 늘 먼저 물어봐요', { x: 620, y: 860, w: 1000, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
 
+  // 12/5 선생님 「할 수 있는 것」: 청각장애 나루가 수어 인사를 가르치고, 이어서 학생이 자기 방법을 알려 주는 사람이 됨(도움 받는 사람이 이끄는 활동)
+  T.slide('kraft', h => {
+    T.head(h, SP ? 3 : 2, '나루가 알려 줘요');
+    h.photo('pt_naru.webp', { x: 110, y: 190, w: 380, h: 560, r: -1, contain: true, cap: '나루', capfs: 50, caph: 84, tape: 'tc', snd: 'pop' });
+    h.say('안녕. 나는 나루야.', { x: 300, y: 790, w: 560, h: 150, fs: 50, dir: 'tl', color: 'teal', anim: 'pop', vo: 'TG01_naru_01_n' });
+    h.paper('나루는 손으로 말해요(수어)', { x: 560, y: 190, w: 700, h: 100, r: -1, bg: 'white', fs: 46, torn: true, tape: 'tl', step: 1, anim: 'pop' });
+    [['g_sign_hello.webp', '안녕'], ['g_sign_thanks.webp', '고마워']].forEach(([im, lb], i) => h.photo(im, { x: 600 + i * 620, y: 320, w: 560, h: 480, r: i ? 2 : -2, contain: true, cap: lb, capfs: 52, caph: 86, tape: 'tc', step: 1 + i, snd: 'pop', anim: 'rise' }));
+    h.paper('나루를 따라 손으로 인사해 봐요', { x: 900, y: 880, w: 900, h: 120, r: 1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 3, snd: 'chime', anim: 'pop' });
+  });
+  T.slide('kraft', h => {
+    T.head(h, SP ? 3 : 2, '이제 내가 알려 줘요');
+    T.three(h, [['내 방법을 하나 골라요', 'card_me.webp', 'blue', 'sky'], ['친구에게 보여 줘요', 'card_harang_hand.webp', 'orange', 'butter'], ['친구가 따라 해요', 'card_together.webp', 'green', 'mint']], { steps: [1, 2, 3] });
+    h.paper('도움을 받는 사람도 방법을 알려 주는 사람이에요', { x: 260, y: 966, w: 1400, h: 100, r: -1, bg: 'butter', fs: 48, torn: true, tape: 'tl', step: 4, snd: 'chime', anim: 'pop' });
+  });
+
   // 활동 3(일반)·마지막 활동(특수): 짝과 서로 묻기
   T.section(SP ? 3 : 3, SP ? '짝에게 물어봐요' : '서로 물어봐요', 'card_you.webp');
   if (!SP) {
