@@ -48,7 +48,7 @@
     T.head(h, 2, C.josa(nm, '이를', '를') + ' 만나요');
     h.photo('pt_' + k + '.webp', { x: 130, y: 190, w: 480, h: 640, r: -3, contain: true, cap: nm, capfs: 60, caph: 96, capColor: c, tape: 'tc' });
     // 12/3 E4: 하랑이도 자기 방법(그림 카드)으로 스스로 소개(카드 말풍선, 목소리 대신 종이 소리)
-    if (k === 'harang') h.say('<img src="' + DECK.img('card_yes.webp') + '" alt="그림 카드" style="height:150px;vertical-align:middle;margin-right:18px">나는 그림 카드로 말해', { x: 720, y: 200, w: 1080, h: 230, fs: 60, dir: 'l', bg: 'cream', step: 1, snd: 'paper', anim: 'pop' });
+    if (k === 'harang') h.say('<img src="' + DECK.img('card_harang_hand.webp') + '" alt="그림 카드" style="height:150px;vertical-align:middle;margin-right:18px">나는 그림 카드로 말해', { x: 720, y: 200, w: 1080, h: 230, fs: 60, dir: 'l', bg: 'cream', step: 1, snd: 'paper', anim: 'pop' });
     else h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo: k === 'miru' ? 'f_miru2' : 'f_' + k });
     h.photo(im, { x: 760, y: 500, w: 560, h: 480, r: 2.5, contain: true, tape: 'tl', step: 2, snd: 'pop', anim: 'rise' });
     h.paper('잘하는 것<br>' + good, { x: 120, y: 860, w: 500, h: 150, r: 1, bg: 'cream', fs: 40, torn: true, tape: 'tc', step: 1, anim: 'pop' });
@@ -69,7 +69,7 @@
   });
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_haesol.webp', vo: 'q_haesol', text: '해솔이가 읽기 편한 게시판은?' }, [['board_before.webp', '종이 글만 있어요'], ['board_after.webp', '점자와 소리가 있어요']], 1, 'strong', 'ok_haesol');
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_miru.webp', vo: 'q_miru', text: '미루가 쉬고 싶을 때 좋은 곳은?' }, [['guide_rest.webp', '조용히 쉬는 자리'], ['guide_drum.webp', '북소리가 큰 곳']], 0, 'mid', 'ok_miru');
-  C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_harang.webp', vo: 'q_harang', text: '하랑이와 이야기할 때 좋은 것은?' }, [['sc_cards_harang.webp', '그림 카드'], ['i7_guide_longtext.webp', '긴 글 쪽지']], 0, 'light', 'ok_harang');
+  C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_harang.webp', vo: 'q_harang', text: '하랑이와 이야기할 때 좋은 것은?' }, [['card_harang_hand.webp', '그림 카드'], ['i7_guide_longtext.webp', '긴 글 쪽지']], 0, 'light', 'ok_harang');
 
   if (!C.SP) T.slide('kraft', h => {
     T.head(h, 2, '생각해 봐요');

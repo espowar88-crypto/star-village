@@ -9,7 +9,7 @@
   C.FRIENDS = [
     ['haesol', '해솔', '나는 손으로 읽고<br>귀로 들어요', 'board_after.webp', '점자|소리', 'teal', '책을 많이 읽어요'],
     ['miru', '미루', '나는 조용한 곳이<br>편해요', 'guide_rest.webp', '헤드폰과 쉬는 자리', 'purple', '악기를 잘 연주해요'],
-    ['harang', '하랑', '하랑이는 그림 카드로<br>말해요', 'card_yes.webp', '그림 카드', 'orange', '그림으로 길을 잘 알려 줘요'],
+    ['harang', '하랑', '하랑이는 그림 카드로<br>말해요', 'card_harang_hand.webp', '그림 카드', 'orange', '그림으로 길을 잘 알려 줘요'],
     ['nuri', '누리', '나는 휠체어를 타고<br>다녀요', 'guide_ramp.webp', '경사로', 'blue', '마을 지도를 잘 그려요'],
   ];
   C.F8 = [['haesol', '해솔', 'teal'], ['miru', '미루', 'purple'], ['harang', '하랑', 'orange'], ['nuri', '누리', 'blue'], ['suhyeon', '수현', 'red'], ['maru', '마루 할머니', 'pinkd'], ['daon', '다온', 'green'], ['naru', '나루', 'blue']];
@@ -19,7 +19,7 @@
   // 퀴즈 수업판 짧게 9문제(퀴즈 스레드 classquiz.js 순서). 친구, 마을에 생긴 것 그림, 이름
   C.Q = [null,
     ['haesol', '해솔', 'map_block_path.webp', '점자블록 길'], ['miru', '미루', 'acc_rest.png', '조용한 쉼터'], ['harang', '하랑', 'acc_menu.png', '그림 메뉴판'],
-    ['nuri', '누리', 'acc_ramp.png', '경사로'], ['harang', '하랑', 'card_yes.webp', '그림 카드'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
+    ['nuri', '누리', 'acc_ramp.png', '경사로'], ['harang', '하랑', 'card_harang_hand.webp', '그림 카드'], ['maru', '마루 할머니', 'acc_snail.png', '넉넉한 신호등'],
     ['daon', '다온', 'acc_guide7.png', '그림 안내판'], ['naru', '나루', 'acc_boat8.png', '두 마을 뱃길'], ['lumi', '루미', 'card_star.webp', '다시 빛나는 별']];
   // 퀴즈 앞 장에서 보여 줄 그 사람의 특징(C.Q와 같은 번호)
   C.QF = [null, '손과 귀로 길을 알아요', '조용한 곳이 편해요', '그림 카드로 말해요', '휠체어를 타고 다녀요', '하고 싶은 말을 그림 카드로 전해요', '천천히 걸어요', '긴 글보다 그림이 쉬워요', '손으로 말해요', '잃어버린 별을 찾고 있어요'];
