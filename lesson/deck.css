@@ -186,7 +186,7 @@ html.still .it.show > .tape { animation: none !important; }
 
 .bg-sheet { background: #efe8d8 url(img/bg_sheet.webp) center / cover no-repeat; }
 /* 12/3 P5 선생님: 펜으로 그려진 뒤에도 선이 아주 살짝 떨림(손그림 boil, 1초 6번) */
-.it.show.draw svg, .it.show svg.draw { filter: url(#boil0); }   /* 12/4 선생님(프레임 드랍): 떨림 애니메이션은 빼고 손그림 선만 남김 */
+.it.show.draw svg, .it.show svg.draw { animation: boil .5s steps(1) infinite; }   /* 12/4 선생님: 펜 떨림은 유지 */
 @keyframes boil { 0% { filter: url(#boil0); } 33% { filter: url(#boil1); } 66% { filter: url(#boil2); } }
 .it.show.draw path { stroke-linecap: round; stroke-linejoin: round; }
 html.still .it.show.draw svg, html.still .it.show svg.draw { animation: none !important; filter: none; }
