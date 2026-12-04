@@ -68,9 +68,9 @@ main{gap:32px;padding:24px 32px}
     <div class="opts"><label><input type="radio" name="for" value="sp" checked><span>특수학교</span></label>
     <label><input type="radio" name="for" value="gen"><span>일반학교</span></label></div></div>
   <div class="step" role="radiogroup" aria-label="퀴즈 난이도"><h2><i>2</i>퀴즈 난이도</h2>
-    <div class="opts"><label><input type="radio" name="lv" value="easy"><span>쉬움</span></label>
+    <div class="opts"><label><input type="radio" name="lv" value="easy" checked><span>쉬움</span></label>
     <label><input type="radio" name="lv" value="normal"><span>보통</span></label>
-    <label><input type="radio" name="lv" value="hard" checked><span>어려움</span></label></div></div>
+    <label><input type="radio" name="lv" value="hard"><span>어려움</span></label></div></div>
   <p class="now" id="now"></p>
 </section>
 <section class="pick" aria-label="차시 고르기"><h2><i>3</i>수업을 골라요</h2>
@@ -93,6 +93,8 @@ main{gap:32px;padding:24px 32px}
     document.getElementById('now').textContent = '지금 고른 것: ' + (f === 'gen' ? '일반학교' : '특수학교') + ', 퀴즈 ' + ({ easy: '쉬움', normal: '보통', hard: '어려움' })[lv];
     try { localStorage.setItem(KEY, JSON.stringify({ for: f, lv: lv })); } catch (e) {}
   }
+  // 12/5 평가 개선 3: 학교를 바꾸면 퀴즈 난이도 기본값도 바꿈(특수학교 쉬움, 일반학교 어려움). 그 뒤 난이도를 따로 골라도 됨
+  document.querySelectorAll('input[name="for"]').forEach(function (i) { i.addEventListener('change', function () { var e = document.querySelector('input[name="lv"][value="' + (get('for') === 'gen' ? 'hard' : 'easy') + '"]'); if (e) e.checked = true; }); });
   document.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', update); });
   update();
 })();

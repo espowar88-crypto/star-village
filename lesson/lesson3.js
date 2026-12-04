@@ -22,6 +22,14 @@
     h.paper(SP ? '나에게 편한 방법도 말할 수 있어요' : '모르면 물어봐야 알 수 있어요', { x: 360, y: 860, w: 1200, h: 130, r: -1, bg: 'butter', fs: 60, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
 
+  // 12/5 평가: 3차시에도 목표 장(1·2차시와 같은 틀, 끝의 목표 확인 장과 같은 글)
+  T.slide('kraft', h => {
+    T.head(h, 0, '오늘은 이것을 공부해요');
+    h.paper(SP ? '나에게 편한 방법을 말해요<br>도와줘, 괜찮아도 내 말이에요' : '서로의 편한 방법을 묻고<br>대답을 존중해요', { x: 260, y: 190, w: 1400, h: 200, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl tr', step: 1, snd: 'chime', anim: 'pop' });
+    T.three(h, SP ? [['나에게 편한 방법', 'card_me.webp', 'blue', 'sky'], ['도와줘 하고 말해요', 'card_ask.webp', 'red', 'pink'], ['괜찮아도 내 말', 'card_okay.webp', 'green', 'mint']]
+      : [['물어보는 말', 'card_ask.webp', 'blue', 'sky'], ['대답을 존중해요', 'card_wait.webp', 'orange', 'butter'], ['서로 물어봐요', 'card_you.webp', 'green', 'mint']], { y: 460, h: 520, step: 2 });
+  });
+
   if (SP) {
     // 활동 1: 나는 이렇게 하면 편해요
     T.section(1, '나에게 편한 방법', 'card_me.webp');
@@ -127,6 +135,7 @@
 
   // 정리
   T.section(4, '오늘 배운 것', 'card_together.webp');
+  C.goalCheck(T, 4, SP ? '나에게 편한 방법을 말해요<br>도와줘, 괜찮아도 내 말이에요' : '서로의 편한 방법을 묻고<br>대답을 존중해요');   // 12/5 평가 개선 7
   T.slide('kraft', h => {
     T.head(h, 4, '오늘 배운 말');
     T.three(h, SP ? [['나는 (   ) 하면 편해요', 'card_me.webp', 'blue', 'sky'], ['도와줘', 'card_ask.webp', 'red', 'pink'], ['괜찮아, 내가 할게', 'card_okay.webp', 'green', 'mint']]

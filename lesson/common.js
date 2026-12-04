@@ -5,7 +5,8 @@
   // 12/1 선생님: 대상(특수학교 sp / 일반학교 gen)과 퀴즈 난이도(기본 어려움)를 첫 화면에서 고름
   const QS = new URLSearchParams(location.search);
   C.SP = QS.get('for') !== 'gen';
-  C.LV = ['easy', 'normal', 'hard'].includes(QS.get('lv')) ? QS.get('lv') : 'hard';
+  // 12/5 평가 개선 3: 주소에 lv가 없으면 특수학교 판은 쉬움, 일반학교 판은 어려움
+  C.LV = ['easy', 'normal', 'hard'].includes(QS.get('lv')) ? QS.get('lv') : (C.SP ? 'easy' : 'hard');
   C.FRIENDS = [
     ['haesol', '해솔', '나는 손으로 읽고<br>귀로 들어요', 'board_after.webp', '점자|소리', 'teal', '책을 많이 읽어요'],
     ['miru', '미루', '나는 조용한 곳이<br>편해요', 'guide_rest.webp', '헤드폰과 쉬는 자리', 'purple', '악기를 잘 연주해요'],
@@ -108,11 +109,12 @@
   });
   C.A9 = [['map_block_path.webp', '점자블록'], ['acc_rest.png', '조용한 쉼터'], ['acc_menu.png', '그림 메뉴판'], ['acc_ramp.png', '경사로'], ['acc_turnboard.png', '그림 차례판'], ['acc_snail.png', '넉넉한 신호등'], ['acc_guide7.png', '그림 안내판'], ['acc_sign8.png', '수어 인사 표지'], ['acc_boat8.png', '두 마을 뱃길']];
   // 12/3 행동을 짚는 칭찬: 큰 제목도 한 일(「먼저 물어봤어요」)로
-  C.praise = (T, pic, line, title, link) => T.slide('paper', h => {
+  C.praise = (T, pic, line, title, link, next) => T.slide('paper', h => {
     h.stk(pic, { x: 150, y: 220, w: 700, h: 640, anim: 'pop', snd: 'yay', loop: 'bob' });
     h.ransom(title || '참 잘했어요', { x: 900, y: 330, w: 950, fs: Math.min(150, Math.floor(900 / (title || '참 잘했어요').length)), anim: 'fade' });
     if (link) h.link('게임에서 더 해 보기', C.GAME, { x: 1380, y: 880, w: 460, h: 100, r: 0, bg: 'white', fs: 40, torn: true });
     h.paper(line, { x: 920, y: 600, w: 860, h: 120, r: -1.5, bg: 'butter', fs: 52, torn: true, tape: 'tl' });
+    if (next) h.paper('다음 시간: ' + next, { x: 940, y: 760, w: 820, h: 100, r: 1, bg: 'lilac', fs: 44, torn: true });   // 12/5: 「다음 시간에는」 장을 칭찬 장에 합침
     [[900, 180], [1700, 220], [1760, 760], [820, 820]].forEach(([x, y], i) => h.doo('star', { x, y, w: 110 + i * 10, h: 110 + i * 10, color: ['orange', 'red', 'purple', 'teal'][i], sw: 8 }));
   });
   // 글 보기 두 개 중 눌러서 맞히기 (그림이 맞지 않는 보기는 글로)
@@ -130,6 +132,26 @@
     const fs = Math.min(58, Math.floor(560 / title.length));
     T.head(h, sec, title, { tfs: fs, tw: Math.min(690, 120 + title.length * fs) });
     h.play(PLAY.GAMES[id]);
+  });
+  // 12/5 평가 개선 8: 생각 열기(답을 알려 주지 않고 손 들기만, 교사가 수를 적음). 같은 물음을 2차시 끝에 C.tpick으로 다시 물어 전후를 견줌
+  C.poll = (T, sec, title, q, opts) => T.slide('kraft', h => {
+    T.head(h, sec, title);
+    if (q.pt) h.stk(q.pt, { x: 110, y: 190, w: 260, h: 360, anim: 'slideL' });
+    h.paper(q.text, { x: 420, y: 210, w: 1360, h: 200, r: -1, bg: 'cream', fs: q.text.length > 30 ? 52 : 60, torn: true, tape: 'tl', vo: q.vo });
+    opts.forEach(([im, lb], i) => h.photo(im, { x: [300, 1010][i], y: 470, w: 640, h: 420, r: i ? 2 : -2, contain: true, pixel: DECK.px(im), cap: lb, capfs: lb.length > 9 ? 42 : 50, caph: 96, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' }));
+    h.paper('어느 쪽일까요? 손을 들거나 가리켜요', { x: 460, y: 950, w: 1000, h: 100, r: -1, bg: 'butter', fs: 48, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+  });
+  // 12/5 평가 개선 7: 오늘 목표를 해냈나요? (학생이 가리켜 스스로 평가, 교사는 관찰 기록지에 적음)
+  C.goalCheck = (T, sec, goal) => T.slide('kraft', h => {
+    T.head(h, sec, '오늘 목표를 해냈나요?');
+    h.paper(goal, { x: 260, y: 180, w: 1400, h: 200, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl tr', snd: 'pop', anim: 'pop', vo: 'goal_check' });
+    [['혼자 했어요', 3, 'green', 'mint'], ['도움 받아 했어요', 2, 'orange', 'butter'], ['다음에 더 해요', 1, 'blue', 'sky']].forEach(([t, n, c, bg], i) => {
+      const x = 170 + i * 560;
+      h.paper(null, { x, y: 450, w: 500, h: 460, r: [-2, 1.5, -1][i], bg, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' });
+      for (let k = 0; k < n; k++) h.doo('star', { x: x + 250 - n * 65 + k * 130, y: 520, w: 120, h: 120, color: c, fill: '#ffe59a', sw: 7, step: 1 });
+      h.text(t, { x, y: 720, w: 500, h: 110, fs: t.length > 6 ? 50 : 58, color: c, step: 1 });
+    });
+    h.paper('손가락이나 카드로 알려요', { x: 510, y: 960, w: 900, h: 96, r: 1, bg: 'cream', fs: 46, torn: true, step: 2, anim: 'pop' });
   });
   window.COMMON = C;
 })();

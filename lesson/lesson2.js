@@ -2,11 +2,11 @@
 (function () {
   const C = COMMON;
   const T = DECK.start([['지난 시간', '#8e7cf0'], ['동기유발', '#ff9f43'], ['오늘 공부', '#f0a500'], ['활동 1', '#3a74c9'], ['활동 2', '#0f8f80'], ['활동 3', '#2e9a58'], ['정리', '#d9487a']]);
-  C.cover(T, { kicker: '장애이해교육  |  별의 스펙트럼  |  2차시', t1: '모두가 편한', t2: '마을을 만들어요', t2fs: 96, sub: '사람이 아니라 마을을 바꿔요', pic: 'pt_nuri.webp', picX: 820 });
+  C.cover(T, { kicker: '장애이해교육  |  별의 스펙트럼  |  2차시', t1: '모두가 편한', t2: '마을을 만들어요', t2fs: 96, sub: C.SP ? '마을을 바꾸면 할 수 있어요' : '사람이 아니라 마을을 바꿔요', pic: 'pt_nuri.webp', picX: 820 });
 
   // 지난 시간
   T.section(0, '지난 시간에 만난 친구', 'card_friend.webp');
-  T.slide('kraft', h => {
+  if (!C.SP) T.slide('kraft', h => {   // 12/5 평가 개선 3: 특수학교 판은 바로 친구 정리로
     T.head(h, 0, '지난 이야기');
     h.photo('st_grey.webp', { x: 110, y: 200, w: 820, h: 470, r: -2, cap: '별이 떨어진 마을', capfs: 44, tape: 'tl tr', step: 1, snd: 'pop' });
     h.photo('st_party.webp', { x: 990, y: 200, w: 820, h: 470, r: 2, cap: '별이 다시 빛나는 마을', capfs: 44, tape: 'tc', step: 2, snd: 'pop', anim: 'rise' });
@@ -39,17 +39,16 @@
     h.ransom('모두 읽을 수 있어요', { x: 420, y: 830, w: 1300, fs: 96, step: 2, snd: 'chime' });
   });
 
-  // 오늘 공부
-  T.section(2, '오늘 공부할 내용', 'acc_ramp.png');
+  // 오늘 공부 (12/5: 구간 장은 빼고 목표 장으로 바로)
   T.slide('kraft', h => {
     T.head(h, 2, '오늘은 이것을 공부해요');
     h.paper('막힌 곳을 찾고<br>모두 편하게 <b style="color:#3a74c9">바꾸는 방법</b>을 골라요', { x: 260, y: 190, w: 1400, h: 200, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl tr', step: 1, snd: 'chime', anim: 'pop' });
     T.three(h, [['무엇을 바꿀까요?', 'guide_ramp.webp', 'blue', 'sky'], ['게임 퀴즈 다시', 'pt_gil.webp', 'teal', 'mint'], ['우리 학교에서 찾기', 'i7_guide_arrows.webp', 'green', 'cream']], { y: 460, h: 520, step: 2 });
   });
-  C.answerWays(T, 2, '경사로!', 'a_ramp');
+  if (!C.SP) C.answerWays(T, 2, '경사로!', 'a_ramp');   // 특수학교 판은 1차시에 익힘
   T.slide('kraft', h => {
     T.head(h, 2, '마을을 바꾸는 3단계');
-    T.three(h, [['막힌 곳을 찾아요', 'card_look.webp', 'red', 'pink'], ['바꿀 방법을 골라요', 'hand_point.webp', 'orange', 'butter'], ['모두 편해져요', 'card_together.webp', 'green', 'mint']], { steps: [1, 2, 3] });
+    T.three(h, [['막힌 곳을 찾아요', 'card_look.webp', 'red', 'pink'], ['바꿀 방법을 골라요', 'hand_point.webp', 'orange', 'butter'], ['모두 할 수 있어요', 'card_together.webp', 'green', 'mint']], { steps: [1, 2, 3] });
   });
 
   // 활동 1: 무엇을 바꿀까요? (단서 강 -> 중 -> 약 -> 약, 정답 자리 왼 오 왼 오)
@@ -74,10 +73,10 @@
     h.doo('circle', { cls: 'ans', x: xs[ans] - 46, y: y - 46, w: w + 92, h: hh + 92, color: 'green', sw: 12, step: 2, snd: 'chime' });
     h.paper(also, { x: 830, y: 880, w: 1030, h: 130, r: 1, bg: 'mint', color: 'green', fs: also.length > 15 ? 50 : 56, torn: true, tape: 'tl', step: 2, anim: 'pop' });
   });
-  fix('누리가 가게에 가요', 'pt_nuri.webp', 'guide_stairs.webp', '계단만 있어요', [['guide_ramp.webp', '경사로를 놓아요'], ['guide_stairs.webp', '계단을 더 놓아요']], 0, 'strong', '할머니도, 유모차도 편해요');
-  fix('다온이가 사용법을 읽어요', 'pt_daon.webp', 'i7_guide_longtext.webp', '글이 너무 길어요', [['guide_textsign.webp', '글을 더 써요'], ['i7_guide_arrows.webp', '그림 안내판']], 1, 'mid', '동생도, 처음 온 사람도 쉬워요');
-  fix('미루가 음악회에 가요', 'pt_miru.webp', 'guide_drum.webp', '소리가 너무 커요', [['guide_rest.webp', '헤드폰과 쉬는 자리'], ['guide_whistle.webp', '참으라고 해요']], 0, 'light', '피곤한 사람도 쉬어 가요');
-  fix('할머니가 길을 건너요', 'pt_maru.webp', 'guide_run.webp', '초록불이 너무 짧아요', [['guide_run.webp', '더 빨리 뛰어요'], ['guide_snail.webp', '기다려 주는 신호등']], 1, 'light', '아기와 함께 온 사람도 편해요');
+  fix('누리가 가게에 가요', 'pt_nuri.webp', 'guide_stairs.webp', '계단만 있어요', [['guide_ramp.webp', '경사로를 놓아요'], ['guide_stairs.webp', '계단을 더 놓아요']], 0, 'strong', '누리도, 할머니도, 유모차도 들어가요');
+  fix('다온이가 사용법을 읽어요', 'pt_daon.webp', 'i7_guide_longtext.webp', '글이 너무 길어요', [['guide_textsign.webp', '글을 더 써요'], ['i7_guide_arrows.webp', '그림 안내판']], 1, 'mid', '다온이도, 처음 온 사람도 알 수 있어요');
+  fix('미루가 음악회에 가요', 'pt_miru.webp', 'guide_drum.webp', '소리가 너무 커요', [['guide_rest.webp', '헤드폰과 쉬는 자리'], ['guide_whistle.webp', '참으라고 해요']], 0, 'light', '미루도, 피곤한 사람도 쉬어 가요');
+  fix('할머니가 길을 건너요', 'pt_maru.webp', 'guide_run.webp', '초록불이 너무 짧아요', [['guide_run.webp', '더 빨리 뛰어요'], ['guide_snail.webp', '기다려 주는 신호등']], 1, 'light', '할머니도, 아기와 함께 온 사람도 건너요');
   // 12/3 v2: 특수학교 판은 나루 놀이가 들어와 32장을 넘지 않게 이 장을 뺌(놀이마다 「친구가 해요」에서 같은 장면을 직접 봄)
   if (!C.SP) T.slide('kraft', h => {
     T.head(h, 3, '마을을 바꾸니까 모두 편해요');
@@ -103,7 +102,7 @@
 
   // 활동 2: 게임 퀴즈 다시 (짧게, 단계를 한 칸 올림)
   T.section(4, '게임 퀴즈 다시 풀기', 'pt_gil.webp');
-  C.gameHow(T, 4);
+  if (!C.SP) C.gameHow(T, 4);   // 12/5 평가 개선 3: 특수학교 판은 1차시에 해 봐서 뺌
   // 1~3문제씩 풀고 바로 정리(12/1 선생님)
   // 12/3 선생님: 2차시도 한 번에 두 명씩
   C.round(T, 4, 1, [6, 7], '초록불은 넉넉하게, 안내는 그림으로 바꿨어요');
@@ -113,8 +112,8 @@
     T.head(h, 4, '게임 끝에 나온 말');
     h.stk('card_together.webp', { x: 110, y: 230, w: 640, h: 560 });
     // 12/3: 특수학교 판은 「환경」 대신 「마을」(추상어 줄이기)
-    h.paper(C.SP ? '사람이 아니라' : '불편한 사람이 아니라', { x: 820, y: 250, w: 980, h: 180, r: -1, bg: 'lilac', fs: 70, torn: true, tape: 'tl', step: 1, snd: 'pop', anim: 'slideR' });
-    h.paper(C.SP ? '마을을 바꿨어요' : '불편한 환경을 바꿨어요', { x: 800, y: 480, w: 1020, h: 190, r: 1, bg: 'cream', fs: 78, torn: true, tape: 'tr', step: 1, anim: 'slideR' });
+    h.paper(C.SP ? '마을을 바꿨어요' : '불편한 사람이 아니라', { x: 820, y: 250, w: 980, h: 180, r: -1, bg: 'lilac', fs: 70, torn: true, tape: 'tl', step: 1, snd: 'pop', anim: 'slideR' });
+    h.paper(C.SP ? '그래서 모두 할 수 있어요' : '불편한 환경을 바꿨어요', { x: 800, y: 480, w: 1020, h: 190, r: 1, bg: 'cream', fs: 78, torn: true, tape: 'tr', step: 1, anim: 'slideR' });
     h.doo('under', { x: 900, y: 650, w: 820, h: 70, color: 'red', sw: 11, step: 1 });
     h.paper('누구에게 편해졌나요?', { x: 560, y: 840, w: 820, h: 140, r: -1, bg: 'mint', color: 'green', fs: 62, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
@@ -123,25 +122,39 @@
   T.section(5, '우리 학교에서 찾아요', 'i7_guide_arrows.webp');
   T.slide('kraft', h => {
     T.head(h, 5, '우리 학교에도 있을까요?');
-    [['sch_ramp.webp', '경사로'], ['sch_block.webp', '점자블록'], ['sch_door.webp', '그림 안내판'], ['sch_elev.webp', '엘리베이터']].forEach(([im, lb], i) =>
+    const ph = [['sch_ramp.webp', '경사로'], ['sch_block.webp', '점자블록'], ['sch_door.webp', '그림 안내판'], ['sch_elev.webp', '엘리베이터']].map(([im, lb], i) =>
       h.photo(im, { x: 120 + i * 430, y: 200, w: 390, h: 540, r: [-3, 2, -2, 3][i], cap: lb, capfs: 54, caph: 96, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
     h.paper('본 적 있으면 손을 들어요', { x: 460, y: 850, w: 1000, h: 140, r: -1, bg: 'mint', color: 'green', fs: 64, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+    // 12/5 평가 개선 11: 선생님이 찍은 우리 학교 사진을 네 칸에 넣기(이 기기에서만, 올리지 않음). 새로 고르면 앞 주소는 풂
+    const bt = h.paper('우리 학교 사진 넣기', { x: 1520, y: 40, w: 360, h: 84, r: 1, bg: 'white', fs: 36, torn: true, link: true });
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.hidden = true; bt.appendChild(inp);
+    let urls = [];
+    bt.addEventListener('click', ev => { ev.stopPropagation(); if (ev.target !== inp) inp.click(); });
+    inp.addEventListener('change', () => {
+      const fs = [...inp.files].slice(0, 4); if (!fs.length) return;
+      urls.forEach(u => URL.revokeObjectURL(u)); urls = fs.map(f => URL.createObjectURL(f));
+      urls.forEach((u, i) => { const im = ph[i].querySelector('.img'); im.style.backgroundImage = `url(${u})`; im.classList.remove('pixel', 'contain'); });
+      inp.value = '';
+    });
   });
   T.slide('kraft', h => {
     T.head(h, 5, '우리 학교에 무엇이 있으면 좋을까요?', { tfs: 58 });
     h.paper(null, { x: 100, y: 200, w: 560, h: 700, r: -2, bg: 'pink', tape: 'tc', step: 1, snd: 'pop', anim: 'rise' });
     h.stk('card_ask.webp', { x: 150, y: 240, w: 460, h: 460, step: 1, anim: 'pop' });
     h.text('친구에게 물어봐요', { x: 100, y: 760, w: 560, h: 90, fs: 54, color: 'red', step: 1 });
-    [0, 1].forEach(i => {
+    // 12/5 평가 개선 2: 나에게 필요한 것과 친구에게 필요한 것을 따로
+    ['나는?', '친구는?'].forEach((t, i) => {
       h.paper('?', { x: 740 + i * 560, y: 220, w: 500, h: 520, r: [2, -2][i], bg: 'white', color: '#d8cdb6', fs: 260, lined: true, tape: 'tc', step: 1, anim: 'drop' });
+      h.paper(t, { x: 820 + i * 560, y: 180, w: 340, h: 90, r: [-2, 2][i], bg: ['sky', 'pink'][i], fs: 52, torn: true, step: 1, anim: 'pop' });
     });
     h.paper('학습지에 그리거나 골라요', { x: 780, y: 810, w: 980, h: 140, r: 1, bg: 'butter', fs: 60, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
 
   // 정리
   T.section(6, '오늘 배운 것', 'card_together.webp');
+  C.goalCheck(T, 6, '막힌 곳을 찾고<br>모두 편하게 <b style="color:#3a74c9">바꾸는 방법</b>을 골라요');   // 12/5 평가 개선 7
   T.slide('kraft', h => {
-    T.head(h, 6, '사람이 아니라 마을을 바꿔요');
+    T.head(h, 6, C.SP ? '마을을 바꿔요' : '사람이 아니라 마을을 바꿔요');
     [['guide_stairs.webp', 'guide_ramp.webp'], ['i7_guide_longtext.webp', 'i7_guide_arrows.webp'], ['guide_drum.webp', 'guide_rest.webp'], ['guide_run.webp', 'guide_snail.webp']].forEach(([a, b], i) => {
       const x = 110 + (i % 2) * 870, y = 190 + Math.floor(i / 2) * 330, st = 1;
       h.paper(null, { x, y, w: 820, h: 300, r: [-1.5, 1, 1, -1.5][i], tape: 'tc', step: st, snd: i === 0 ? 'pop' : undefined, anim: 'drop' });
@@ -158,7 +171,7 @@
     h.photo('map_block_path.webp', { x: 760, y: 190, w: 980, h: 580, r: 1, cap: '노란 점자블록 길', capfs: 48, tape: 'tc', step: 1, anim: 'rise' });
     h.say('노란 길도 끝까지 이어졌네.<br>이제 나도 갈 수 있어.', { x: 760, y: 810, w: 980, h: 170, fs: 50, dir: 'l', step: 2, snd: 'pop', anim: 'pop', vo: 'TD04_haesol_03' });
   });
-  T.slide('kraft', h => {
+  if (!C.SP) T.slide('kraft', h => {   // 12/5: 특수학교 판은 퀴즈 정리 장에서 이미 봄
     T.head(h, 6, '마을이 이렇게 바뀌었어요');
     C.Q.slice(1).forEach(([, , im, nm], i) => {
       const row = i < 5 ? 0 : 1, col = row ? i - 5 : i, n = row ? 4 : 5, w = 320, gap = 40, x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
@@ -183,11 +196,15 @@
     h.photo('pt_nuri.webp', { x: 1260, y: 330, w: 480, h: 600, r: 2.5, contain: true, cap: '누리', capfs: 52, caph: 86, tape: 'tc', step: 2, anim: 'slideR' });
     h.paper('누구나 도울 수 있고, 누구나 도움을 받을 수 있어요', { x: 1180, y: 190, w: 640, h: 120, r: -2, bg: 'mint', color: 'green', fs: 44, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
+  // 12/5 평가 개선 6: 특수학교 판에도 권리 한 장(법 이름 없이 쉬운 말, 「필요해요」 말하기 = 자기옹호의 권리 알기)
   if (C.SP) T.slide('kraft', h => {
-    T.head(h, 6, '별의 스펙트럼이 전하는 말');
-    T.three(h, [['사람마다 방법이 달라요', 'card_friend.webp', 'blue', 'sky'], ['마을을 바꿔요', 'guide_ramp.webp', 'green', 'mint'], ['도와줄까? 도와줘!', 'card_ask.webp', 'red', 'pink']], { steps: [1, 2, 3] });
+    T.head(h, 6, '편한 방법은 약속이에요');
+    h.stk('card_together.webp', { x: 140, y: 230, w: 520, h: 520, step: 0 });
+    h.paper('경사로, 그림 안내, 조용한 자리는<br>우리 모두가 받을 수 있는 약속이에요', { x: 720, y: 220, w: 1100, h: 230, r: -1, bg: 'cream', fs: 56, torn: true, tape: 'tl', step: 1, snd: 'pop', anim: 'pop' });
+    h.say('나는 그림 안내가 필요해요.', { x: 760, y: 540, w: 900, h: 170, fs: 58, dir: 'l', color: 'blue', step: 2, anim: 'pop', vo: 'need_pic' });
+    h.paper('필요한 것은 "필요해요" 하고 말해요', { x: 360, y: 880, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
-  else T.slide('kraft', h => {
+  if (!C.SP) T.slide('kraft', h => {
     T.head(h, 6, '별의 스펙트럼이 전하는 말');
     [['사람마다 편한 방법이 달라요', 'cream'], ['마을을 바꾸면 모두 함께해요', 'butter'], ['도와줄까? 묻고, 대답을 기다려요', 'cream'], ['대신 하지 않고 친구 방법으로 해요', 'butter'], ['나도 도와줘 하고 말해요', 'cream']].forEach(([t, bg], i) => {
       h.num(i + 1, { x: 300, y: 200 + i * 162, step: i < 3 ? 1 : 2, bg: 'ink', anim: 'pop' });
@@ -207,6 +224,8 @@
     h.ransom('모두 별의 아이예요', { x: 860, y: 600, w: 1040, fs: 82, step: 2, snd: 'chime' });
     h.doo('star', { x: 1650, y: 820, w: 140, h: 140, color: 'butter', fill: '#ffe59a', sw: 6, step: 2 });
   });
+  // 12/5 평가 개선 8: 1차시 첫 「생각 열기」와 같은 물음을 다시(교사는 손 든 수를 견줌)
+  C.tpick(T, 6, '다시 생각해요', { pt: 'pt_harang.webp', text: '하랑이가 식당에서 메뉴를 고르기 어려워요.' }, ['하랑이가 글을 더 공부해요', '그림 메뉴판을 놓아요'], 1, { after: '마을을 바꾸면 하랑이도 고를 수 있어요' });
   C.praise(T, 'card_together.webp', '모두가 편한 마을을 만들었어요', '마을을 바꿨어요');
   DECK.run();
 })();
