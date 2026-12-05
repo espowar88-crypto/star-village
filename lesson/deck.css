@@ -238,7 +238,7 @@ html.still .frame .ld img, html.still .frame .ld span { animation: none !importa
 .lamp .cord { left: 108px; top: 152px; width: 38px; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
 .lamp.drag .cord { transition: none; }
 .lamp .cone { left: -90px; top: 180px; width: 370px; height: 250px; background: radial-gradient(60% 90% at 50% 0, #ffe27acc, #ffd65900 70%); clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity .4s; }
-.lamp .llb { left: 0; top: 400px; font-size: 32px; background: #2a2925; color: #fff; padding: 4px 14px; white-space: nowrap; transition: opacity .3s; }
+.lamp .llb { right: 176px; top: 66px; font-size: 32px; background: #2a2925; color: #fff; padding: 4px 14px; white-space: nowrap; transition: opacity .3s; }
 .lamp.lit .cone { opacity: 1; }
 .lamp.lit .llb { opacity: 0; }
 html.still .slide.idle .pick, html.still .gcard.gon .gck { animation: none !important; }
@@ -247,3 +247,8 @@ html.still .gcard, html.still .gcard *, html.still .lamp * { transition: none !i
 
 /* 12/5 안정성 검사: 정답 동그라미가 보인 뒤에도 그 아래 보기를 누를 수 있게(동그라미가 누름을 가로채던 것) */
 .it.ans, .it.ans svg { pointer-events: none; }
+
+/* 12/5 선생님 가안: 장 제목 낱말 쪽지 */
+.paper.chips { background: none; box-shadow: none; padding: 0 0 0 6px; justify-content: flex-start; }
+.chips b { display: inline-block; font-weight: 400; padding: .02em .2em .06em; margin: 0 .05em; transform: rotate(var(--cr, 0deg)); background-image: var(--noise); background-size: 300px 300px; box-shadow: 0 2px 3px rgba(40,30,15,.22); line-height: 1.15; }
+.paper.note { letter-spacing: -.01em; }

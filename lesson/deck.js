@@ -49,7 +49,8 @@
     cur.appendChild(e);
     return e;
   }
-  const MIX = [['Jua', 1], ['BlackHan', .92], ['DoHyeon', 1.05]];   // 12/3 결정판 D2: 오린 글자 글꼴 3가지까지
+  // 12/5 선생님 가안(잡지 오린 글자): 주아체가 기본, 오린 글자에 고운바탕(신문 글자)·연성(붓글씨)을 더 섞음
+  const MIX = [['Jua', 1], ['BlackHan', .92], ['GowunBatang', 1], ['DoHyeon', 1.05], ['YeonSung', 1.08]];
   // 12/3 선생님: 흐린 픽셀 아이콘은 Real-ESRGAN으로 올림(그림원본_1203/). 올린 것은 부드럽게, 나머지 acc_만 점 선명하게. 12/3 오후: 안내판·신호등·뱃길 등 8개는 픽셀랩으로 크게 다시 그려(도구/그림만들기/수업판_1203/deck_icons_pl.py) 점 선명하게
   const HQ = new Set(['bench','bridge8','button','flag','wave'].map(n => 'acc_' + n + '.png'));
   const px = n => typeof n === 'string' && n.startsWith('acc_') && !HQ.has(n);
@@ -231,7 +232,7 @@
     const s = document.createElement('section'); s.className = 'slide bg-' + (bg || 'kraft');
     stage.appendChild(s); cur = s;
     if (meta.scraps) scraps(slides.length);   // 12/3 D2: 종이 쪼가리 장식은 구간 장에만
-    fn(H_); cur = null;
+    fn(H_); cur = null; noteFont(s);
     s._lock = !!s.querySelector('.pick, .play');   // 고를 것이 있는 장은 고르기 전엔 바탕 누르기로 안 넘어감(교사는 →·[다음])
     s._max = Math.max(0, ...[...s.querySelectorAll('.it')].map(e => +e.dataset.step));
     s._meta = meta; slides.push(s); return s;
@@ -349,6 +350,27 @@
   // ---------- 화면 크기 맞추기 ----------
   function fit() { const ui = document.getElementById('ui'), uh = ui ? ui.offsetHeight : 64; const s = Math.min(innerWidth / W, (innerHeight - uh) / H); stage.style.transform = `scale(${s})`; }
 
+  // 12/5 선생님 가안(잡지 오린 글자): 장 제목은 낱말마다 다른 글꼴·종이에 오려 붙임. 낱말은 쪼개지 않아 읽기 쉽게(글자 섞기는 큰 제목 ransom만)
+  const CHIP_FF = [['BlackHan', .9], ['GowunBatang', .95], ['DoHyeon', 1], ['Jua', 1]];
+  const CHIP_BG = [['#fbf9f3', '#2a2925'], ['#2a2925', '#f7f2e6'], ['#f3dc8c', '#2a2925'], ['#efe6d2', '#2a2925'], ['#ece4d4', '#2a2925']];
+  function chips(t, n) {
+    if (/[<&]/.test(t)) return null;   // 태그가 든 제목은 예전처럼 종이 한 장
+    let k = (t.length + n) % CHIP_BG.length;
+    return t.split(' ').filter(Boolean).map((w, i) => {
+      k = (k + 1 + i % 2) % CHIP_BG.length; const [f, sc] = CHIP_FF[(i + n) % CHIP_FF.length], [bg, fg] = CHIP_BG[k];
+      return `<b style="font-family:${f},Jua,sans-serif;font-size:${sc}em;background-color:${bg};color:${fg};--cr:${(((i * 37 + n) % 7) - 3) * 0.7}deg">${w}</b>`;
+    }).join(' ');
+  }
+  // 작은 쪽지 글(26~42px, 띄어쓰기 빼고 12자 이하)은 고운바탕 굵게. 말풍선·고르기 답·놀이·오린 글자·긴 문장은 주아체 그대로
+  const NOTE_SKIP = '.say, .pick, .ransom, .chips, .lamp, .play, .gcard, .photo';
+  function noteFont(s) {
+    s.querySelectorAll('.it').forEach(e => {
+      if (e.querySelector('.it, img') || e.closest(NOTE_SKIP)) return;
+      const t = e.textContent.replace(/\s/g, ''), fs = parseFloat(e.style.fontSize), ff = e.style.fontFamily || '';
+      if (!t || t.length > 12 || !(fs >= 26 && fs <= 42) || /BlackHan|NanumPen|DoHyeon/.test(ff)) return;
+      e.style.fontFamily = 'GowunBatang, Jua, sans-serif'; e.classList.add('note');
+    });
+  }
   // 12/2 선생님: 글꼴을 더 다양하게. 장 제목은 장마다 글꼴을 돌려 씀(본문은 주아체 그대로)
   // 12/3 D2: 읽어야 하는 장 제목은 굵고 또렷한 두 글꼴만(가는 손글씨 글꼴은 뺌)
   const TITLE_FF = [['Jua', 1], ['DoHyeon', 1.04], ['Jua', 1], ['DoHyeon', 1.04]];
@@ -361,7 +383,9 @@
       const k = slides.length % TITLE_FF.length, [ff, sc] = TITLE_FF[k];
       cur.setAttribute('aria-label', String(title).replace(/<[^>]+>/g, ' '));
       h.paper(label, { x: 60, y: 46, w: 230, h: 84, r: -4, bg: '#2a2925', color: '#f7f2e6', fs: 38, ff: 'BlackHan', tape: 'tl', torn: true, tj: 1.5 });
-      h.paper(title, { x: 320, y: 36, w: o.tw || Math.min(1520, 120 + title.length * 66), h: 108, r: o.tr ?? [0.8, -0.6, 1.1, -1][k], bg: ['white', 'white', 'cream', 'white'][k], lined: k === 2, fs: Math.round((o.tfs || 66) * sc), ff, torn: true, tj: 1.0, anim: 'slideL' });
+      const tw = o.tw || Math.min(1520, 120 + title.length * 66), ch = chips(String(title), slides.length);
+      if (ch) { const e = h.paper(null, { x: 320, y: 36, w: tw, h: 108, r: 0, bg: 'transparent', fs: o.tfs || 66, cls: 'chips', anim: 'slideL' }); e.innerHTML = '<span>' + ch + '</span>'; }
+      else h.paper(title, { x: 320, y: 36, w: tw, h: 108, r: o.tr ?? [0.8, -0.6, 1.1, -1][k], bg: ['white', 'white', 'cream', 'white'][k], lined: k === 2, fs: Math.round((o.tfs || 66) * sc), ff, torn: true, tj: 1.0, anim: 'slideL' });
     },
     // 구간 시작 장 (시각적 일과표)
     section(idx, title, pic, o = {}) {
