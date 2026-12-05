@@ -215,3 +215,32 @@ html.still .slide.leaving { animation: none !important; display: none; }
 .frame .ld span:nth-child(2) { animation-delay: .3s; } .frame .ld span:nth-child(3) { animation-delay: .6s; }
 @keyframes dot { 0%, 30% { opacity: 0; } 31%, 100% { opacity: 1; } }
 html.still .frame .ld img, html.still .frame .ld span { animation: none !important; }
+
+/* 12/5 선생님: 추천 모션 셋 (제미나이 일러스트, transform·opacity만, 움직임 줄이기에서 멈춤) */
+.slide.idle .pick { animation: idlering 1.2s ease-in-out 3; outline: 12px solid transparent; outline-offset: 10px; }
+@keyframes idlering { 50% { outline-color: #ffd659; } }
+.gcard { cursor: pointer; transition: transform .5s cubic-bezier(.34,1.56,.64,1), opacity .3s; }
+.gcard .gpic { position: absolute; left: 50%; top: 40px; width: 230px; height: 200px; margin-left: -115px; object-fit: contain; }
+.gcard .gt { position: absolute; left: 0; right: 0; top: 250px; text-align: center; line-height: 1.1; }
+.gcard .gck { position: absolute; left: 198px; bottom: 22px; width: 104px; height: 104px; }
+.gcard .gck img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.gcard .gck .v { left: 8px; top: -14px; width: 110%; height: 110%; clip-path: inset(0 100% 0 0); transition: clip-path .35s .1s steps(5, end); }
+.gcard .gst { position: absolute; right: -30px; top: -40px; width: 130px; opacity: 0; transform: scale(0) rotate(-30deg); transition: opacity .2s, transform .55s cubic-bezier(.34,1.56,.64,1); }
+.gcard.gon { transform: rotate(0) scale(1.05) !important; z-index: 5; }
+.gcard.gon .gck { animation: gpop .5s cubic-bezier(.34,1.56,.64,1); }
+.gcard.gon .gck .v { clip-path: inset(0 0 0 0); }
+.gcard.gon .gst { opacity: 1; transform: rotate(12deg); }
+.gcard.gdim { opacity: .55; }
+@keyframes gpop { 40% { transform: scale(1.2) rotate(6deg); } }
+.lamp { cursor: grab; touch-action: none; z-index: 6; background: none !important; box-shadow: none !important; padding: 0 !important; }
+.lamp img, .lamp .cone, .lamp .llb { position: absolute; pointer-events: none; }
+.lamp .shade { left: 0; top: 0; width: 170px; }
+.lamp .cord { left: 108px; top: 152px; width: 38px; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.lamp.drag .cord { transition: none; }
+.lamp .cone { left: -90px; top: 180px; width: 370px; height: 250px; background: radial-gradient(60% 90% at 50% 0, #ffe27acc, #ffd65900 70%); clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity .4s; }
+.lamp .llb { left: 0; top: 400px; font-size: 32px; background: #2a2925; color: #fff; padding: 4px 14px; white-space: nowrap; transition: opacity .3s; }
+.lamp.lit .cone { opacity: 1; }
+.lamp.lit .llb { opacity: 0; }
+html.still .slide.idle .pick, html.still .gcard.gon .gck { animation: none !important; }
+html.still .gcard, html.still .gcard *, html.still .lamp * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .slide.idle .pick { animation: none; } }

@@ -95,8 +95,24 @@
     const hs = hint === 'strong' ? 0 : hint === 'mid' ? 1 : 2;
     h.marker({ x: xs[ans] - 30, y: y - 30, w: w + 60, h: hh + 60, step: hs, r: -1 });
     opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: DECK.px(im) }), i === ans, () => DECK.okThen(okVo)));
+    C.lamp(h);   // 12/5 선생님: 힌트 보기 = 줄 당기는 등(누르기·끌기 둘 다)
     h.text('그림을 눌러서 골라요', { x: 390, y: 405, w: 1300, h: 60, fs: 40, color: '#4a463e', align: 'left' });   // 12/3: 오른쪽 작은 쪽지 대신 물음 아래 한 줄
   });
+
+  // 12/5 선생님: 힌트 보기 등. 켜면 그 장의 형광펜(.marker)이 보임. 끌기는 setPointerCapture로 이 요소에만 듣고 손을 떼면 끝(창 리스너 없음)
+  C.lamp = h => {
+    const e = h.paper(null, { x: 1730, y: -40, w: 170, h: 420, bg: 'transparent', step: 0 }); e.classList.add('lamp'); e.tabIndex = 0; e.setAttribute('role', 'button'); e.setAttribute('aria-label', '힌트 보기');
+    e.insertAdjacentHTML('beforeend', `<i class="cone"></i><img class="shade" src="${DECK.img('g_lamp.webp')}" alt=""><img class="cord" src="${DECK.img('g_cord.webp')}" alt=""><span class="llb">힌트 보기</span>`);
+    const cord = e.querySelector('.cord'); let y0 = null, dy = 0, moved = false;
+    const flip = () => { const sl = e.closest('.slide'), on = e.classList.toggle('lit'); sl.querySelectorAll('.marker').forEach(m => { if (m._base == null) m._base = m.classList.contains('show'); if (on) { m.classList.remove('hide'); m.classList.add('show'); } else if (!m._base) { m.classList.remove('show'); m.classList.add('hide'); } }); DECK.sfx(on ? 'chime' : 'pop'); };
+    e.addEventListener('click', ev => ev.stopPropagation());
+    e.addEventListener('pointerdown', ev => { ev.stopPropagation(); y0 = ev.clientY; dy = 0; moved = false; e.setPointerCapture(ev.pointerId); e.classList.add('drag'); });
+    e.addEventListener('pointermove', ev => { if (y0 == null) return; const k = e.getBoundingClientRect().height / 420; dy = Math.max(0, Math.min(90, (ev.clientY - y0) / k)); if (dy > 6) moved = true; cord.style.transform = `translateY(${dy}px)`; });
+    const up = () => { if (y0 == null) return; y0 = null; e.classList.remove('drag'); cord.style.transform = ''; if (!moved || dy > 40) flip(); };
+    e.addEventListener('pointerup', up); e.addEventListener('pointercancel', () => { y0 = null; e.classList.remove('drag'); cord.style.transform = ''; });
+    e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); flip(); } });
+    return e;
+  };
 
   // 게임 안내
   C.gameHow = (T, sec) => T.slide('kraft', h => {
@@ -145,12 +161,15 @@
   C.goalCheck = (T, sec, goal) => T.slide('kraft', h => {
     T.head(h, sec, '오늘 목표를 해냈나요?');
     h.paper(goal, { x: 260, y: 180, w: 1400, h: 200, r: -1, bg: 'butter', fs: 60, torn: true, tape: 'tl tr', snd: 'pop', anim: 'pop', vo: 'goal_check' });
-    [['혼자 했어요', 3, 'green', 'mint'], ['도움 받아 했어요', 2, 'orange', 'butter'], ['다음에 더 해요', 1, 'blue', 'sky']].forEach(([t, n, c, bg], i) => {
-      const x = 170 + i * 560;
-      h.paper(null, { x, y: 450, w: 500, h: 460, r: [-2, 1.5, -1][i], bg, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' });
-      for (let k = 0; k < n; k++) h.doo('star', { x: x + 250 - n * 65 + k * 130, y: 520, w: 120, h: 120, color: c, fill: '#ffe59a', sw: 7, step: 1 });
-      h.text(t, { x, y: 720, w: 500, h: 110, fs: t.length > 6 ? 50 : 58, color: c, step: 1 });
+    // 12/5 선생님: 「혼자 했어요」 → 「내 방법으로 했어요」, 별 개수 줄 세우기 없앰. 누르면 체크가 그려지고 별 스티커(하나만 고름)
+    const cards = [['내 방법으로 했어요', 'card_me.webp', 'green', 'mint'], ['도움 받아 했어요', 'card_ask.webp', 'orange', 'butter'], ['다음에 더 해요', 'card_wait.webp', 'blue', 'sky']].map(([t, im, c, bg], i) => {
+      const x = 170 + i * 560, e = h.paper(null, { x, y: 450, w: 500, h: 460, r: [-2, 1.5, -1][i], bg, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' });
+      e.classList.add('gcard'); e.style.color = DECK.col ? DECK.col(c) : c; e.tabIndex = 0; e.setAttribute('role', 'button'); e.setAttribute('aria-label', t);
+      e.insertAdjacentHTML('beforeend', `<img class="gpic" src="${DECK.img(im)}" alt=""><span class="gt" style="font-size:${t.length > 7 ? 50 : 56}px">${t}</span><span class="gck"><img src="${DECK.img('g_box.webp')}" alt=""><img class="v" src="${DECK.img('g_check.webp')}" alt=""></span><img class="gst" src="${DECK.img('g_star.webp')}" alt="">`);
+      return e;
     });
+    const pickCard = e => { const on = !e.classList.contains('gon'); cards.forEach(x => { x.classList.remove('gon', 'gdim'); if (on && x !== e) x.classList.add('gdim'); }); if (on) { e.classList.add('gon'); DECK.sfx('chime'); } };
+    cards.forEach(e => { e.addEventListener('click', ev => { ev.stopPropagation(); pickCard(e); }); e.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); pickCard(e); } }); });
     h.paper('손가락이나 카드로 알려요', { x: 510, y: 960, w: 900, h: 96, r: 1, bg: 'cream', fs: 46, torn: true, step: 2, anim: 'pop' });
   });
   window.COMMON = C;

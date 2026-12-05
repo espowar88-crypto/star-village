@@ -189,7 +189,7 @@
     // 12/3 결정판 D3: 키보드(Tab·Enter·Space)로도 고름, 고르기 전에는 바탕을 눌러도 넘어가지 않음(장 잠금), 두 번 틀리면 형광펜 단서
     pick(e, ok, onOk) { const sl = cur; e.classList.add('pick'); e.tabIndex = 0; e.setAttribute('role', 'button');
       if (!e.getAttribute('aria-label')) e.setAttribute('aria-label', (e.textContent || '').replace(/\s+/g, ' ').trim() || '보기');
-      e.addEventListener('click', ev => { ev.stopPropagation(); if (e._ox) e._ox.remove(); if (ok && onOk && e._done) return;
+      e.addEventListener('click', ev => { ev.stopPropagation(); clearTimeout(idleT); sl.classList.remove('idle'); if (e._ox) e._ox.remove(); if (ok && onOk && e._done) return;
       if (ok) { sl._answered = true; say('맞아요'); } else { sl._wrong = (sl._wrong || 0) + 1; say('다시 골라 봐요'); if (sl._wrong >= 2) sl.querySelectorAll('.marker').forEach(m => { m.classList.remove('hide'); m.classList.add('show'); }); }
       const W = e.offsetWidth + 80, Hh = e.offsetHeight + 80, sw = 12, m = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       m.setAttribute('class', 'ox ' + (ok ? 'o' : 'x')); m.setAttribute('viewBox', `0 0 ${W} ${Hh}`); m.setAttribute('width', W); m.setAttribute('height', Hh);
@@ -259,6 +259,7 @@
   }
   function resetSlide(s) {
     s.querySelectorAll('.it').forEach(e => { clearTimeout(e._lt); e.classList.remove('show', 'wiggle', 'bob', 'nudge'); e.classList.add('hide'); });
+    s.classList.remove('idle'); s.querySelectorAll('.lamp.lit, .gcard.gon, .gcard.gdim').forEach(e => e.classList.remove('lit', 'gon', 'gdim'));   // 12/5 힌트 등·목표 카드도 처음으로
   }
   function go(n, from = 'next') {
     if (n < 0 || n >= slides.length) return;
@@ -272,7 +273,8 @@
     if (old) (old._plays || []).forEach(p => { if (p._stop) p._stop(); p._stop = null; });   // 놀이: 타이머·움직임·그림을 모두 지움
     slides.forEach(sl => sl.querySelectorAll('.pick').forEach(p => { p._done = false; }));
     idx = n; const s = slides[idx]; s._answered = false; s._wrong = 0;
-    clearTimeout(calmT); slides.forEach(sl => sl.classList.remove('calm')); calmT = setTimeout(() => s.classList.add('calm'), 8000);   // 12/3 D2: 반복 움직임은 8초 뒤 멈춤
+    clearTimeout(calmT); slides.forEach(sl => sl.classList.remove('calm')); calmT = setTimeout(() => s.classList.add('calm'), 8000);
+    clearTimeout(idleT); if (s.querySelector('.pick')) idleT = setTimeout(() => { if (!s._answered && !still()) s.classList.add('idle'); }, 3000);   // 12/5 선생님: 3초 안 누르면 누를 곳 테두리만 세 번 두근(타이머 하나)   // 12/3 D2: 반복 움직임은 8초 뒤 멈춤
     s.querySelectorAll('iframe').forEach(f => { if (f.src !== f.dataset.src) f.src = f.dataset.src; });
     s.querySelectorAll('video').forEach(v => { if (!v.getAttribute('src')) v.src = v.dataset.src + V; v.muted = muted; v.currentTime = 0; v.play().catch(() => {}); });
     resetSlide(s); s.classList.add('on', 'enter');
@@ -289,7 +291,7 @@
     if (!ev.data || ev.data.cq !== 'done' || !/github\.io$/.test(new URL(ev.origin).hostname)) return;
     const s = slides[idx]; const e = s && s.querySelector('.cqdone'); if (e) { e.classList.add('done'); sfx('chime'); }
   });
-  let calmT = 0;
+  let calmT = 0, idleT = 0;
   function next() { const s = slides[idx]; if (step < s._max) { step++; reveal(s, step); } else go(idx + 1); }
   // 학생이 바탕을 누를 때: 고를 것이 남은 장이면 넘기지 않고 보기만 살짝 흔들어 알려 줌
   function tapNext() { const s = slides[idx]; if (s._lock && !s._answered) { s.querySelectorAll('.pick, .play .tap').forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }); return; } next(); }
@@ -407,7 +409,7 @@
   // 놀이(play.js)가 쓰는 목소리: 한 줄을 읽고 끝나면 풀림(소리 꺼짐·실패면 바로)
   function voice1(n) { return new Promise(res => { stopVoice(); if (muted || !n) return res(); let done = false; const fin = () => { if (done) return; done = true; voEl.removeEventListener('ended', fin); voEl.removeEventListener('error', fin); clearTimeout(t); res(); }; const t = setTimeout(fin, 9000); voEl.addEventListener('ended', fin); voEl.addEventListener('error', fin); voEl.src = 'voice/' + n + '.mp3' + V; voEl.play().catch(fin); }); }
   const still = () => document.documentElement.classList.contains('still');
-  window.DECK = { px, T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
+  window.DECK = { px, col, T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
     start(sections) {
       T.SECTIONS = sections; return T;
     },
