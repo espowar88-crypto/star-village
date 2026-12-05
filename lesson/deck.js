@@ -399,11 +399,12 @@
     },
   };
   // 12/2 선생님: 정답을 누르면 「맞아요!」 + 정답을 읽어 주고, 다 읽으면 다음 장으로
+  let okEnd = null;   // 12/5 안정성: 앞 정답 목소리 끝 리스너가 남아 쌓이지 않게 하나만 둠
   function okThen(name, text) {
     const sl = slides[idx]; if (!sl) return; const m = document.createElement('div'); m.className = 'okmsg'; m.setAttribute('aria-hidden', 'true'); m.textContent = text || '맞아요!'; sl.appendChild(m);
     const myIdx = idx; let fired = false; const go1 = () => { if (fired || idx !== myIdx) return; fired = true; clearTimeout(tm); go(idx + 1); };
     const tm = setTimeout(go1, 4200);   // 소리가 꺼져 있거나 못 읽어도 넘어감
-    if (name && !muted) { stopVoice(); const onEnd = () => { voEl.removeEventListener('ended', onEnd); setTimeout(go1, 700); }; voEl.addEventListener('ended', onEnd); voEl.src = 'voice/' + name + '.mp3' + V; voEl.play().catch(() => { setTimeout(go1, 1500); }); }
+    if (name && !muted) { stopVoice(); if (okEnd) voEl.removeEventListener('ended', okEnd); const onEnd = okEnd = () => { voEl.removeEventListener('ended', onEnd); okEnd = null; setTimeout(go1, 700); }; voEl.addEventListener('ended', onEnd); voEl.src = 'voice/' + name + '.mp3' + V; voEl.play().catch(() => { setTimeout(go1, 1500); }); }
     else setTimeout(go1, 1600);
   }
   // 놀이(play.js)가 쓰는 목소리: 한 줄을 읽고 끝나면 풀림(소리 꺼짐·실패면 바로)

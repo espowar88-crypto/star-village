@@ -244,3 +244,6 @@ html.still .frame .ld img, html.still .frame .ld span { animation: none !importa
 html.still .slide.idle .pick, html.still .gcard.gon .gck { animation: none !important; }
 html.still .gcard, html.still .gcard *, html.still .lamp * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .slide.idle .pick { animation: none; } }
+
+/* 12/5 안정성 검사: 정답 동그라미가 보인 뒤에도 그 아래 보기를 누를 수 있게(동그라미가 누름을 가로채던 것) */
+.it.ans, .it.ans svg { pointer-events: none; }
