@@ -252,3 +252,7 @@ html.still .gcard, html.still .gcard *, html.still .lamp * { transition: none !i
 .paper.chips { background: none; box-shadow: none; padding: 0 0 0 6px; justify-content: flex-start; }
 .chips b { display: inline-block; font-weight: 400; padding: .02em .2em .06em; margin: 0 .05em; transform: rotate(var(--cr, 0deg)); background-image: var(--noise); background-size: 300px 300px; box-shadow: 0 2px 3px rgba(40,30,15,.22); line-height: 1.15; }
 .paper.note { letter-spacing: -.01em; }
+
+/* 12/6 선생님: 모든 장 오른쪽 아래에 벤가 로고 워터마크(은은하게, 누르기는 통과). 장 밖 공통 층이라 장마다 따로 넣지 않음 */
+#stage::after { content: ''; position: absolute; right: 36px; bottom: 26px; width: 280px; height: 104px; z-index: 1600; pointer-events: none;
+  background: url(img/wm_venga.webp) center / contain no-repeat; opacity: .14; mix-blend-mode: multiply; }
