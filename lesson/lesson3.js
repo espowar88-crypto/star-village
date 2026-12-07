@@ -216,6 +216,6 @@
     h.paper('묻는 사람도, 도와줘 하는 사람도, 내가 할게 하는 사람도', { x: 210, y: 580, w: 1500, h: 130, r: -1, bg: 'lilac', fs: 52, torn: true, tape: 'tl tr', step: 1, anim: 'slideR' });
     h.ransom('모두 별의 아이예요', { x: 440, y: 790, w: 1040, fs: 82, step: 2, snd: 'chime' });
   });
-  C.praise(T, SP ? 'card_me.webp' : 'card_together.webp', SP ? '나에게 편한 방법을 말했어요' : '서로의 방법을 묻고 대답대로 했어요', SP ? '내 방법을 말했어요' : '서로 물어봤어요');
+  C.praise(T, SP ? 'card_okay.webp' : 'card_together.webp', SP ? '나에게 편한 방법을 말했어요' : '서로의 방법을 묻고 대답대로 했어요', SP ? '내 방법을 말했어요' : '서로 물어봤어요');
   DECK.run();
 })();
