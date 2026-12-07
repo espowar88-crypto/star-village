@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #3b2f25; font-family: 'Jua', sans-serif; color: var(--ink); }
-#viewport { position: fixed; inset: 0 0 var(--uih) 0; display: flex; align-items: center; justify-content: center; }
+#viewport { position: fixed; inset: 0 0 calc(var(--uih) + var(--caph, 0px)) 0; display: flex; align-items: center; justify-content: center; }
 #stage { position: relative; width: 1920px; height: 1080px; transform-origin: center center; overflow: hidden; flex: none; }
 
 /* 바탕: 크라프트지 / 코르크 */
@@ -253,6 +253,20 @@ html.still .gcard, html.still .gcard *, html.still .lamp * { transition: none !i
 .chips b { display: inline-block; font-weight: 400; padding: .02em .2em .06em; margin: 0 .05em; transform: rotate(var(--cr, 0deg)); background-image: var(--noise); background-size: 300px 300px; box-shadow: 0 2px 3px rgba(40,30,15,.22); line-height: 1.15; }
 .paper.note { letter-spacing: -.01em; }
 
+/* 12/6 접근성(설정에서 켬, 기본 꺼짐) */
+#setMenu .sethd { font: 400 clamp(14px, 1vw, 22px) 'Jua', sans-serif; color: #e9dcc4; padding: 8px 4px 0; border-top: 1px solid #5a4a3a; margin-top: 4px; }
+#setMenu .a11y[aria-pressed="true"] { background: #ffe59a; }
+#setMenu .a11y[aria-pressed="true"]::after { content: ''; width: .45em; height: .85em; border: solid #2b3a55; border-width: 0 .18em .18em 0; transform: rotate(45deg); margin-left: auto; }
+html.a-cap { --caph: clamp(56px, 10vh, 150px); }   /* 자막을 켜면 화면을 조금 줄여 자막 자리를 따로 둠(그림을 가리지 않게) */
+#cap { position: fixed; left: 0; right: 0; bottom: var(--uih); height: var(--caph, 0px); z-index: 25; background: #111; color: #fff; font: 400 clamp(18px, min(2.3vw, 3.6vh), 44px)/1.3 'Jua', sans-serif; padding: 0 4vw; display: none; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+html.a-cap #cap { display: flex; }
+#cap:not(.on) { color: transparent; }
+html.a-contrast [class*="bg-"] { background: #f4efe4 !important; }
+html.a-contrast .paper, html.a-contrast .photo { background: #fff !important; box-shadow: 0 0 0 4px #111 !important; color: #111; }
+html.a-contrast .marker { background: rgba(255,214,0,.95); box-shadow: 0 0 0 6px #111; filter: none; }
+html.a-contrast .pick { outline: 4px solid #111; outline-offset: 6px; }
+html.a-contrast .pick:focus-visible { outline: 10px solid #0047ff; }
+html.a-contrast .scrap { display: none; }
 /* 12/6 선생님: 모든 장 오른쪽 아래에 벤가 로고 워터마크(은은하게, 누르기는 통과). 장 밖 공통 층이라 장마다 따로 넣지 않음 */
 #stage::after { content: ''; position: absolute; right: 36px; bottom: 26px; width: 280px; height: 104px; z-index: 1600; pointer-events: none;
   background: url(img/wm_venga.webp) center / contain no-repeat; opacity: .14; mix-blend-mode: multiply; }

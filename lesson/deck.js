@@ -255,6 +255,7 @@
       if (e.dataset.loop) { const d = parseFloat(e.style.getPropertyValue('--d')) || 0; const lp = e.dataset.loop; e._lt = setTimeout(() => { e.classList.remove('show'); e.classList.add(lp); }, (d + 0.8) * 1000); }
     });
     if (vq.length) { clearTimeout(voT); voT = setTimeout(() => voice(vq), 500); }
+    if (aOn('read')) readOut(list, vq.length > 0);
     // 앞 조각 다시 톡 (nudge = 이 step에서 흔들 조각)
     s.querySelectorAll(`[data-nudge="${k}"]`).forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); });
   }
@@ -270,7 +271,7 @@
     if (old && old !== slides[n]) old.querySelectorAll('.cqdone').forEach(e => e.classList.remove('done'));
     if (old && old !== slides[n]) old.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; });
     if (old && old !== slides[n]) old.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
-    stopVoice(); if (old && old !== slides[n]) old.querySelectorAll('.ox, .okmsg').forEach(e => e.remove());
+    stopVoice(); speakStop(); if (old && old !== slides[n]) old.querySelectorAll('.ox, .okmsg').forEach(e => e.remove());
     if (old) (old._plays || []).forEach(p => { if (p._stop) p._stop(); p._stop = null; });   // 놀이: 타이머·움직임·그림을 모두 지움
     slides.forEach(sl => sl.querySelectorAll('.pick').forEach(p => { p._done = false; }));
     idx = n; const s = slides[idx]; s._answered = false; s._wrong = 0;
@@ -297,7 +298,42 @@
   // 학생이 바탕을 누를 때: 고를 것이 남은 장이면 넘기지 않고 보기만 살짝 흔들어 알려 줌
   function tapNext() { const s = slides[idx]; if (s._lock && !s._answered) { s.querySelectorAll('.pick, .play .tap').forEach(e => { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }); return; } next(); }
   // 화면 읽기 알림(한 곳)
-  function say(t) { const L = document.getElementById('live'); if (L) { L.textContent = ''; setTimeout(() => { L.textContent = t; }, 30); } }
+  function say(t) { lastSay = t; const L = document.getElementById('live'); if (L) { L.textContent = ''; setTimeout(() => { L.textContent = t; }, 30); }
+    if (aOn('read') && t) { clearTimeout(sayT); sayT = setTimeout(() => { if (voEl.paused) speak([t]); }, 350); } }   // 놀이 글도 목소리 파일이 없으면 읽어 줌
+  let sayT = 0, lastSay = '';
+
+  // ---------- 12/6 선생님: 접근성(기본은 꺼짐, 설정에서 켬. 이 컴퓨터에 기억) ----------
+  // contrast 또렷한 화면 / read 글 읽어 주기(목소리 파일이 없는 글, 보기에 손을 대면 그 보기) / cap 말 자막(목소리를 글로) / time 넉넉한 시간(정답 뒤 저절로 안 넘어감)
+  const aOn = k => document.documentElement.classList.contains('a-' + k);
+  const tts = window.speechSynthesis;
+  const tx = n => n.nodeType === 3 ? n.data : n.nodeName === 'BR' ? ' ' : n.nodeType === 1 ? [...n.childNodes].map(c => c.nodeType === 1 ? ' ' + tx(c) + ' ' : tx(c)).join('') : '';   // 보이든 안 보이든 같은 글(읽어 주기 파일 이름이 이 글로 정해짐)
+  const plain = e => { const t = tx(e).replace(/\s+/g, ' ').replace(/\s*\|\s*/g, ', ').trim(); return /^(\S )+\S$/.test(t) ? t.replace(/ /g, '') : t; };   // 오린 글자(사 람 마 다)는 붙여 읽음
+  // 글 읽어 주기: 미리 구운 루미 목소리(voice/rd, 목록 rdlist.js)가 있으면 그것, 없으면 기기 음성. 한 줄씩 차례로
+  const RD = new Set((window.RD_LIST || '').split(' ').filter(Boolean));
+  const rdEl = new Audio(); rdEl.preload = 'none'; let spkTok = 0;
+  const rdName = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  function speakStop() { clearTimeout(sayT); spkTok++; rdEl.onended = rdEl.onerror = null; rdEl.pause(); if (tts) tts.cancel(); }
+  function speak(ts) {
+    if (muted) return; speakStop(); const tok = spkTok, q = ts.filter(Boolean);
+    const nx = () => {
+      if (tok !== spkTok || !q.length) return; const t = q.shift(), n = rdName(t);
+      if (RD.has(n)) { rdEl.onended = rdEl.onerror = nx; rdEl.src = 'voice/rd/rd_' + n + '.mp3' + V; rdEl.play().catch(nx); }
+      else if (tts) { const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 0.9; u.onend = u.onerror = nx; tts.speak(u); }
+      else nx();
+    };
+    nx();
+  }
+  function readOut(list, hasVo) {   // 이번에 나온 조각 중 목소리가 없는 글(제목·쪽지)
+    const ts = list.filter(e => !e.dataset.vo && !e.closest('[data-vo]') && !e.classList.contains('pick') && !e.dataset.noread && !e.closest('.play') && e.offsetWidth).map(plain).filter(t => t && t.length > 1);
+    if (!ts.length) return;
+    clearTimeout(sayT); sayT = setTimeout(() => { if (voEl.paused) speak(ts); else voEl.addEventListener('ended', () => { if (!vqNow.length && aOn('read')) speak(ts); }, { once: true }); }, hasVo ? 900 : 300);
+  }
+  // 말 자막: 지금 나는 목소리의 글을 화면 아래에(요소 하나를 다시 씀)
+  const capEl = document.createElement('div'); capEl.id = 'cap'; capEl.setAttribute('aria-hidden', 'true');
+  const capText = {};   // 장에 없는 목소리(정답 읽기)는 글을 따로 받아 둠
+  const capName = () => decodeURIComponent((voEl.src.split('/voice/')[1] || '').split('.mp3')[0]);
+  const capOff = () => capEl.classList.remove('on');
+  function aSet(k, on) { document.documentElement.classList.toggle('a-' + k, on); document.querySelectorAll(`.a11y[data-a="${k}"]`).forEach(b => b.setAttribute('aria-pressed', on)); try { localStorage.setItem('sv_a_' + k, on ? '1' : '0'); } catch (e) {} if (!on && k === 'read') speakStop(); if (!on && k === 'cap') capOff(); if (k === 'cap') fit(); }
   function prev() {
     const s = slides[idx];
     if (step > 0) { s.querySelectorAll(`.it[data-step="${step}"]`).forEach(e => { clearTimeout(e._lt); e.classList.remove('show', 'wiggle', 'bob'); e.classList.add('hide'); }); step--; }
@@ -313,6 +349,12 @@
   function voice(list) { if (muted) return; vqNow = list.slice(); playNext(); }
   function playNext() { const n = vqNow.shift(); if (!n) return; voEl.src = 'voice/' + n + '.mp3' + V; voEl.play().catch(() => {}); }
   voEl.addEventListener('ended', () => { if (vqNow.length) voT = setTimeout(playNext, 250); });
+  voEl.addEventListener('play', () => {
+    if (!aOn('cap')) return; const n = capName(), s = slides[idx];
+    const e = s && s.querySelector(`[data-vo="${CSS.escape(n)}"]`); const t = e ? plain(e) : (capText[n] || lastSay || '');
+    capEl.textContent = t; capEl.classList.toggle('on', !!t);
+  });
+  voEl.addEventListener('ended', capOff); voEl.addEventListener('pause', capOff);
   function stopVoice() { clearTimeout(voT); vqNow = []; if (!voEl.paused) voEl.pause(); }
 
   // ---------- 효과음 (WebAudio로 만듦, 파일 없음) ----------
@@ -348,7 +390,7 @@
   }
 
   // ---------- 화면 크기 맞추기 ----------
-  function fit() { const ui = document.getElementById('ui'), uh = ui ? ui.offsetHeight : 64; const s = Math.min(innerWidth / W, (innerHeight - uh) / H); stage.style.transform = `scale(${s})`; }
+  function fit() { const ui = document.getElementById('ui'), uh = ui ? ui.offsetHeight : 64; const vp = document.getElementById('viewport'), s = Math.min(innerWidth / W, ((vp && vp.clientHeight) || (innerHeight - uh)) / H); stage.style.transform = `scale(${s})`; }
 
   // 12/5 선생님 가안(잡지 오린 글자): 장 제목은 낱말마다 다른 글꼴·종이에 오려 붙임. 낱말은 쪼개지 않아 읽기 쉽게(글자 섞기는 큰 제목 ransom만)
   const CHIP_FF = [['BlackHan', .9], ['GowunBatang', .95], ['DoHyeon', 1], ['Jua', 1]];
@@ -394,7 +436,7 @@
         cur.setAttribute('aria-label', label + ' ' + title);
         // 12/3 P3 선생님: 미색 종이 위 넓은 여백, 오려 붙인 인물 하나, 가는 펜 낙서 몇 개(별 스티커·쪼가리 없음)
         h.paper(label, { x: 200, y: 200, w: 280, h: 92, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 46, ff: 'BlackHan', torn: true, tape: 'tl', anim: 'pop' });
-        h.ransom(title, { x: 200, y: 330, w: 1500, fs: o.fs || Math.min(118, Math.floor(1300 / title.length) - 10), anim: 'fade' });
+        h.ransom(title, { x: 200, y: 330, w: 1500, fs: o.fs || Math.min(118, Math.floor(1100 / title.length) - 14), anim: 'fade' });   // 12/6 레이아웃: 긴 제목이 오른쪽 인물 그림에 닿지 않게
         h.stk(pic, { x: 1120, y: 400, w: 640, h: 470, pixel: px(pic), anim: 'drop', snd: 'pop' });
         h.doo('spark', { x: 1730, y: 560, w: 60, h: 60, color: '#3b342b', sw: 4, step: 0 });
         h.doo('x', { x: 110, y: 90, w: 34, h: 34, color: '#7a6f60', sw: 3, step: 0 });
@@ -404,7 +446,7 @@
         h.doo('line', { x: 120, y: 940, w: 1680, h: 16, color: '#8a7a62', sw: 4, step: 0 });
         T.SECTIONS.forEach(([t, cc], i) => {
           const on = i === idx, done = i < idx;
-          h.paper(t, { x: x0 + i * gap - 95, y: on ? 945 : 958, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'white' : '#f7f2e6', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 38 : 32, anim: 'fade', torn: true });
+          const pe = h.paper(t, { x: x0 + i * gap - 95, y: on ? 945 : 958, w: 190, h: on ? 92 : 72, r: (i % 2 ? 3 : -3), bg: on ? '#2a2925' : done ? 'white' : '#f7f2e6', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 38 : 32, anim: 'fade', torn: true }); pe.dataset.noread = '1';
         });
       });
     },
@@ -425,8 +467,9 @@
   // 12/2 선생님: 정답을 누르면 「맞아요!」 + 정답을 읽어 주고, 다 읽으면 다음 장으로
   let okEnd = null;   // 12/5 안정성: 앞 정답 목소리 끝 리스너가 남아 쌓이지 않게 하나만 둠
   function okThen(name, text) {
+    if (name && text) capText[name] = text;
     const sl = slides[idx]; if (!sl) return; const m = document.createElement('div'); m.className = 'okmsg'; m.setAttribute('aria-hidden', 'true'); m.textContent = text || '맞아요!'; sl.appendChild(m);
-    const myIdx = idx; let fired = false; const go1 = () => { if (fired || idx !== myIdx) return; fired = true; clearTimeout(tm); go(idx + 1); };
+    const myIdx = idx; let fired = false; const go1 = () => { if (fired || idx !== myIdx || aOn('time')) return; fired = true; clearTimeout(tm); go(idx + 1); };
     const tm = setTimeout(go1, 4200);   // 소리가 꺼져 있거나 못 읽어도 넘어감
     if (name && !muted) { stopVoice(); if (okEnd) voEl.removeEventListener('ended', okEnd); const onEnd = okEnd = () => { voEl.removeEventListener('ended', onEnd); okEnd = null; setTimeout(go1, 700); }; voEl.addEventListener('ended', onEnd); voEl.src = 'voice/' + name + '.mp3' + V; voEl.play().catch(() => { setTimeout(go1, 1500); }); }
     else setTimeout(go1, 1600);
@@ -434,7 +477,7 @@
   // 놀이(play.js)가 쓰는 목소리: 한 줄을 읽고 끝나면 풀림(소리 꺼짐·실패면 바로)
   function voice1(n) { return new Promise(res => { stopVoice(); if (muted || !n) return res(); let done = false; const fin = () => { if (done) return; done = true; voEl.removeEventListener('ended', fin); voEl.removeEventListener('error', fin); clearTimeout(t); res(); }; const t = setTimeout(fin, 9000); voEl.addEventListener('ended', fin); voEl.addEventListener('error', fin); voEl.src = 'voice/' + n + '.mp3' + V; voEl.play().catch(fin); }); }
   const still = () => document.documentElement.classList.contains('still');
-  window.DECK = { px, col, T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
+  window.DECK = { plain, px, col, T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
     start(sections) {
       T.SECTIONS = sections; return T;
     },
@@ -462,6 +505,10 @@
       const bS = document.getElementById('bStill'), setStill = on => { document.documentElement.classList.toggle('still', on); if (bS) { bS.textContent = on ? '움직임 켜기' : '움직임 줄이기'; bS.setAttribute('aria-pressed', on); } };
       try { setStill(localStorage.getItem('sv_still') === '1' || (matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)); } catch (e) { setStill(false); }
       if (bS) bS.onclick = () => { const on = !still(); setStill(on); try { localStorage.setItem('sv_still', on ? '1' : '0'); } catch (e) {} };
+      document.body.appendChild(capEl);
+      document.querySelectorAll('.a11y').forEach(b => { const k = b.dataset.a; let on = false; try { on = localStorage.getItem('sv_a_' + k) === '1'; } catch (e) {} aSet(k, on); b.onclick = (e) => { e.stopPropagation(); aSet(k, !aOn(k)); }; });
+      let lastPick = null; const pickRead = e => { const p = e.target.closest && e.target.closest('.pick, .pb'); if (!aOn('read') || !p || p === lastPick) return; lastPick = p; speak([plain(p) || p.getAttribute('aria-label') || '']); };
+      stage.addEventListener('pointerover', pickRead); stage.addEventListener('focusin', pickRead); stage.addEventListener('pointerout', e => { if (e.target.closest && e.target.closest('.pick, .pb') === lastPick) lastPick = null; });
       const bM = document.getElementById('bMusic');
       if (bM) bM.onclick = () => { musicOn = !musicOn; bM.textContent = musicOn ? '음악 끄기' : '음악 켜기'; setBgm(); };
       // 12/3 검토판 D7: [설정] 묶음과 쉬는 동안 단추 흐리기(타이머 하나를 다시 씀, 쌓이지 않음)

@@ -25,7 +25,8 @@
   // 퀴즈 앞 장에서 보여 줄 그 사람의 특징(C.Q와 같은 번호)
   C.QF = [null, '손과 귀로 길을 알아요', '조용한 곳이 편해요', '그림 카드로 말해요', '휠체어를 타고 다녀요', '하고 싶은 말을 그림 카드로 전해요', '천천히 걸어요', '긴 글보다 그림이 쉬워요', '손으로 말해요', '잃어버린 별을 찾고 있어요'];
   // 퀴즈 한 묶음(1~3문제): 누구를 도울까 → 게임 창 → 정리(무엇이 생겼나, 한 줄 정리)
-  C.round = (T, sec, no, qs, sum, lv = C.LV) => {
+  // 12/6: ttl = 정리 장 제목(1차시는 「누구에게 어떤 방법이 편했나요?」, 2차시는 「무엇이 생겼나요?」)
+  C.round = (T, sec, no, qs, sum, lv = C.LV, ttl = '무엇이 생겼나요?') => {
     const url = C.GAME + '?q=' + (qs.length > 1 ? qs[0] + '-' + qs[qs.length - 1] : qs[0]) + '&lv=' + lv;
     const n = qs.length, w = n === 1 ? 560 : n === 2 ? 520 : 460, gap = n === 1 ? 0 : n === 2 ? 140 : 90;
     const x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
@@ -45,7 +46,7 @@
       h.link('창이 안 보이면 여기를 눌러요', url, { x: 1180, y: 22, w: 700, h: 76, r: 1, bg: 'cream', fs: 38, torn: true });
     });
     T.slide('kraft', h => {
-      T.head(h, sec, '퀴즈 ' + no + '  무엇이 생겼나요?', { tw: 1000 });
+      T.head(h, sec, '퀴즈 ' + no + '  ' + ttl, { tw: 1100 });
       qs.forEach((q, i) => { const [k, nm, im, lb] = C.Q[q], x = x0 + i * (w + gap);
         h.paper(null, { x, y: 170, w, h: 640, r: [-2, 1.5, -1][i], bg: ['sky', 'mint', 'lilac'][i], tape: 'tc' });
         h.stk('pt_' + k + '.webp', { x: x + 20, y: 190, w: w * .42, h: 300 });
@@ -91,12 +92,12 @@
     T.head(h, sec, title);
     h.stk(q.pt, { x: 110, y: 190, w: 240, h: 330, anim: 'slideL' });
     h.say(q.text, { x: 390, y: 220, w: 1300, h: 170, fs: 64, dir: 'l', bg: 'butter', nudge: 1, vo: q.vo });
-    const xs = [270, 1030], y = 490, w = 640, hh = 500;
+    const xs = [270, 1030], y = 504, w = 640, hh = 486;   // 12/6 레이아웃: 안내 글과 카드 테이프가 닿지 않게 조금 내림
     const hs = hint === 'strong' ? 0 : hint === 'mid' ? 1 : 2;
     h.marker({ x: xs[ans] - 30, y: y - 30, w: w + 60, h: hh + 60, step: hs, r: -1 });
     opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: DECK.px(im) }), i === ans, () => DECK.okThen(okVo)));
     C.lamp(h);   // 12/5 선생님: 힌트 보기 = 줄 당기는 등(누르기·끌기 둘 다)
-    h.text('그림을 눌러서 골라요', { x: 390, y: 405, w: 1300, h: 60, fs: 40, color: '#4a463e', align: 'left' });   // 12/3: 오른쪽 작은 쪽지 대신 물음 아래 한 줄
+    h.text('그림을 눌러서 골라요', { x: 390, y: 404, w: 1300, h: 50, fs: 36, color: '#4a463e', align: 'left' });   // 12/3: 오른쪽 작은 쪽지 대신 물음 아래 한 줄
   });
 
   // 12/5 선생님: 힌트 보기 등. 켜면 그 장의 형광펜(.marker)이 보임. 끌기는 setPointerCapture로 이 요소에만 듣고 손을 떼면 끝(창 리스너 없음)
@@ -133,15 +134,29 @@
     if (next) h.paper('다음 시간: ' + next, { x: 940, y: 760, w: 820, h: 100, r: 1, bg: 'lilac', fs: 44, torn: true });   // 12/5: 「다음 시간에는」 장을 칭찬 장에 합침
     [[900, 180], [1700, 220], [1760, 760], [820, 820]].forEach(([x, y], i) => h.doo('star', { x, y, w: 110 + i * 10, h: 110 + i * 10, color: ['orange', 'red', 'purple', 'teal'][i], sw: 8 }));
   });
+  // 12/6: 보기 2·3개 자리(가운데 맞춤)와 글 크기
+  // 그림 보기 밑 글: 칸 넓이에 맞춰 한 줄로
+  C.capFs = (t, w) => Math.min(50, Math.floor((w - 40) / Math.max(1, t.replace(/["\s]/g, '').length + 1)));
+  C.optsXY = n => { const w = n === 3 ? 500 : 640, gap = n === 3 ? 40 : 70, x0 = (1920 - (n * w + (n - 1) * gap)) / 2;
+    return { w, xs: Array.from({ length: n }, (_, i) => x0 + i * (w + gap)), fs: t => n === 3 ? (t.length > 12 ? 44 : 50) : (t.length > 10 ? 54 : 62) }; };
+  // 12/6: 마을 친구 한 줄(주인공 + 친구들). 「모두 별의 아이」처럼 「모두」를 말하는 장에서 주인공만 보이지 않게
+  C.lineup = (h, ks, y, step) => { const w = Math.min(250, Math.floor(1700 / ks.length)), x0 = (1920 - ks.length * w) / 2;
+    ks.forEach((k, i) => h.stk('pt_' + k + '.webp', { x: x0 + i * w, y, w: w - 10, h: 330, step, snd: i === 0 ? 'pop' : undefined, anim: 'pop' })); };
   // 글 보기 두 개 중 눌러서 맞히기 (그림이 맞지 않는 보기는 글로)
   C.tpick = (T, sec, title, q, opts, ans, o = {}) => T.slide('kraft', h => {
     T.head(h, sec, title, o.head);
-    if (q.pt) h.stk(q.pt, { x: 110, y: 190, w: 260, h: 360, anim: 'slideL' });
-    h.paper(q.text, { x: 420, y: 210, w: 1360, h: 200, r: -1, bg: 'cream', fs: q.text.length > 30 ? 52 : 60, torn: true, tape: 'tl', nudge: 1 });
-    opts.forEach((t, i) => h.pick(h.paper(t, { x: [300, 1010][i], y: 520, w: 640, h: 300, r: i ? 1 : -1, bg: ['cream', 'white'][i], fs: t.length > 10 ? 54 : 62, torn: true, tape: 'tc' }), i === ans));
-    h.text('눌러서 골라요', { x: 420, y: 425, w: 1300, h: 60, fs: 40, color: '#4a463e', align: 'left' });
-    h.doo('circle', { cls: 'ans', x: [300, 1010][ans] - 40, y: 480, w: 720, h: 380, color: 'green', sw: 12, step: 1, snd: 'chime' });
-    if (o.after) h.paper(o.after, { x: 360, y: 900, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 1, anim: 'pop' });
+    const pic = Array.isArray(opts[0]);
+    if (q.pt) h.stk(q.pt, { x: 110, y: 190, w: 260, h: pic ? 290 : 360, anim: 'slideL' });   // 그림 보기 땐 인물을 줄여 첫 카드와 안 겹치게
+    h.paper(q.text, { x: 420, y: 210, w: 1360, h: 200, r: -1, bg: 'cream', fs: q.text.length > 40 ? 46 : q.text.length > 30 ? 52 : 60, torn: true, tape: 'tl', nudge: 1, vo: q.vo });
+    // 12/6: 보기 2개 또는 3개(일반학교 판은 그럴듯한 오답을 하나 더)
+    const L = C.optsXY(opts.length);
+    // 12/6 선생님: 보기 카드에 그림 단서(게임 인물 그림). 보기는 글만 또는 [그림, 글]
+    if (pic) h.marker({ x: L.xs[ans] - 26, y: 474, w: L.w + 52, h: 420, step: 1, r: -1, snd: 'chime' });   // 그림 보기는 글을 가리지 않게 뒤에 형광 칸(C.choose와 같은 방식)
+    opts.forEach((t, i) => h.pick(pic ? h.photo(t[0], { x: L.xs[i], y: 500, w: L.w, h: 390, r: [-1.5, 1.5, -1][i], contain: true, cap: t[1], capfs: C.capFs(t[1], L.w), caph: 86, tape: 'tc' })
+      : h.paper(t, { x: L.xs[i], y: 520, w: L.w, h: 300, r: [-1, 1, -0.5][i], bg: ['cream', 'white', 'cream'][i], fs: L.fs(t), torn: true, tape: 'tc' }), i === ans));
+    h.text('눌러서 골라요', { x: 420, y: pic ? 432 : 425, w: 1300, h: pic ? 50 : 60, fs: pic ? 36 : 40, color: '#4a463e', align: 'left' });
+    if (!pic) h.doo('circle', { cls: 'ans', x: L.xs[ans] - 40, y: 480, w: L.w + 80, h: 380, color: 'green', sw: 12, step: 1, snd: 'chime' });
+    if (o.after) h.paper(o.after, { x: 360, y: pic ? 914 : 900, w: 1200, h: 120, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 1, anim: 'pop' });
   });
   // 12/3 결정판 D1: 수업 안 작은 놀이 한 장(play.js). 게임 창(iframe)을 띄우지 않아 바로 시작
   C.game = (T, sec, id, title) => T.slide('cork', h => {
@@ -153,8 +168,12 @@
   C.poll = (T, sec, title, q, opts) => T.slide('kraft', h => {
     T.head(h, sec, title);
     if (q.pt) h.stk(q.pt, { x: 110, y: 190, w: 260, h: 360, anim: 'slideL' });
-    h.paper(q.text, { x: 420, y: 210, w: 1360, h: 200, r: -1, bg: 'cream', fs: q.text.length > 30 ? 52 : 60, torn: true, tape: 'tl', vo: q.vo });
-    opts.forEach(([im, lb], i) => h.photo(im, { x: [300, 1010][i], y: 470, w: 640, h: 420, r: i ? 2 : -2, contain: true, pixel: DECK.px(im), cap: lb, capfs: lb.length > 9 ? 42 : 50, caph: 96, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' }));
+    h.paper(q.text, { x: 420, y: 210, w: 1360, h: 200, r: -1, bg: 'cream', fs: q.text.length > 40 ? 46 : q.text.length > 30 ? 52 : 60, torn: true, tape: 'tl', vo: q.vo });
+    // 12/6: 보기는 [그림, 이름] 또는 글만(문자열), 2개 또는 3개
+    const L = C.optsXY(opts.length);
+    opts.forEach((o, i) => typeof o === 'string'
+      ? h.paper(o, { x: L.xs[i], y: 500, w: L.w, h: 340, r: [-1, 1, -0.5][i], bg: ['cream', 'white', 'cream'][i], fs: L.fs(o), torn: true, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' })
+      : h.photo(o[0], { x: L.xs[i], y: 470, w: L.w, h: 420, r: [-2, 2, -1][i], contain: true, pixel: DECK.px(o[0]), cap: o[1], capfs: C.capFs(o[1], L.w), caph: 86, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' }));
     h.paper('어느 쪽일까요? 손을 들거나 가리켜요', { x: 460, y: 950, w: 1000, h: 100, r: -1, bg: 'butter', fs: 48, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   });
   // 12/5 평가 개선 7: 오늘 목표를 해냈나요? (학생이 가리켜 스스로 평가, 교사는 관찰 기록지에 적음)

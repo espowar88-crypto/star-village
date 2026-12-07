@@ -74,9 +74,9 @@ main{gap:32px;padding:24px 32px}
   <p class="now" id="now"></p>
 </section>
 <section class="pick" aria-label="차시 고르기"><h2><i>3</i>수업을 골라요</h2>
-  <a class="card" data-n="1" href="1.html"><span class="no">1차시</span><span><span class="t">사람마다 편한 방법이 달라요</span><small>친구 만나기, 게임 퀴즈, 도와줄까? 연습</small></span><span class="go">시작하기</span></a>
-  <a class="card" data-n="2" href="2.html"><span class="no">2차시</span><span><span class="t">모두가 편한 마을을 만들어요</span><small>막힌 곳 찾기, 게임 퀴즈, 우리 학교에서 찾기</small></span><span class="go">시작하기</span></a>
-  <a class="card" data-n="3" href="3.html"><span class="no">3차시</span><span><span class="t t3">나에게 편한 방법을 말해요</span><small class="s3">나는 이렇게 하면 편해요, 도와줘, 괜찮아</small></span><span class="go">시작하기</span></a>
+  <a class="card" data-n="1" href="1.html"><span class="no">1차시</span><span><span class="t">사람마다 편한 방법이 달라요</span><small>친구 만나기, 미루 놀이와 퀴즈, 나에게 편한 방법</small></span><span class="go">시작하기</span></a>
+  <a class="card" data-n="2" href="2.html"><span class="no">2차시</span><span><span class="t">모두가 편한 마을을 만들어요</span><small>무엇을 바꿀까, 누리 놀이와 퀴즈, 우리 교실 바꾸기</small></span><span class="go">시작하기</span></a>
+  <a class="card" data-n="3" href="3.html"><span class="no">3차시</span><span><span class="t t3">나에게 편한 방법을 말해요</span><small class="s3">나에게 편한 방법, 도와줘, 괜찮아, 나루 놀이</small></span><span class="go">시작하기</span></a>
 </section>
 <p class="foot">다음 단추나 오른쪽 화살표 키로 넘어가요. F 전체 화면, M 소리 끄기</p>
 </main>
@@ -89,7 +89,7 @@ main{gap:32px;padding:24px 32px}
     var f = get('for'), lv = get('lv');
     document.querySelectorAll('a.card').forEach(function (a) { a.href = a.dataset.n + '.html?for=' + f + '&lv=' + lv; });
     document.querySelector('.t3').textContent = f === 'gen' ? '서로의 방법을 묻고 존중해요' : '나에게 편한 방법을 말해요';
-    document.querySelector('.s3').textContent = f === 'gen' ? '물어보는 말, 거절 존중, 도움 요청' : '나는 이렇게 하면 편해요, 도와줘, 괜찮아';
+    document.querySelector('.s3').textContent = f === 'gen' ? '묻는 말과 세 약속, 대답대로 하기, 나루 놀이' : '나에게 편한 방법, 도와줘, 괜찮아, 나루 놀이';
     document.getElementById('now').textContent = '지금 고른 것: ' + (f === 'gen' ? '일반학교' : '특수학교') + ', 퀴즈 ' + ({ easy: '쉬움', normal: '보통', hard: '어려움' })[lv];
     try { localStorage.setItem(KEY, JSON.stringify({ for: f, lv: lv })); } catch (e) {}
   }

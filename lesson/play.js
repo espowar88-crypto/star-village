@@ -498,17 +498,17 @@
         const n = st.n, x0 = st.x0, top = [EDGE, GY - H];
         await G.walkTo(nuri, x0 - 30, GY, 160, 0);
         const frac = n < 8 ? 0.45 : 1, mid = lerp([x0, GY], top, frac);
-        await G.walkTo(nuri, mid[0], mid[1], n < 8 ? 120 : n < 12 ? 55 : 110, 3);
+        await G.walkTo(nuri, mid[0], mid[1], n < 8 ? 120 : n < 12 ? 95 : 110, 3);   // 12/6: 힘든 오르막을 55→95로(실패 뒤 다시 해 보기까지 22초 → 약 15초)
         let ok = false;
         if (n < 8) { G.fx('dust', mid[0], mid[1], pg, 1); DECK.sfx('no'); await G.ani(nuri, [{ left: nuri.style.left, top: nuri.style.top }, { left: (x0 - 30) + 'px', top: GY + 'px' }], { duration: 700, easing: 'ease-in' }); G.place(nuri, x0 - 30, GY); await G.no('plank', '너무 가팔라서 미끄러져.', 'n4_no', sl); }
         else if (n < 12) { G.fx('mark', top[0], top[1] - 130, pg, 1); await G.no('tired', '올라가긴 했는데 너무 힘들어. 조금 더 길게 해 줄래?', 'n4_tired', sl); }
         else if (st.pref === 'rail' && !st.rail) { G.fx('mark', top[0], top[1] - 130, pg, 1); await G.no('rail', '손잡이가 있으면 더 안전해.', 'n4_rail', railB); }
         else ok = true;
         if (ok) { await G.walkTo(nuri, EDGE + 80, GY - H, 110, 0); G.ok(); st.res && st.res(); return; }
-        await G.walkTo(nuri, 120, GY, 260, 1); G.face(nuri, 0);
+        await G.walkTo(nuri, 120, GY, 420, 1); G.face(nuri, 0);
         st.busy = false; go.disabled = sl.disabled = false; if (railB) railB.disabled = false;
       }
-      Object.assign(st, { draw, tryIt, railB, rail, EDGE, GY, H, ctl });
+      Object.assign(st, { draw, tryIt, railB, railEl: rail, EDGE, GY, H, ctl });   // 12/6: 손잡이 그림을 st.rail에 넣어 손잡이 켬·끔 값을 덮던 것 고침(첫 누름이 먹지 않고, 손잡이 없이도 통과됨)
       G.st = st;
     },
     play(G) { return new Promise(res => { const st = G.st; st.res = res; G.finish = () => { if (st.busy) return; st.sl.value = 12; st.draw(); if (st.pref === 'rail' && !st.rail && st.railB) st.railB.click(); st.tryIt(); }; }); },
