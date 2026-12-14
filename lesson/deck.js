@@ -26,7 +26,11 @@
   const COL = { ink: '#2a2925', red: '#b8432f', green: '#2f6a40', blue: '#4a463e', purple: '#4a463e', orange: '#4a463e', teal: '#4a463e', pinkd: '#4a463e' };
   const col = c => COL[c] || PAL[c] || c;
   const V = window.DV ? '?v=' + window.DV : '';   // 판 번호: 옛 저장본(서비스워커·캐시) 대신 새 파일을 받게
-  const img = n => IMG + n + V;
+  // 12/14 선생님: PAPER 스타일 = 팝업북 입체(popup.css). ?style=collage 면 옛 콜라주. 새 종이 그림(img/pop/이름.webp)이 있으면 그것을 씀(make.py가 POPIMG 목록을 넣음)
+  const TH = new URLSearchParams(location.search).get('style') === 'collage' ? 'collage' : 'pop';
+  document.documentElement.classList.add('th-' + TH);
+  const POP = new Set(TH === 'pop' && window.POPIMG ? window.POPIMG : []);
+  const img = n => { const b = String(n).replace(/\.\w+$/, ''); return POP.has(b) ? IMG + 'pop/' + b + '.webp' + V : IMG + n + V; };
 
   // ---------- 조각 만들기 ----------
   let cur = null; // 지금 만드는 장
@@ -84,6 +88,7 @@
       const e = base('photo', o);
       const im = document.createElement('div'); im.className = 'img' + (o.contain ? ' contain' : '') + ((o.pixel ?? px(name)) ? ' pixel' : '');
       im.style.backgroundImage = `url(${img(name)})`; e.appendChild(im);
+      if (POP.has(String(name).replace(/\.\w+$/, ''))) { e.classList.add('pp'); if (/^pt_/.test(name)) e.classList.add('ppt'); }   // 12/14 새 종이 그림: 틀 안 배경 없이, 인물은 틀 없이 서 있게
       // 12/3 A2: 그림 뜻을 화면 읽기에 알림(캡션이 있으면 캡션, 없으면 alt, 둘 다 없으면 장식)
       const alt = o.alt || (o.cap ? String(o.cap).replace(/<[^>]+>/g, ' ').trim() : '');
       if (alt) { im.setAttribute('role', 'img'); im.setAttribute('aria-label', alt); } else im.setAttribute('aria-hidden', 'true');
@@ -96,7 +101,7 @@
     stk(name, o) {
       if (name === 'pt_lumi.webp' && !o.still) o = Object.assign({}, o, { loop: 'float' });   // 12/2 선생님: 루미는 늘 둥둥
       const e = base('', o);
-      const im = document.createElement('img'); im.src = img(name); im.className = 'stk' + (o.plain ? ' plain' : '') + ((o.pixel ?? px(name)) ? ' pixel' : ''); im.alt = o.alt || '';
+      const im = document.createElement('img'); im.src = img(name); im.className = 'stk' + (o.plain ? ' plain' : '') + ((o.pixel ?? px(name)) ? ' pixel' : '') + (POP.has(String(name).replace(/\.\w+$/, '')) ? ' pp' : ''); im.alt = o.alt || '';
       im.draggable = false; e.appendChild(im);
       if (o.move) im.classList.add(o.move);
       return e;
@@ -228,9 +233,20 @@
   (() => { const ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'); sv.setAttribute('width', 0); sv.setAttribute('height', 0); sv.style.position = 'absolute';
     sv.innerHTML = [3, 17, 41].map((sd, i) => `<filter id="boil${i}"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${sd}"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>`).join('');
     document.body.appendChild(sv); })();
+  // 12/14 팝업북 구간 장: 뒤에서 앞으로 언덕 3겹(종이 색 세이지 셋)과 초승달. 그림이 오면(img/pop/bg_night) 그 그림이 바탕
+  function popScene() {
+    const d = document.createElement('div'); d.className = 'popsc'; d.setAttribute('aria-hidden', 'true');
+    const hill = (cls, fill, path) => `<div class="hl ${cls}"><svg viewBox="0 0 1860 400" preserveAspectRatio="none"><path d="${path}" fill="${fill}"/></svg></div>`;
+    d.innerHTML = `<svg class="moon" viewBox="0 0 100 100"><path d="M62 8a44 44 0 1 0 30 70A36 36 0 1 1 62 8z" fill="#f2c14e"/></svg>`
+      + hill('h1', '#6b8f6a', 'M0 400V210C140 120 300 90 470 150C620 205 720 110 900 90C1080 70 1200 170 1380 140C1560 110 1700 60 1860 120V400Z')
+      + hill('h2', '#86a982', 'M0 400V250C180 180 360 230 540 200C760 160 900 250 1120 220C1340 190 1520 150 1860 230V400Z')
+      + hill('h3', '#a8c69f', 'M0 400V300C220 250 420 300 660 280C900 260 1100 320 1360 290C1560 268 1720 250 1860 280V400Z');
+    return d;
+  }
   function slide(bg, fn, meta = {}) {
     const s = document.createElement('section'); s.className = 'slide bg-' + (bg || 'kraft');
     stage.appendChild(s); cur = s;
+    if (TH === 'pop' && bg === 'sheet' && !POP.has('bg_night')) s.appendChild(popScene());   // 12/14 팝업북: 밤 책장 위 언덕 3겹·달(장이 열릴 때 솟아오름)
     if (meta.scraps) scraps(slides.length);   // 12/3 D2: 종이 쪼가리 장식은 구간 장에만
     fn(H_); cur = null; noteFont(s);
     s._lock = !!s.querySelector('.pick, .play');   // 고를 것이 있는 장은 고르기 전엔 바탕 누르기로 안 넘어감(교사는 →·[다음])
@@ -249,7 +265,7 @@
     const list = [...s.querySelectorAll(`.it[data-step="${k}"]`)];
     list.forEach((e, i) => {
       e.classList.remove('hide'); e.classList.add('show');
-      e.style.setProperty('--d', (k === 0 ? 0.25 : 0) + Math.min(i * 0.09, 1.4) + 's');
+      e.style.setProperty('--d', (k === 0 ? (TH === 'pop' ? 0.45 : 0.25) : 0) + Math.min(i * (TH === 'pop' ? 0.07 : 0.09), 1.4) + 's');   // 12/14 팝업북: 책장이 넘어간 뒤 일어섬
       if (e.dataset.snd && snd < 2) { const d = parseFloat(e.style.getPropertyValue('--d')) || 0; const kind = e.dataset.snd; setTimeout(() => sfx(kind), d * 1000); snd++; }
       if (e.dataset.vo) vq.push(e.dataset.vo);
       if (e.dataset.loop) { const d = parseFloat(e.style.getPropertyValue('--d')) || 0; const lp = e.dataset.loop; e._lt = setTimeout(() => { e.classList.remove('show'); e.classList.add(lp); }, (d + 0.8) * 1000); }
@@ -279,7 +295,10 @@
     clearTimeout(idleT); if (s.querySelector('.pick')) idleT = setTimeout(() => { if (!s._answered && !still()) s.classList.add('idle'); }, 3000);   // 12/5 선생님: 3초 안 누르면 누를 곳 테두리만 세 번 두근(타이머 하나)   // 12/3 D2: 반복 움직임은 8초 뒤 멈춤
     s.querySelectorAll('iframe').forEach(f => { if (f.src !== f.dataset.src) f.src = f.dataset.src; });
     s.querySelectorAll('video').forEach(v => { if (!v.getAttribute('src')) v.src = v.dataset.src + V; v.muted = muted; v.currentTime = 0; v.play().catch(() => {}); });
+    if (TH === 'pop' && !s._pf) { s._pf = 1; popFit(s); }   // 12/14 두 쪽 나눔은 처음 열 때 한 번(크기를 잴 수 있을 때)
     resetSlide(s); s.classList.add('on', 'enter');
+    if (TH === 'pop' && old && old !== s && !still()) { let t = document.getElementById('turn'); if (!t) { t = document.createElement('div'); t.id = 'turn'; t.setAttribute('aria-hidden', 'true'); stage.appendChild(t); t.addEventListener('animationend', () => t.classList.remove('go', 'b')); }
+      t.classList.remove('go', 'b'); void t.offsetWidth; t.classList.add('go'); if (back) t.classList.add('b'); }   // 12/14 팝업북: 책장 한 장이 넘어감(요소 하나를 다시 씀)
     step = 0; reveal(s, 0);
     (s._plays || []).forEach(p => { if (window.PLAY) p._stop = PLAY.mount(p, p._def, s); });
     if (from === 'back') { for (let k = 1; k <= s._max; k++) { step = k; reveal(s, k); } }
@@ -410,12 +429,94 @@
       if (e.querySelector('.it, img') || e.closest(NOTE_SKIP)) return;
       const t = e.textContent.replace(/\s/g, ''), fs = parseFloat(e.style.fontSize), ff = e.style.fontFamily || '';
       if (!t || t.length > 12 || !(fs >= 26 && fs <= 42) || /BlackHan|NanumPen|DoHyeon/.test(ff)) return;
-      e.style.fontFamily = 'GowunBatang, Jua, sans-serif'; e.classList.add('note');
+      if (TH !== 'pop') e.style.fontFamily = 'GowunBatang, Jua, sans-serif'; e.classList.add('note');   // 12/14 팝업북은 본문 주아체
     });
   }
   // 12/2 선생님: 글꼴을 더 다양하게. 장 제목은 장마다 글꼴을 돌려 씀(본문은 주아체 그대로)
   // 12/3 D2: 읽어야 하는 장 제목은 굵고 또렷한 두 글꼴만(가는 손글씨 글꼴은 뺌)
   const TITLE_FF = [['Jua', 1], ['DoHyeon', 1.04], ['Jua', 1], ['DoHyeon', 1.04]];
+
+  // ---------- 12/14 팝업북: 두 쪽 나눔 (선생님 「펼친 책이면 접히는 부분까지」) ----------
+  // 책 가운데 접힌 선(x 960) 둘레는 비움. 왼쪽 쪽 70~915, 오른쪽 쪽 1005~1850.
+  // 넓은 영상·놀이·퀴즈 틀만 접힌 곳에서 일어선 「다리 판」(bridge)으로 두 쪽을 걸침.
+  const PG = { L: [70, 915], R: [1005, 1850], mid: 960 };
+  function popHead(h, label, title, o) {
+    const t = String(title), plain = t.replace(/<[^>]+>/g, ''), n = plain.length;
+    const lb = h.paper(label, { x: 70, y: 0, w: Math.max(150, 46 + label.length * 30), h: 58, r: 0, bg: '#2a2925', color: '#f7f2e6', fs: 30, ff: 'BlackHan', torn: true, cls: 'seclabel bmark' }); lb.dataset.pl = 'fix';
+    const fs = Math.min(o.tfs || 66, Math.floor((PG.L[1] - PG.L[0] - 70) / Math.max(n, 1))), tw = Math.min(PG.L[1] - PG.L[0], 70 + n * fs), ch = chips(t, slides.length);
+    let e;
+    if (ch) { e = h.paper(null, { x: 70, y: 66, w: tw, h: 100, r: 0, bg: 'transparent', fs, cls: 'chips', anim: 'slideL' }); e.innerHTML = '<span>' + ch + '</span>'; }
+    else e = h.paper(t, { x: 70, y: 66, w: tw, h: 100, r: 0, bg: 'white', fs, torn: true, anim: 'slideL' });
+    e.dataset.pl = 'fix';
+  }
+  function popSection(idx, label, title, pic, o) {
+    // 12/14 새 그림 P2(밤 책): 책장 뒤에 밤하늘·언덕·마을이 서 있는 펼친 책. 글은 왼쪽 책장, 인물은 오른쪽 책장
+    const IMGBG = POP.has('bg_night');
+    slide('sheet', h => {
+      if (IMGBG) cur.classList.add('bgimg');
+      cur.setAttribute('aria-label', label + ' ' + title);
+      const fix = e => { e.dataset.pl = 'fix'; return e; };
+      const top = IMGBG ? 380 : 190;
+      fix(h.paper(label, { x: 140, y: top, w: 260, h: 88, r: 0, bg: '#2a2925', color: '#f7f2e6', fs: 44, ff: 'BlackHan', torn: true, anim: 'pop', cls: 'seclabel' }));
+      const words = title.split(' '); let lines = [title];
+      if (title.length > 7 && words.length > 1) { let best = null; for (let i = 1; i < words.length; i++) { const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), m = Math.max(a.length, b.length); if (!best || m < best[0]) best = [m, a, b]; } lines = [best[1], best[2]]; }
+      const L = Math.max(...lines.map(x => x.length)), fs = o.fs ? Math.min(o.fs, 108) : Math.min(108, Math.floor(700 / L) - 6);
+      lines.forEach((t2, i) => fix(h.ransom(t2, { x: 140, y: top + 120 + i * (fs + 30), w: 760, fs, anim: 'fade' })));
+      fix(h.stk(pic, IMGBG ? { x: 1130, y: 360, w: 620, h: 480, pixel: px(pic), anim: 'drop', snd: 'pop' } : { x: 1090, y: 250, w: 680, h: 560, pixel: px(pic), anim: 'drop', snd: 'pop' }));
+      if (!IMGBG) { fix(h.doo('x', { x: 110, y: 90, w: 34, h: 34, color: '#7a6f60', sw: 3, step: 0 })); fix(h.doo('x', { x: 1790, y: 120, w: 28, h: 28, color: '#7a6f60', sw: 3, step: 0 })); fix(h.doo('spark', { x: 1770, y: 300, w: 56, h: 56, color: '#3b342b', sw: 4, step: 0 })); }
+      const n = T.SECTIONS.length, nl = Math.ceil(n / 2), ty = IMGBG ? 846 : 952;
+      T.SECTIONS.forEach(([t, cc], i) => {
+        const left = i < nl, j = left ? i : i - nl, m = left ? nl : n - nl, [a, b] = left ? [100, 915] : [1005, 1820];
+        const slot = (b - a) / m, on = i === idx, done = i < idx, w = Math.min(190, slot - 16);
+        const pe = h.paper(t, { x: a + j * slot + (slot - w) / 2, y: on ? ty - 8 : ty, w, h: on ? 84 : 70, r: 0, bg: on ? '#2a2925' : done ? 'white' : '#f7f2e6', color: on ? '#f7f2e6' : done ? 'ink' : '#6f6450', fs: on ? 36 : 30, anim: 'fade', cls: 'tab' });
+        pe.dataset.noread = '1'; fix(pe);
+      });
+    });
+  }
+  const IMGLIKE = '.photo, .stk, .doo, .draw, .marker, .img';
+  function popFit(s) {
+    const side = { L: [], R: [] }, wide = [];
+    [...s.children].forEach(e => {
+      if (!e.classList.contains('it') || e.dataset.pl === 'fix') return;
+      const x = parseFloat(e.style.left), w = parseFloat(e.style.width) || e.offsetWidth;
+      if (!(w > 1) || isNaN(x)) return;
+      const r = x + w, cx = x + w / 2;
+      if (e.matches('.frame, .play, .vbox') || e.querySelector('video, iframe')) { if (x < PG.mid && r > PG.mid) e.classList.add('bridge'); return; }
+      if (w > 560 && x < PG.mid - 20 && r > PG.mid + 20) { wide.push([e, x, w]); return; }   // 넓은 글 띠는 아래에서 한쪽 쪽에 맞춤
+      side[cx < PG.mid ? 'L' : 'R'].push([e, x, w]);
+    });
+    for (const k of ['L', 'R']) {
+      const arr = side[k]; if (!arr.length) continue;
+      const [p0, p1] = PG[k], lo = Math.min(...arr.map(a => a[1])), hi = Math.max(...arr.map(a => a[1] + a[2]));
+      const inside = k === 'L' ? hi <= p1 : lo >= p0; if (inside) continue;
+      const kk = Math.min(1, (p1 - p0) / (hi - lo)), span = (hi - lo) * kk;
+      const nlo = k === 'L' ? Math.max(p0, Math.min(lo, p1 - span)) : Math.min(p1 - span, Math.max(lo, p0));
+      arr.forEach(([e, x, w]) => {
+        e.style.left = (nlo + (x - lo) * kk) + 'px';
+        if (e.style.width) e.style.width = (w * kk) + 'px';
+        if (kk < 0.999 && e.matches(IMGLIKE) && e.style.height) { const hh = parseFloat(e.style.height); e.style.height = (hh * kk) + 'px'; e.style.top = (parseFloat(e.style.top) + hh * (1 - kk) / 2) + 'px'; }
+      });
+    }
+    // 넓은 글 띠: 다른 조각과 덜 겹치는 쪽으로(같으면 더 많이 걸친 쪽), 그 쪽 폭에 맞춤
+    const boxOf = e => ({ x: parseFloat(e.style.left), y: parseFloat(e.style.top), w: parseFloat(e.style.width) || e.offsetWidth, h: parseFloat(e.style.height) || e.offsetHeight });
+    const others = [...side.L, ...side.R].map(a => boxOf(a[0]));
+    wide.forEach(([e, x, w]) => {
+      const y = parseFloat(e.style.top), h = parseFloat(e.style.height) || e.offsetHeight;
+      const cand = ['L', 'R'].map(k => { const [p0, p1] = PG[k]; const nx = k === 'L' ? Math.max(p0, Math.min(x, p1 - Math.min(w, p1 - p0))) : Math.max(p0, Math.min(x + w, p1) - Math.min(w, p1 - p0)); const nw = Math.min(w, p1 - nx);
+        const ov = others.reduce((a, o) => a + Math.max(0, Math.min(nx + nw, o.x + o.w) - Math.max(nx, o.x)) * Math.max(0, Math.min(y + h, o.y + o.h) - Math.max(y, o.y)), 0);
+        const part = k === 'L' ? PG.mid - x : x + w - PG.mid; return { k, nx, nw, ov, part }; });
+      cand.sort((a, b) => (a.ov - b.ov) || (b.part - a.part));
+      const c = cand[0]; e.style.left = c.nx + 'px'; e.style.width = c.nw + 'px'; others.push({ x: c.nx, y, w: c.nw, h });
+    });
+    // 글이 좁아진 종이에서 넘치면 글자를 조금씩 줄임(60%까지)
+    s.querySelectorAll('.it.paper, .it.say, .it.text').forEach(e => {
+      if (e.dataset.pl === 'fix') return;
+      const over = () => e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 3;
+      if (!over()) return;
+      const f0 = parseFloat(getComputedStyle(e).fontSize); let f = f0;
+      for (let i = 0; i < 10 && over() && f > f0 * 0.6; i++) { f *= 0.93; e.style.fontSize = f + 'px'; }
+    });
+  }
   // ---------- 공통 틀 (수업 장 모양) ----------
   const T = {
     H: H_, slide, col,
@@ -424,7 +525,8 @@
       const [label, c] = T.SECTIONS[sec];
       const k = slides.length % TITLE_FF.length, [ff, sc] = TITLE_FF[k];
       cur.setAttribute('aria-label', String(title).replace(/<[^>]+>/g, ' '));
-      h.paper(label, { x: 60, y: 46, w: 230, h: 84, r: -4, bg: '#2a2925', color: '#f7f2e6', fs: 38, ff: 'BlackHan', tape: 'tl', torn: true, tj: 1.5 });
+      if (TH === 'pop') return popHead(h, label, title, o);   // 12/14 팝업북: 머리는 왼쪽 쪽 안에(접힌 선을 넘지 않게)
+      h.paper(label, { x: 60, y: 46, w: 230, h: 84, r: -4, bg: '#2a2925', color: '#f7f2e6', fs: 38, ff: 'BlackHan', tape: 'tl', torn: true, tj: 1.5, cls: 'seclabel' });
       const tw = o.tw || Math.min(1520, 120 + title.length * 66), ch = chips(String(title), slides.length);
       if (ch) { const e = h.paper(null, { x: 320, y: 36, w: tw, h: 108, r: 0, bg: 'transparent', fs: o.tfs || 66, cls: 'chips', anim: 'slideL' }); e.innerHTML = '<span>' + ch + '</span>'; }
       else h.paper(title, { x: 320, y: 36, w: tw, h: 108, r: o.tr ?? [0.8, -0.6, 1.1, -1][k], bg: ['white', 'white', 'cream', 'white'][k], lined: k === 2, fs: Math.round((o.tfs || 66) * sc), ff, torn: true, tj: 1.0, anim: 'slideL' });
@@ -432,10 +534,11 @@
     // 구간 시작 장 (시각적 일과표)
     section(idx, title, pic, o = {}) {
       const [label, c] = T.SECTIONS[idx];
+      if (TH === 'pop') return popSection(idx, label, title, pic, o);
       slide('sheet', h => {
         cur.setAttribute('aria-label', label + ' ' + title);
         // 12/3 P3 선생님: 미색 종이 위 넓은 여백, 오려 붙인 인물 하나, 가는 펜 낙서 몇 개(별 스티커·쪼가리 없음)
-        h.paper(label, { x: 200, y: 200, w: 280, h: 92, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 46, ff: 'BlackHan', torn: true, tape: 'tl', anim: 'pop' });
+        h.paper(label, { x: 200, y: 200, w: 280, h: 92, r: -3, bg: '#2a2925', color: '#f7f2e6', fs: 46, ff: 'BlackHan', torn: true, tape: 'tl', anim: 'pop', cls: 'seclabel' });
         h.ransom(title, { x: 200, y: 330, w: 1500, fs: o.fs || Math.min(118, Math.floor(1100 / title.length) - 14), anim: 'fade' });   // 12/6 레이아웃: 긴 제목이 오른쪽 인물 그림에 닿지 않게
         h.stk(pic, { x: 1120, y: 400, w: 640, h: 470, pixel: px(pic), anim: 'drop', snd: 'pop' });
         h.doo('spark', { x: 1730, y: 560, w: 60, h: 60, color: '#3b342b', sw: 4, step: 0 });
@@ -477,7 +580,7 @@
   // 놀이(play.js)가 쓰는 목소리: 한 줄을 읽고 끝나면 풀림(소리 꺼짐·실패면 바로)
   function voice1(n) { return new Promise(res => { stopVoice(); if (muted || !n) return res(); let done = false; const fin = () => { if (done) return; done = true; voEl.removeEventListener('ended', fin); voEl.removeEventListener('error', fin); clearTimeout(t); res(); }; const t = setTimeout(fin, 9000); voEl.addEventListener('ended', fin); voEl.addEventListener('error', fin); voEl.src = 'voice/' + n + '.mp3' + V; voEl.play().catch(fin); }); }
   const still = () => document.documentElement.classList.contains('still');
-  window.DECK = { plain, px, col, T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
+  window.DECK = { TH, POP, plain, px, col, T, H: H_, slides, go, next, prev, sfx, okThen, voice1, stopVoice, say, still, img, get idx() { return idx; }, get muted() { return muted; },
     start(sections) {
       T.SECTIONS = sections; return T;
     },

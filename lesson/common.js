@@ -58,7 +58,16 @@
     });
   };
 
-  C.cover = (T, o) => T.slide('kraft', h => {
+  // 12/14 팝업북 표지: 새 그림 P3(펼친 책 위에 선 마을) 위에, 제목은 왼쪽 위 밤하늘, 인물은 광장에
+  C.cover = (T, o) => (DECK.TH === 'pop' && DECK.POP.has('bg_cover')) ? T.slide('cover', h => {
+    const fix = e => { e.dataset.pl = 'fix'; return e; };
+    fix(h.paper(o.kicker + (C.SP ? '' : '  |  일반학교'), { x: 140, y: 40, w: C.SP ? 600 : 760, h: 70, r: 0, bg: 'white', fs: 32, color: 'purple', anim: 'slideL' }));
+    fix(h.ransom(o.t1, { x: 130, y: 128, w: 900, fs: 112, anim: 'fade' }));
+    fix(h.ransom(o.t2, { x: 130, y: 268, w: 1000, fs: Math.round((o.t2fs || 110) * 0.8), anim: 'fade' }));
+    fix(h.paper(o.sub, { x: 140, y: 880, w: 600, h: 90, r: 0, bg: 'cream', fs: 44, color: 'red' }));
+    fix(h.stk(o.pic, { x: o.picX ? o.picX - 120 : 760, y: 520, w: 300, h: 420, anim: 'drop', snd: 'pop' }));
+    fix(h.stk('pt_lumi.webp', { x: 1040, y: 560, w: 180, h: 180, anim: 'pop' }));
+  }) : T.slide('kraft', h => {
     h.photo('map.webp', { x: 1120, y: 110, w: 720, h: 500, r: 4, tape: 'tl br', cap: '별이 사라진 마을', capfs: 40, anim: 'drop' });
     h.paper(o.kicker + (C.SP ? '' : '  |  일반학교'), { x: 110, y: 110, w: C.SP ? 640 : 820, h: 80, r: -2, bg: 'white', fs: 36, color: 'purple', torn: true, tape: 'tl', anim: 'slideL' });
     h.ransom(o.t1, { x: 100, y: 250, w: 900, fs: 140, anim: 'fade' });
