@@ -1,6 +1,6 @@
 // 1차시: 사람마다 편한 방법이 달라요 (40분)
 // 12/6 선생님 「수업 목표 → 그에 따른 활동 → 정리, 한 차시 흐름. 특수학교 판은 특수교육학적으로, 일반학교 판은 생각할 거리를 더」
-//  흐름: 동기유발(별 이야기) → 오늘 공부(목표·대답 방법) → 활동 1 친구 만나기(단서 강→중→약) → 활동 2 미루 놀이와 게임 퀴즈(직접 해 보기)
+//  흐름: 동기유발(별 이야기) → 오늘 공부(목표·대답 방법) → 활동 1 친구 만나기(단서 강→중→약) → 활동 2 미루에게 편한 방법(직접 해 보기)
 //        → 활동 3 나에게 편한 방법(특수) / + 불편은 어디서 생길까·공평(일반) → 정리(목표 확인·형성평가·칭찬·다음 시간)
 //  「도와줄까? 세 약속·역할놀이·대신 해 주지 않아요」는 3차시(묻고 존중해요)로 옮김: 1차시가 「장애 친구 = 도움 받는 사람」으로 시작하지 않게
 (function () {
@@ -14,12 +14,12 @@
     T.head(h, 0, '별의 스펙트럼 첫 이야기');
     h.video('video/intro.mp4', { x: 250, y: 190, w: 1420, h: 820, r: 0, subs: C.SP ? C.INTRO_SUBS.filter((x, i) => i !== 2 && i !== 4) : C.INTRO_SUBS });
   });
-  T.slide('kraft', h => {
+  C.rowSlide(T,['그림 보기','더 보기'], h => {
     T.head(h, 0, '어느 밤, 별이 떨어졌어요');
     h.photo('st_party.webp', { x: 110, y: 190, w: 560, h: 330, r: -2, cap: '별이 빛나던 마을', capfs: 42, tape: 'tl', step: 1, snd: 'pop' });
-    h.doo('arrow', { x: 690, y: 330, w: 130, h: 80, color: 'ink', sw: 9, step: 1 });
-    h.photo('st_grey.webp', { x: 840, y: 190, w: 560, h: 330, r: 2, cap: '빛을 잃은 마을', capfs: 42, tape: 'tc', step: 1, anim: 'rise' });
-    h.paper('그런데 어느 밤,<br>별이 하나둘 떨어졌어요', { x: 1440, y: 230, w: 420, h: 260, r: 2, bg: 'cream', color: 'red', fs: 42, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_07' });
+    h.doo('arrow', { x: 715, y: 330, w: 130, h: 80, color: 'ink', sw: 9, step: 1 });
+    h.photo('st_grey.webp', { x: 925, y: 190, w: 510, h: 330, r: 2, cap: '빛을 잃은 마을', capfs: 42, tape: 'tc', step: 1, anim: 'rise' });
+    h.paper('그런데 어느 밤,<br>별이 하나둘 떨어졌어요', { x: 1468, y: 230, w: 380, h: 260, r: 2, bg: 'cream', color: 'red', fs: 42, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_07' });
     h.stk('pt_lumi.webp', { x: 130, y: 640, w: 240, h: 240, step: 2, anim: 'pop' });
     h.say('별이 하던 일을 알아내면,<br>별을 다시 올릴 수 있을 거야', { x: 400, y: 620, w: 700, h: 250, fs: 48, dir: 'l', step: 2, anim: 'pop', vo: 'S01_rumi_08' });
     h.paper('친구에게 편한 방법을 찾으면<br>별이 다시 빛나요', { x: 1180, y: 680, w: 640, h: 230, r: -2, bg: 'butter', fs: 50, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });
@@ -40,7 +40,7 @@
   T.slide('kraft', h => {
     T.head(h, 1, '오늘은 이것을 공부해요');
     h.paper(GOAL, { x: 260, y: 190, w: 1400, h: 200, r: -1, bg: 'butter', fs: C.SP ? 62 : 56, torn: true, tape: 'tl tr', step: 1, snd: 'chime', anim: 'pop' });
-    T.three(h, [['마을 친구 만나기', 'card_friend.webp', 'blue', 'sky'], ['미루 놀이와 퀴즈', 'pt_miru.webp', 'teal', 'mint'], [C.SP ? '나에게 편한 방법' : '불편은 어디서?', 'card_me.webp', 'green', 'cream']], { y: 460, h: 520, step: 2 });
+    T.three(h, [['마을 친구 만나기', 'card_friend.webp', 'blue', 'sky'], ['미루에게 편한 방법', 'pt_miru.webp', 'teal', 'mint'], [C.SP ? '나에게 편한 방법' : '불편은 어디서?', 'card_me.webp', 'green', 'cream']], { y: 460, h: 520, step: 2 });
   });
   C.answerWays(T, 1, '해솔!', 'a_haesol');
 
@@ -59,22 +59,23 @@
     h.paper('이렇게 하면 편해요', { x: 1380, y: 800, w: 430, h: 110, r: 1.5, bg: 'mint', color: 'green', fs: 46, torn: true, step: 2, snd: 'chime', anim: 'pop' });
   }));
   // 12/3 결정판 D4: 일반학교 판에만 장애 이름 한 장. 12/6: 하랑이는 진단 이름이 정해져 있지 않아 이름 없이 방법으로만(주석과 본문이 달랐던 것 고침)
-  if (!C.SP) T.slide('kraft', h => {
-    T.head(h, 2, '장애 이름도 알아 두어요');
-    [['haesol', '해솔', '시각장애', '손으로 점자를 읽고,<br>귀로 들어요'], ['miru', '미루', '자폐성장애', '소리에 예민한 사람이<br>많아요. 미루도 그래요'], ['nuri', '누리', '지체장애', '휠체어를 타고<br>다녀요'], ['daon', '다온', '지적장애', '긴 글보다<br>그림이 쉬워요'], ['naru', '나루', '청각장애', '손으로 말하는<br>수어를 써요']].forEach(([k, nm, d, how], i) => {
+  if (!C.SP) C.rowSlide(T,['친구 만나기','이름 보기'],h=>{
+    T.head(h,2,'같은 장애, 다른 방법');
+    h.paper('같은 장애가 있어도 편한 방법은 달라요. 먼저 그 사람에게 물어봐요.',{x:120,y:203,w:1680,h:128,bg:'butter',fs:48,tape:'tl'});
+    [['haesol', '해솔', '시각장애', '손으로 점자를 읽고,<br>귀로 들어요'], ['miru', '미루', '자폐성장애', '조용한 곳에서<br>쉬면 편해요'], ['nuri', '누리', '지체장애', '휠체어를 타고<br>다녀요'], ['daon', '다온', '지적장애', '긴 글보다<br>그림이 쉬워요'], ['naru', '나루', '청각장애', '표정과 손동작으로<br>수어를 써요']].forEach(([k, nm, d, how], i) => {
       const x = 130 + i * 340;
-      h.photo('pt_' + k + '.webp', { x, y: 190, w: 300, h: 400, r: [-1, 1, -1, 1, -1][i], contain: true, cap: nm, capfs: 46, caph: 76, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined });
-      h.paper(d, { x, y: 620, w: 300, h: 100, bg: 'white', color: 'red', fs: d.length > 5 ? 36 : 42, torn: true, step: 1, anim: 'pop' });
-      h.text(how, { x: x - 10, y: 735, w: 320, h: 120, fs: 34, color: '#2a2925', step: 1 });
+      h.photo('pt_' + k + '.webp', { x, y: 382, w: 300, h: 310, r: [-1, 1, -1, 1, -1][i], contain: true, cap: nm, capfs: 46, caph: 76, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined });
+      h.paper(d, { x, y: 886, w: 300, h: 100, bg: 'white', color: 'ink', fs: d.length > 5 ? 36 : 42, torn: true, step: 2, anim: 'pop' });
+      h.text(how, { x: x - 10, y: 724, w: 320, h: 120, fs: 34, color: '#2a2925', step: 1 });
     });
-    h.paper('이름이 같아도 편한 방법은 사람마다 달라요. 그래서 그 사람에게 물어요', { x: 210, y: 890, w: 1500, h: 120, r: -1, bg: 'butter', fs: 48, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
+
   });
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_haesol.webp', vo: 'q_haesol', text: '해솔이가 읽기 편한 게시판은?' }, [['board_before.webp', '종이 글만 있어요'], ['board_after.webp', '점자와 소리가 있어요']], 1, 'strong', 'ok_haesol');
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_miru.webp', vo: 'q_miru', text: '미루가 쉬고 싶을 때 좋은 곳은?' }, [['guide_rest.webp', '조용히 쉬는 자리'], ['guide_drum.webp', '북소리가 큰 곳']], 0, 'mid', 'ok_miru');
   C.choose(T, 2, '누구에게 편할까요?', { pt: 'pt_harang.webp', vo: 'q_harang', text: '하랑이와 이야기할 때 좋은 것은?' }, [['card_harang_hand.webp', '그림 카드'], ['i7_guide_longtext.webp', '긴 글 쪽지']], 0, 'light', 'ok_harang');
 
   // 활동 2: 미루 놀이(직접 해 보기) → 게임 퀴즈. 놀이는 「미루에게 물어야 미루가 고른 방법을 안다」(사람마다 다름)를 손으로 함
-  T.section(3, '미루 놀이와 게임 퀴즈', 'pt_miru.webp');
+  T.section(3, '미루에게 편한 방법', 'pt_miru.webp');
   C.game(T, 3, 'n2', '미루의 조용한 무대');
   if (!C.SP) C.gameHow(T, 3);
   C.round(T, 3, 1, [1, 2], '해솔이는 발로 느끼는 길, 미루는 조용한 곳이 편해요', C.LV, '어떤 방법이 편했나요?');
@@ -82,23 +83,19 @@
 
   // 활동 3: 나에게 편한 방법(특수학교 학생 = 당사자, 모두 맞는 답) / 일반: 불편은 어디서 생길까, 똑같이 = 공평?
   T.section(4, C.SP ? '나에게 편한 방법' : '불편은 어디서 생길까요?', C.SP ? 'card_me.webp' : 'guide_stairs.webp');
-  T.slide('kraft', h => {
-    T.head(h, 4, '나는 어떻게 하면 편할까요?');
-    h.stk('pt_hero.webp', { x: 120, y: 200, w: 300, h: 640, anim: 'slideL' });
-    [['board_picture.webp', '그림으로 보면'], ['card_rest.webp', '조용한 곳이면'], ['card_slow.webp', '천천히 하면']].forEach(([im, lb], i) =>
-      h.pick(h.photo(im, { x: 480 + i * 470, y: 220, w: 420, h: 520, r: [-2, 1.5, -1][i], contain: true, cap: lb + '<br>편해요', capfs: 42, caph: 120, tape: 'tc', snd: i === 0 ? 'pop' : undefined, anim: 'drop' }), true));
-    h.paper('나에게 맞는 것을 가리켜요. 모두 좋은 답이에요', { x: 460, y: 860, w: 1360, h: 120, r: -1, bg: 'butter', fs: 52, torn: true, tape: 'tl', step: 1, snd: 'chime', anim: 'pop', vo: 'me_ways' });
-  });
+  C.preferences(T,4,'나는 어떻게 하면 편할까요?',[
+    ['board_picture.webp','그림으로 보면 편해요'],['card_rest.webp','조용한 곳이 편해요'],['card_slow.webp','천천히 하면 편해요']
+  ],'나에게 맞는 것을 가리켜요. 모두 좋은 답이에요.');
   if (!C.SP) {
     T.slide('kraft', h => {
       T.head(h, 4, '생각해 봐요');
       h.stk('pt_haesol.webp', { x: 120, y: 200, w: 260, h: 460, anim: 'slideL' });
-      h.paper('해솔이에게 "그냥 눈으로 읽어 봐"라고 하면<br>어떨까요?', { x: 430, y: 210, w: 1360, h: 220, r: -1, bg: 'cream', fs: 54, torn: true, tape: 'tl' });
-      h.paper('해솔이는 못 읽는 게 아니라 다른 방법으로 읽어요', { x: 430, y: 520, w: 1300, h: 140, r: 1, bg: 'cream', color: 'red', fs: 52, torn: true, step: 1, snd: 'pop', anim: 'pop' });
-      h.paper('그 사람에게 맞는 방법을 찾아요', { x: 560, y: 720, w: 1100, h: 140, r: -1, bg: 'mint', color: 'green', fs: 56, torn: true, step: 2, snd: 'chime', anim: 'pop' });
+      h.paper('해솔이가 게시판을 읽으려고 해요.<br>글자가 인쇄된 종이만 있다면 어떨까요?', { x: 430, y: 210, w: 1360, h: 220, r: -1, bg: 'cream', fs: 54, torn: true, tape: 'tl' });
+      h.paper('해솔이는 점자나 소리로 글을 읽어요', { x: 430, y: 520, w: 1300, h: 140, r: 1, bg: 'cream', color: 'red', fs: 52, torn: true, step: 1, snd: 'pop', anim: 'pop' });
+      h.paper('어떤 방법이 편한지 먼저 물어요', { x: 560, y: 720, w: 1100, h: 140, r: -1, bg: 'mint', color: 'green', fs: 56, torn: true, step: 2, snd: 'chime', anim: 'pop' });
     });
     // 12/6 생각할 거리: 불편은 사람이 아니라 막힌 곳에서(사회적 모델). 2차시 「마을을 바꿔요」로 이어짐
-    C.tpick(T, 4, '불편은 어디서 생길까요?', { pt: 'pt_nuri.webp', vo: 'q_shop', text: '누리가 가게에 들어가지 못했어요. 왜 그럴까요?' }, [['o_nuri_wheel.webp', '누리가 휠체어를 타서'], ['o_shop_stairs.webp', '가게 앞에 계단만 있어서']], 1, { after: '경사로가 있으면 누리는 혼자 들어가요. 막힌 곳이 문제예요' });
+    C.tpick(T, 4, '불편은 어디서 생길까요?', { pt: 'pt_nuri.webp', text: '누리는 지금 쓰는 휠체어로 가게에 들어가고 싶어요. 무엇을 바꾸면 좋을까요?' }, [['o_nuri_wheel.webp', '휠체어를 바꿔요'], ['o_shop_stairs.webp', '입구에 경사로를 놓아요']], 1, { after: '계단만 있던 입구에 경사로를 놓으면 누리가 들어갈 수 있어요.' });
     // 12/6 생각할 거리: 똑같이 = 공평일까(같은 것 주기와 모두 할 수 있게 하기)
     T.slide('kraft', h => {
       T.head(h, 4, '똑같이 하면 공평할까요?');
@@ -118,15 +115,18 @@
     C.FRIENDS.forEach(([k, nm, , im, , c], i) => {
       const x = 120 + i * 430;
       h.paper(null, { x, y: 200, w: 390, h: 470, r: [-2, 2, -1, 2.5][i], tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined, anim: 'rise' });
-      h.stk('pt_' + k + '.webp', { x: x + 10, y: 220, w: 190, h: 360, step: 1, anim: 'pop' });
-      h.stk(im, { x: x + 190, y: 300, w: 190, h: 220, step: 1, anim: 'pop' });
+      h.stk('pt_' + k + '.webp', { x: x + 8, y: 220, w: 170, h: 360, step: 1, anim: 'pop' });
+      h.stk(im, { x: x + 196, y: 300, w: 184, h: 220, step: 1, anim: 'pop' });
       h.text(nm, { x, y: 590, w: 390, h: 70, fs: 52, color: c, step: 1 });
     });
     h.paper(C.SP ? '나도 편한 방법이 있어요' : '방법이 맞지 않으면 불편해져요. 그러면 방법을 바꿔요', { x: 260, y: 790, w: 1400, h: 150, r: -1, bg: 'butter', fs: C.SP ? 64 : 52, torn: true, tape: 'tl', step: 2, snd: 'chime', anim: 'pop' });
   });
   // 형성평가(활동과 다른 친구·다른 물음으로 일반화 확인)
   if (C.SP) C.tpick(T, 5, '누구에게 편할까요?', { pt: 'pt_nuri.webp', vo: 'q_bakery', text: '누리가 빵집에 가요. 무엇이 편할까요?' }, [['o_shop_stairs.webp', '계단'], ['o_shop_ramp.webp', '경사로']], 1, { after: '누리는 경사로가 편해요' });
-  else C.tpick(T, 5, '어떻게 생각해요?', { pt: 'pt_haesol.webp', vo: 'q_haesol_who', text: '해솔이는 눈으로 글을 읽지 않아요. 해솔이는 어떤 사람일까요?' }, [['o_haesol_print.webp', '읽지 못하는 사람'], ['o_haesol_braille.webp', '다른 방법으로 읽는 사람']], 1, { after: '방법이 다를 뿐이에요' });
-  C.praise(T, 'card_friend.webp', C.SP ? '친구 방법과 내 방법을 알았어요' : '편한 방법이 다른 까닭을 생각했어요', '친구 방법을 알았어요', false, '마을을 바꾸어 모두가 할 수 있게 해요');
+  else C.tpick(T, 5, '어떻게 생각해요?', { pt: 'pt_haesol.webp', text: '해솔이는 점자로 책을 읽고 싶어요. 도서관에 어떤 책을 더 놓을까요?' }, [['o_haesol_print.webp', '인쇄된 글자만 있는 책'], ['o_haesol_braille.webp', '점자로 읽을 수 있는 책']], 1, { after: '읽는 방법은 다양해요. 해솔이가 원하는 책을 직접 고를 수 있어요.' });
+  C.preferences(T,5,'음악을 듣는 시간이에요',[
+    ['guide_drum.webp','악기 가까운 자리'],['guide_rest.webp','조용히 쉴 수 있는 자리']
+  ],'미루는 조용한 곳이 편했어요. 나는 오늘 어디에 앉고 싶나요?',{cue:'친구와 같아도 달라도 좋아요. 까닭도 내 방법으로 알려요.'});
+  C.praise(T, 'card_friend.webp', C.SP ? '친구와 내 방법을 알아봤어요' : '편한 방법이 다른 까닭을 생각했어요', '친구의 방법을 알았어요', false, '마을을 바꾸어 모두가 할 수 있게 해요');
   DECK.run();
 })();

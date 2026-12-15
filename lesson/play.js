@@ -7,7 +7,7 @@
   'use strict';
   const C = COMMON, LV = C.LV;
   const CW = 200, CH = 260, BW = 1340, BH = 790;   // 걷기 그림 한 칸(9칸×4줄, 9번째 칸 = 서 있기). 줄: 0 앞오른 1 앞왼 2 뒤왼 3 뒤오른
-  const I = n => DECK.img(n);
+  const I = n => /^(sc\/|px\/|fx\/|g_|st_|px_|pz_)/.test(n)?'img/'+n+'?v=pixel1215':DECK.img(n);
   const lv = (e, n, h) => (LV === 'easy' ? e : LV === 'normal' ? n : h);
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const NS = 'http://www.w3.org/2000/svg';
@@ -27,8 +27,26 @@
   function run(root, def, slide, restart) {
     let alive = true; const tms = new Set(), ivs = new Set(), anims = new Set(), auds = new Map();
     const still = () => DECK.still();
-    const wait = s => new Promise(r => { if (!alive) return; if (still()) s = Math.min(s, 0.15); const t = setTimeout(() => { tms.delete(t); if (alive) r(); }, s * 1000); tms.add(t); });
-    const every = (ms, fn) => { const iv = setInterval(() => { if (alive) fn(); }, ms); ivs.add(iv); return () => { clearInterval(iv); ivs.delete(iv); }; };
+    // 놀이판과 배치, 진행 중인 동작을 같은 발표 동안 보존한다.
+    let paused=false;
+    const pending=new Set();
+    const active=()=>new Promise(resolve=>{ if(alive) paused ? pending.add(resolve) : resolve(); });
+    const wait=s=>new Promise(resolve=>{
+      if(!alive)return;
+      const t=setTimeout(()=>{tms.delete(t);active().then(resolve);},1000*(still()?Math.min(s,.15):s*1.18));
+      tms.add(t);
+    });
+    const every=(ms,fn)=>{const iv=setInterval(()=>{if(alive&&!paused)fn();},ms);ivs.add(iv);return ()=>{clearInterval(iv);ivs.delete(iv);};};
+    root._pause=()=>{
+      paused=true;
+      auds.forEach(a=>a.pause()); notes.forEach(a=>a.pause());
+      anims.forEach(a=>{if(a.playState==='running')a.pause();});
+    };
+    root._resume=()=>{
+      paused=false;
+      anims.forEach(a=>{if(a.playState==='paused')a.play();});
+      pending.forEach(resolve=>resolve());pending.clear();
+    };
     const el = (tag, cls, par, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (par || root).appendChild(e); return e; };
     const at = (e, x, y, w, h) => { const st = e.style; st.left = x + 'px'; st.top = y + 'px'; if (w != null) st.width = w + 'px'; if (h != null) st.height = h + 'px'; return e; };
     const btn = (cls, par, html, label, fn) => { const b = el('button', 'pb ' + (cls || ''), par, html); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', ev => { ev.stopPropagation(); if (!alive || b._dragged || b.disabled) return; fn(ev, b); }); return b; };
@@ -36,15 +54,15 @@
     const ani = (e, kf, opt) => {
       const last = kf[kf.length - 1];
       if (still() || !e.animate) { Object.assign(e.style, last); return Promise.resolve(); }
-      const a = e.animate(kf, Object.assign({ fill: 'forwards' }, opt)); anims.add(a);
-      return a.finished.then(() => { anims.delete(a); if (!alive) return; Object.assign(e.style, last); a.cancel(); }).catch(() => { anims.delete(a); });
+      const a = e.animate(kf, Object.assign({ fill: 'forwards' }, opt,{duration:(opt.duration||0)*1.24})); anims.add(a);
+      return a.finished.then(active).then(() => { anims.delete(a); if (!alive) return; Object.assign(e.style, last); a.cancel(); }).catch(() => { anims.delete(a); });
     };
     // 효과음 파일(게임 audio/sfx). 이름마다 하나만 만들어 다시 씀, 나가면 멈추고 비움
-    const snd = (n, vol) => { if (DECK.muted || !alive) return; let a = auds.get(n); if (!a) { a = new Audio('audio/sfx/sfx_' + n + '.mp3'); auds.set(n, a); } a.volume = vol == null ? 0.6 : vol; try { a.currentTime = 0; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); };
+    const snd = (n, vol) => { if (DECK.muted || paused || !alive) return; let a = auds.get(n); if (!a) { a = new Audio('audio/sfx/sfx_' + n + '.mp3'); auds.set(n, a); } a.volume = vol == null ? 0.6 : vol; try { a.currentTime = 0; } catch (e) {} const p = a.play(); if (p && p.catch) p.catch(() => {}); };
 
     // 손맛 1: 음 계단. 실로폰 소리 4개를 돌려 쓰며 높이를 바꿈(차오를수록 높아짐)
     const notes = []; let ni = 0; const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
-    const note = (i, vol) => { if (DECK.muted || !alive) return; if (notes.length < 4) { const a = new Audio('audio/sfx/sfx_xylo.mp3'); a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; notes.push(a); } const a = notes[ni++ % notes.length]; try { a.currentTime = 0; } catch (e) {} a.playbackRate = Math.pow(2, (SCALE[Math.max(0, Math.min(SCALE.length - 1, i))] - 7) / 12); a.volume = vol == null ? 0.45 : vol; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); };
+    const note = (i, vol) => { if (DECK.muted || paused || !alive) return; if (notes.length < 4) { const a = new Audio('audio/sfx/sfx_xylo.mp3'); a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; notes.push(a); } const a = notes[ni++ % notes.length]; try { a.currentTime = 0; } catch (e) {} a.playbackRate = Math.pow(2, (SCALE[Math.max(0, Math.min(SCALE.length - 1, i))] - 7) / 12); a.volume = vol == null ? 0.45 : vol; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); };
     // ---- 픽셀 인물: 발끝(x,y)에 서고 발 그림자가 붙음. 앞뒤는 발 높이로 ----
     const sheet = (p, who) => { p.style.backgroundImage = `url("${I('px/walk_' + who + '.png')}")`; p.style.backgroundSize = `${1800 * p._k}px ${1040 * p._k}px`; };
     const frame = (p, col, row) => { p.style.backgroundPosition = `${-col * CW * p._k}px ${-row * CH * p._k}px`; };
@@ -52,6 +70,7 @@
     const fig = (par, who, k, x, y, row = 0) => {
       const w = el('div', 'pfig', par); w._who = who; w._row = row; w.setAttribute('aria-hidden', 'true');
       at(el('i', 'pshd', w), -CW * k * 0.24, -CW * k * 0.07, CW * k * 0.48, CW * k * 0.14);
+      w.style.setProperty('--standee','url("'+I('pt_'+who+'.webp')+'")');
       const p = el('div', 'px', w); p._k = k; at(p, -CW * k / 2, -CH * k * 0.97, CW * k, CH * k); sheet(p, who); frame(p, 8, row); w._p = p;
       place(w, x, y); return w;
     };
@@ -60,7 +79,7 @@
     async function walkTo(w, x, y, speed = 170, row) {
       const dx = x - w._x, dy = y - w._y, d = Math.hypot(dx, dy); if (d < 1 || !alive) return;
       const r = row == null ? rowOf(dx, dy) : row; w._row = r; const p = w._p, k = p._k, ry = -r * CH * k; sheet(p, w._who); frame(p, 0, r);
-      let f = null; if (!still() && p.animate) { f = p.animate([{ backgroundPosition: `0px ${ry}px` }, { backgroundPosition: `${-8 * CW * k}px ${ry}px` }], { duration: 760, iterations: Infinity, easing: 'steps(8)' }); anims.add(f); }
+      let f = null; if (!still() && p.animate) { f = p.animate([{ backgroundPosition: `0px ${ry}px` }, { backgroundPosition: `${-8 * CW * k}px ${ry}px` }], { duration: 940, iterations: Infinity, easing: 'steps(8)' }); anims.add(f); }
       w.style.zIndex = 100 + Math.round(Math.max(y, w._y));
       await ani(w, [{ left: w._x + 'px', top: w._y + 'px' }, { left: x + 'px', top: y + 'px' }], { duration: d / speed * 1000, easing: 'linear' });
       if (f) { f.cancel(); anims.delete(f); }
@@ -68,14 +87,19 @@
     }
     const walkPath = async (w, pts, speed) => { for (const [x, y] of pts) { if (!alive) return; await walkTo(w, x, y, speed); } };
     async function act(w, name, dur = 1.1) {
+      const signed=w===friend && def.scene==='n7' && ['hello','thanks','okay'].includes(name);
+      const gesture=['hello','thanks','okay','wave','reach'].includes(name);
+      if(gesture)w.classList.add('gesture');
+      else if(w.parentElement!==fwin)hop(w);
+      if(signed)fwin.classList.add('signing');
       const p = w._p, k = p._k; p.style.backgroundImage = `url("${I('px/act_' + w._who + '_' + name + '.png')}")`; p.style.backgroundSize = `${9 * CW * k}px ${CH * k}px`; p.style.backgroundPosition = '0px 0px';
       await ani(p, [{ backgroundPosition: '0px 0px' }, { backgroundPosition: `${-9 * CW * k}px 0px` }], { duration: dur * 1000, easing: 'steps(9)' });
-      if (!alive) return; p.style.backgroundPosition = `${-8 * CW * k}px 0px`; await wait(0.35); if (alive) face(w, w._row || 0);
+      if (!alive) return; p.style.backgroundPosition = `${-8 * CW * k}px 0px`; await wait(signed?1.2:.35); if (alive) face(w, w._row || 0); if(gesture)w.classList.remove("gesture"); if(signed)fwin.classList.remove('signing');
     }
     const hop = w => ani(w._p || w, [{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 360, easing: 'ease-out' });
 
     // ---- 공통 틀: 단계 칩 · 친구 창 · 말풍선 · 판 · 끝 줄 · 교사 단추 ----
-    root.innerHTML = '';
+    root.innerHTML = ''; root.dataset.scene=def.scene; if (slide) {slide._answered=false;slide.classList.remove('playing');}
     const CHIPS = def.chips || ['묻기', '바꾸기', '친구가 해요', '친구에게 배워요'];
     const off = def.noFriend ? 1 : 0;
     const chipRow = at(el('div', 'pchips', root), 760, -112, 1130, 74); const chips = CHIPS.map(t => el('div', 'pchip', chipRow, t));
@@ -84,7 +108,7 @@
     let bub = null, fwin = null, friend = null, finger = null;
     if (!def.noFriend) {
       fwin = at(el('button', 'pwin tap', root), 40, 20, 440, 480); fwin.type = 'button'; fwin.setAttribute('aria-label', def.name + '에게 물어보기');
-      fwin.style.backgroundImage = `url("${I('px/' + (def.ground || 'ground_grass') + '.png')}")`;
+      fwin.style.setProperty('--character','url("'+I('pt_'+def.who+'.webp')+'")'); fwin.classList.add('portrait');
       friend = fig(fwin, def.who, 1.4, 220, 400);   // 발이 이름표 위에 오게(이름표를 가리지 않음)
       at(el('div', 'pname', root, def.name + (def.like ? `<small>${def.like}</small>` : '')), 100, 462, 320, 92);
       bub = at(el('div', 'pbub', root), 24, 580, 470, 260); bub.setAttribute('aria-live', 'polite');
@@ -93,11 +117,11 @@
     board.addEventListener('click', ev => ev.stopPropagation());
     if (def.scene) { const sc = at(el('div', 'pscene', board), 0, 0, BW, def.room ? 603 : BH); sc.style.backgroundImage = `url("${I('sc/' + def.scene + '.webp')}")`; if (def.room) at(el('div', 'pshelf', board), 0, 603, BW, BH - 603); }
     const endP = at(el('div', 'pend', root), def.noFriend ? 440 : 560, 820, def.noFriend ? 1180 : 1300, 100);
-    const tb = at(el('div', 'pteach', root), 30, 862);
+    const tb = at(el('div', 'pteach', root), 28, 834);
     btn('small', tb, '처음부터', '미션 처음부터', () => restart());
     const skipB = btn('small', tb, '건너뛰기', '미션 건너뛰기(답 보여 주기)', () => { G.skip = true; DECK.stopVoice(); if (!G.asked) askNow(true); else askedRes(); wait(0.1).then(() => { if (G.finish) G.finish(true); }); });
     G.board = board; G.friend = friend; G.fwin = fwin;
-    G.say = (text, vo, who) => { if (!bub) { if (text) DECK.say(String(text).replace(/<[^>]+>/g, ' ')); return vo ? DECK.voice1(vo) : wait(0.6); } bub.innerHTML = (who ? '<b>' + who + '</b> ' : '') + text; bub.classList.remove('on'); void bub.offsetWidth; bub.classList.add('on'); DECK.say(String(text).replace(/<[^>]+>/g, ' ')); return vo ? DECK.voice1(vo) : wait(0.6); };
+    G.say = (text, vo, who) => { if (!bub) { if (text) DECK.say(String(text).replace(/<[^>]+>/g, ' ')); return vo ? DECK.voice1(vo).then(active) : wait(0.6); } bub.innerHTML = (who ? '<b>' + who + '</b> ' : '') + text; bub.classList.remove('on'); void bub.offsetWidth; bub.classList.add('on'); DECK.say(String(text).replace(/<[^>]+>/g, ' ')); return vo ? DECK.voice1(vo).then(active) : wait(0.6); };
     // 틀림: 까닭 한 마디. 같은 곳 두 번이면 맞는 것에 형광 테두리
     const wrongN = new Map();
     G.no = (key, text, vo, hintEl) => { snd('pk_no', 0.5); const n = (wrongN.get(key) || 0) + 1; wrongN.set(key, n); if (n >= 2 && hintEl) [].concat(hintEl).forEach(h => h && h.classList.add('hint')); return G.say(text, n === 1 ? vo : null); };
@@ -130,13 +154,13 @@
       if (still() || !alive) return; const [n, fw, fh, cols, N, px, py] = FX[k];
       const e = at(el('div', 'pfx', par || board), x - px * sc, y - py * sc, fw * sc, fh * sc);
       e.style.backgroundImage = `url("${I('fx/' + n + '.png')}")`; e.style.backgroundSize = `${cols * fw * sc}px auto`;
-      let i = 0; const stop = every(33, () => { if (i >= N) { stop(); e.remove(); return; } e.style.backgroundPosition = `${-(i % cols) * fw * sc}px ${-Math.floor(i / cols) * fh * sc}px`; i++; });
+      let i = 0; const stop = every(41, () => { if (i >= N) { stop(); e.remove(); return; } e.style.backgroundPosition = `${-(i % cols) * fw * sc}px ${-Math.floor(i / cols) * fh * sc}px`; i++; });
     };
     // 늘 도는 pixelfx(요소 크기에 맞춰 늘어남). 움직임 줄이기면 첫 칸만 보임. 타이머는 every라 장면이 끝나면 함께 멈춤
     G.fxLoop = (e, k) => {
       e.classList.add('pfxl'); let i = 0, cur = null, stop = () => {};
       const pos = () => { const [, , , cols, N] = FX[cur], rows = Math.ceil(N / cols), c = i % cols, r = Math.floor(i / cols); e.style.backgroundPosition = `${cols > 1 ? c / (cols - 1) * 100 : 0}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%`; };
-      const set = k => { if (k === cur) return; cur = k; const [n, , , cols, N, , , fps] = FX[k]; e.style.backgroundImage = `url("${I('fx/' + n + '.png')}")`; e.style.backgroundSize = `${cols * 100}% ${Math.ceil(N / cols) * 100}%`; i = 0; pos(); stop(); if (!still()) stop = every(1000 / fps, () => { i = (i + 1) % N; pos(); }); };
+      const set = k => { if (k === cur) return; cur = k; const [n, , , cols, N, , , fps] = FX[k]; e.style.backgroundImage = `url("${I('fx/' + n + '.png')}")`; e.style.backgroundSize = `${cols * 100}% ${Math.ceil(N / cols) * 100}%`; i = 0; pos(); stop(); if (!still()) stop = every(1220 / fps, () => { i = (i + 1) % N; pos(); }); };
       set(k); return { set, stop: () => stop() };
     };
     // 날려 보내기(복제 그림이 a → b), 판 좌표
@@ -160,19 +184,21 @@
     });
 
     // ---- 묻기 ----
+    if(bub){bub.classList.add('on');bub.textContent=({n2:'어떤 소리가 불편한지 미루에게 먼저 물어봐요.',n4:'가게에 들어가려면 무엇이 필요할까요? 누리에게 물어봐요.',n7:'어디에 서면 잘 보일까요? 나루에게 물어봐요.'})[def.scene]||'친구의 이야기를 들어 봐요.'}
+    if(def.tog&&!def.noFriend){endP.classList.add('on','tog');endP.innerHTML='<span><b>먼저</b> 왼쪽 친구 그림을 눌러 이야기를 들어요.</span>'}
     let askedRes; const asked = new Promise(r => { askedRes = r; });
     let A = { text: '' };
     async function askNow(quiet) {
       if (G.asked) return; G.asked = true; fwin && fwin.classList.add('asked'); if (finger) finger.remove();
-      chip(1); board.classList.remove('wait'); slide && slide.classList.add('playing');
+      board.inert=false; chip(1); board.classList.remove('wait'); slide && slide.classList.add('playing');
       if (def.tog) { endP.innerHTML = '<span><b>다 같이</b> ' + def.tog + '</span>'; endP.classList.add('on', 'tog'); }
       askedRes();   // 듣는 동안에도 바로 해 볼 수 있게
       if (!quiet) { G.say(A.text, A.vo); if (A.act && friend) act(friend, A.act, 1.2); }
       else if (bub) { bub.innerHTML = A.text; bub.classList.add('on'); }
     }
     if (fwin) {
-      chip(0); board.classList.add('wait');
-      fwin.addEventListener('click', ev => { ev.stopPropagation(); if (!alive) return; if (G.asked) { G.say(G.reask || A.text, G.reask ? G.reaskVo : A.vo); if (A.act) act(friend, A.act, 1.2); if (G.onReask) G.onReask(); } else askNow(); });
+      board.inert=true; chip(0); board.classList.add('wait');
+      fwin.addEventListener('click', ev => { ev.stopPropagation(); if (!alive) return; if (G.asked) { G.say(G.reask || A.text, G.reask ? G.reaskVo : A.vo); if (G.onReask) G.onReask(); else if (A.act) act(friend, A.act, 1.2); } else askNow(); });
       board.addEventListener('pointerdown', ev => { if (!G.asked) { ev.stopPropagation(); G.nudge(fwin); } }, true);
       wait(3).then(() => { if (!G.asked) { finger = at(el('img', 'pfinger', root), 330, 300, 150, 110); finger.src = I('hand_point.webp'); finger.alt = ''; } });
     } else { G.asked = true; chip(1); askedRes(); }
@@ -194,7 +220,7 @@
     })();
 
     return () => {
-      alive = false; tms.forEach(clearTimeout); tms.clear(); ivs.forEach(clearInterval); ivs.clear();
+      alive = false; pending.clear(); tms.forEach(clearTimeout); tms.clear(); ivs.forEach(clearInterval); ivs.clear();
       anims.forEach(a => { try { a.cancel(); } catch (e) {} }); anims.clear();
       auds.forEach(a => { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} }); auds.clear();
       notes.forEach(a => { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} }); notes.length = 0;
@@ -320,26 +346,27 @@
     } };
 
   // N2 미루의 조용한 무대 (다이얼 돌려 소리 줄이기 → 미루가 편한 방법은 물어서 고르기)
-  G_.n2 = { name: '미루', like: '살살 치는 리듬을 좋아해요', tog: '소리가 커지면 귀를 막고, 작아지면 손을 내려요', who: 'miru', scene: 'n2', chips: ['묻기', '소리 줄이기', '미루가 골라요', '미루에게 배워요'],
+  G_.n2 = { name: '미루', like: '살살 치는 리듬을 좋아해요', tog: '미루가 원하는 소리 크기를 함께 찾아요', who: 'miru', scene: 'n2', chips: ['묻기', '소리 줄이기', '미루가 골라요', '미루에게 배워요'],
     ask: { text: '갑자기 큰 소리가 나면 귀가 아파. 조용한 길을 같이 만들어 줄래?', vo: 'n2_ask', act: 'nod' },
     end(G) { return G.st.pref === 'hp' ? { text: '미루가 헤드폰을 쓰고 공연을 봤어요', vo: 'n2_end_hp' } : { text: '미루가 조용한 쉼터에서 쉬었어요', vo: 'n2_end_rest' }; },
     setup(G) {
       const B = G.board, pref = G.rnd(['hp', 'rest']);
+      G.at(G.el('div','howPC',B,'두 소리를 줄여요. 다이얼을 누르거나 좌우 방향키를 써요.'),20,18);
       G.at(G.el('div', 'pdest', B, '쉼터'), 1110, 250, 130, 56);
       const miru = G.fig(B, 'miru', 0.6, 1010, 640, 2);
       // 소리 나는 것: [이름, 그림, 중심, 크기, 처음 소리, 가장 작게, 다이얼 자리]
-      const SRC = [['스피커', 'pz_speaker.png', [760, 330], [120, 105], 9, 0, [880, 380]], ['북', 'px_drum.png', [400, 420], [75, 105], 8, 5, [250, 470]]];
+      const SRC = [['스피커', 'pz_speaker.png', [760, 330], [149, 136], 9, 0, [782, 422]], ['북', 'px_drum.png', [400, 420], [128, 132], 8, 5, [250, 470]]];
       const srcs = SRC.map(([nm, im, c, sz, v0, min, dp]) => {
         const s = { nm, c, v: v0, min };
         s.ring = G.at(G.el('div', 'pring', B), c[0], c[1], 0, 0); s.rfx = G.fxLoop(s.ring, 'ringMid');
         const ii = G.el('img', 'psrc', B); ii.src = G.I(im); ii.alt = ''; G.at(ii, c[0] - sz[0] / 2, c[1] - sz[1] / 2, sz[0], sz[1]);
         const d = G.at(G.el('div', 'pdial', B), dp[0], dp[1], 150, 190); G.el('b', '', d, nm + ' 소리');
-        s.k = G.el('button', 'pb pknob', d); s.k.type = 'button'; s.k.setAttribute('role', 'slider'); s.k.setAttribute('aria-label', nm + ' 소리 크기'); s.k.setAttribute('aria-valuemin', 0); s.k.setAttribute('aria-valuemax', 10);
+        s.k = G.el('button', 'pb pknob', d); s.k.type = 'button'; s.k.setAttribute('role', 'slider'); s.k.setAttribute('aria-label', nm + ' 소리 크기'); s.k.setAttribute('aria-valuemin', s.min); s.k.setAttribute('aria-valuemax', 10);
         s.ind = G.el('i', '', s.k);
         s.d = d; return s;
       });
       let drumSaid = false;
-      const show = s => { const r = 50 + s.v * 26; G.at(s.ring, s.c[0] - r, s.c[1] - r, r * 2, r * 2); s.ring.classList.toggle('loud', s.v > 3); s.rfx.set(s.v > 3 ? 'ringLoud' : 'ringMid'); s.ring.classList.toggle('mid', s.v > 1 && s.v <= 3 || (s.min && s.v === s.min)); s.ring.style.opacity = s.v === 0 ? 0 : 1; s.ind.style.transform = `rotate(${-135 + s.v * 27}deg)`; s.k.setAttribute('aria-valuenow', s.v); s.k.setAttribute('aria-valuetext', s.v + ' / 10'); };
+      const show = s => { const r = 50 + s.v * 26; G.at(s.ring, s.c[0] - r, s.c[1] - r, r * 2, r * 2); s.ring.classList.toggle('loud', s.v > 3); s.rfx.set(s.v > 3 ? 'ringLoud' : 'ringMid'); s.ring.classList.toggle('mid', s.v > 1 && s.v <= 3 || (s.min && s.v === s.min)); s.ring.style.opacity = s.v === 0 ? 0 : 1; s.ind.style.transform = `rotate(${-135 + s.v * 27}deg)`; s.k.dataset.volume=String(s.v); s.k.setAttribute('aria-valuenow', s.v); s.k.setAttribute('aria-valuetext', s.v + ' / 10'); };
       const setV = (s, v) => {
         v = Math.max(0, Math.min(10, Math.round(v)));
         if (v < s.min) { v = s.min; if (!drumSaid) { drumSaid = true; G.say('북은 더 작게는 못 친대. 그래도 아직 시끄러워.', 'n2_drum'); } }
@@ -361,6 +388,8 @@
       G.check = () => { if (step !== 1 || st.srcs[0].v > 3 || st.srcs[1].v > st.srcs[1].min) return; step = 2; st.fret(); G.ok(); tray(); };
       const PREF = { hp: ['나는 헤드폰을 쓰면 편해.', 'n2_pref_hp'], rest: ['나는 조용한 쉼터에 가 있으면 편해.', 'n2_pref_rest'] };
       function tray() {
+        if(B.contains(document.activeElement))G.fwin.focus({preventScroll:true});
+        B.querySelectorAll('.pdial,.howPC').forEach(el=>el.hidden=true);
         G.reask = PREF[st.pref][0]; G.reaskVo = PREF[st.pref][1];
         G.say('스피커는 줄였는데 북 소리가 남았어요. 미루에게 어떻게 하면 편한지 물어봐요');
         G.nudge(G.fwin); G.fwin.classList.add('askme');
@@ -369,9 +398,15 @@
         const bs = O.map(([k, nm, im]) => G.btn('pgive', pn, `<img src="${G.I(im)}" alt=""><em>${nm}</em>`, nm + ' 건네기', async (ev, b) => {
           const m = G.mid(b); await G.flyTo(`<img src="${G.I(im)}" alt="">`, pn.offsetLeft + m.x, pn.offsetTop + m.y, st.miru._x, st.miru._y - 80, 110, 110);
           if (k !== st.pref) return G.no('pref', k === 'hp' ? '고마워. 그런데 나는 헤드폰보다 쉼터가 더 편해.' : '고마워. 그런데 나는 쉼터보다 헤드폰이 더 편해.', k === 'hp' ? 'n2_wrong_hp' : 'n2_wrong_rest', bs[O.findIndex(o => o[0] === st.pref)]);
-          G.ok(); G.fwin.classList.remove('askme'); pn.remove(); res();
+          G.ok(); G.fwin.classList.remove('askme'); G.onReask=null; pn.remove(); res();
         }));
         st.pn = pn; st.bs = bs; st.O = O;
+        const waitForReply=()=>{
+          if (!G.skip && !st.askedAgain) { G.nudge(G.fwin);G.say('먼저 미루를 눌러 어떤 방법이 편한지 물어봐요.');return false; }
+          return true;
+        };
+        G.onReask=()=>{st.askedAgain=true;G.fwin.classList.remove('askme');};
+        bs.forEach(b=>b.addEventListener('click',ev=>{if(!waitForReply())ev.stopImmediatePropagation();},true));
       }
       G.finish = () => { st.srcs.forEach(s => st.setV(s, s.min)); if (step === 1) G.check(); if (st.pn && st.pn.parentNode) { G.fwin.classList.remove('askme'); st.pn.remove(); } res(); };
     }); },
@@ -464,7 +499,7 @@
   // N4 누리의 경사로 (모눈종이 설계도에서 길이 밀대 → 누리가 직접 올라가 봄)
   G_.n4 = { name: '누리', like: '지도 그리기를 좋아해요', tog: '손으로 경사로 기울기를 만들어 보여요', who: 'nuri', scene: 'n4', chips: ['묻기', '경사로 설계', '누리가 올라가요', '누리에게 배워요'],
     ask(G) { return G.st.pref === 'rail' ? { text: '바퀴는 계단을 못 올라가. 경사로를 놓아 줄래? 손잡이도 있으면 좋겠어.', vo: 'n4_ask_rail', act: 'nod' } : { text: '바퀴는 계단을 못 올라가. 혼자 올라갈 수 있게 경사로를 놓아 줄래?', vo: 'n4_ask_self', act: 'nod' }; },
-    end: { text: '누리가 혼자 가게에 들어갔어요', vo: 'n4_end' },
+    end: { text: '누리가 원하는 길로 가게에 들어갔어요' },
     setup(G) {
       const B = G.board, pref = LV === 'easy' ? 'self' : G.rnd(['rail', 'self']);
       const pg = G.at(G.el('div', 'pgraph', B), 40, 30, 1260, 560); G.el('b', 'pgt', pg, '누리의 경사로 설계도');
@@ -477,9 +512,10 @@
       const lab = G.sv(svg, 'text', { class: 'rt', x: 0, y: GY + 60 });
       const nuri = G.fig(pg, 'nuri', 0.42, 120, GY, 0);
       const ctl = G.at(G.el('div', 'pctl4', B), 40, 610, 1260, 160);
+      G.at(G.el('div','howPC',B,'막대를 끌거나 좌우 방향키로 길이를 바꿔요'), 28,18);
       const meter = G.el('div', 'pmeter', ctl);
       const sl = G.el('input', 'pslide', ctl); sl.type = 'range'; sl.min = 2; sl.max = 14; sl.step = 1; sl.value = lv(4, 3, 2); sl.setAttribute('aria-label', '경사로 길이(높이 1에 길이 몇)');
-      const railB = LV === 'easy' ? null : G.btn('prailb', ctl, '손잡이 달기', '손잡이 달기', () => { st.rail = !st.rail; railB.classList.toggle('on', st.rail); railB.textContent = st.rail ? '손잡이 뗐다 달기' : '손잡이 달기'; rail.style.display = st.rail ? '' : 'none'; G.snd('click', 0.4); });
+      const railB = LV === 'easy' ? null : G.btn('prailb', ctl, '손잡이 달기', '손잡이 달기', () => { st.rail = !st.rail; railB.classList.toggle('on', st.rail); railB.textContent = st.rail ? '손잡이 떼기' : '손잡이 달기'; railB.setAttribute('aria-label',railB.textContent); rail.style.display = st.rail ? '' : 'none'; G.snd('click', 0.4); });
       const go = G.btn('pgo4', ctl, '누리가 올라가 봐요', '누리가 올라가 봐요', () => tryIt());
       const st = { pref, rail: false, n: +sl.value, nuri, pg, go, sl, busy: false };
       const draw = () => {
@@ -514,14 +550,14 @@
     play(G) { return new Promise(res => { const st = G.st; st.res = res; G.finish = () => { if (st.busy) return; st.sl.value = 12; st.draw(); if (st.pref === 'rail' && !st.rail && st.railB) st.railB.click(); st.tryIt(); }; }); },
     async doIt(G) {
       const st = G.st, B = G.board;
-      G.cap('누리가 혼자 가게에 들어가요'); G.snd('door', 0.5);
+      G.cap('누리가 경사로를 따라 가게에 들어가요'); G.snd('door', 0.5);
       await G.act(st.nuri, 'joy', 1.2); G.fx('heart', st.nuri._x, st.nuri._y - 130, st.pg, 1.6);
       await G.wait(0.8); G.cap('가게 앞 경사로는 법으로 정한 모두의 약속이에요'); await G.wait(1.6); void B;
     },
     teach(G) {
       G.st.ctl.remove(); G.cap('누리가 알려 줘요');
       G.say('친구가 나를 도와주고 싶대. 어떻게 하면 좋을까?', 'n4_teach');
-      return G.quiz('누리를 도와주고 싶을 때는?', [{ t: '말없이 휠체어를 밀어요', img: 'guide_run.webp', no: '갑자기 밀면 깜짝 놀라. 먼저 물어봐 줘.', nvo: 'n4_teach_no' }, { t: '「밀어 줄까?」 먼저 물어봐요', img: 'card_ask.webp', ok: true, say: '물어봐 줘서 고마워. 이번엔 혼자 갈게.', vo: 'n4_teach_ok' }]);
+      return G.quiz('누리를 도와주고 싶을 때는?', [{ t: '묻지 않고 휠체어를 밀어요', img: 'nuri_push.png', no: '갑자기 밀면 깜짝 놀라. 먼저 물어봐 줘.', nvo: 'n4_teach_no' }, { t: '“밀어 줄까?” 먼저 물어봐요', img: 'card_ask.webp', ok: true, say: '물어봐 줘서 고마워. 이번엔 혼자 갈게.', vo: 'n4_teach_ok' }]);
     } };
 
   // N5 모두 건너는 초록불 (누르고 있으면 초록불이 늘어남 → 건너 봄 → 몇 칸이면 되는지 알아냄)
@@ -623,17 +659,17 @@
     } };
 
   // N7 나루와 이야기해요 (주인공을 끌어 나루 눈에 보이는 자리로 → 알리는 방법 → 나루가 수어를 가르쳐 줌)
-  G_.n7 = { name: '나루', like: '나룻배를 저어요', tog: '나루처럼 손을 흔들어 인사해요', who: 'naru', scene: 'n7', chips: ['묻기', '보이는 자리', '나루와 인사', '수어 배우기'],
-    ask: { text: '(수어) 안녕. 나는 귀 대신 눈으로 봐. 내 눈에 보이게 말을 걸어 줄래?', act: 'hello' },
-    end: { text: '나루와 수어로 인사했어요', vo: 'n7_end' },
+  G_.n7 = { name: '나루', like: '나룻배를 저어요', tog: '서로 잘 보이는 자리에서 인사해요', who: 'naru', scene: 'n7', chips: ['묻기', '보이는 자리', '나루와 인사', '뜻 알아보기'],
+    ask: { text: '(수어) 안녕. 나는 수어로 이야기해. 서로 잘 보이는 곳에서 인사할까?', act: 'hello' },
+    end: { text: '나루와 서로 보이는 자리에서 인사했어요' },
     setup(G) {
       const B = G.board;
-      const naru = G.fig(B, 'naru', 0.5, 930, 410, 1);
-      const SP = [{ k: 'back', p: [1078, 300] }, { k: 'front', p: [845, 445] }, { k: 'far', p: [150, 262] }];
+      const naru = G.fig(B, 'naru', 0.5, 930, 413, 1);
+      const SP = [{ k: 'back', p: [1092, 331] }, { k: 'front', p: [803, 470] }, { k: 'far', p: [150, 261] }];
       SP.forEach(s => { s.el = G.at(G.el('div', 'pspot7', B), s.p[0] - 60, s.p[1] - 30, 120, 60); });
       const hero = G.fig(B, 'hero', 0.5, 1250, 230, 1);
       const hb = G.btn('pherob', B, '', '주인공 옮기기(누르면 다음 자리로)', () => cycle()); G.at(hb, 1250 - 50, 230 - 130, 100, 140);
-      G.at(G.el('div', 'pnote7', B, '나를 끌어서 옮겨요'), 1060, 20, 260, 56);
+      G.at(G.el('div', 'pnote7', B, '주인공을 누르거나 끌어 옮겨요'), 785, 14, 530, 64);
       const st = { naru, hero, hb, SP, busy: false, stage: 1, ci: -1 };
       const syncB = () => G.at(hb, hero._x - 50, hero._y - 130);
       G.drag(hb, { noLift: true, can: () => !st.busy && st.stage === 1,
@@ -658,7 +694,7 @@
         const pn = G.at(G.el('div', 'ptray7', B), 30, 560, 880, 210); G.el('b', '', pn, '어떻게 알릴까요?');
         const O = [['loud', '큰 소리로 불러요', 'g_mark_loud.webp'], ['wave', '손을 흔들어요', 'hand_wave.webp'], ['card', '글이나 그림을 보여 줘요', 'card_hi.webp']];
         const bs = O.map(([k, t, im]) => G.btn('pgive', pn, `<img src="${G.I(im)}" alt=""><em>${t}</em>`, t, async () => {
-          if (k === 'loud') return G.no('loud', '나루는 소리 대신 눈으로 봐요. 보이게 알려 줘요.', 'n7_call', bs.slice(1));
+          if (k === 'loud') return G.no('loud', '나루가 볼 수 있게 앞에서 손을 흔들어 볼까요?', null, bs.slice(1));
           pn.remove(); G.ok(); if (k === 'wave') await G.act(st.hero, 'wave', 1); else await G.act(st.hero, 'reach', 1); res();
         }));
         G.finish = () => { bs[1].click(); };
@@ -669,14 +705,16 @@
     }); },
     async doIt(G) { const st = G.st, B = G.board; G.cap('나루가 알아보고 웃으며 수어로 인사해요'); await G.act(st.naru, 'hello', 1.3); G.fx('heart', st.naru._x, st.naru._y - 150, B, 1.6); await G.act(st.hero, 'wave', 1); },
     async teach(G) {
-      const st = G.st; G.cap('나루가 수어를 가르쳐 줘요');
+      const st = G.st; G.cap('나루의 표정과 손동작을 함께 봐요');
       const SG = [['hello', '안녕'], ['thanks', '고마워'], ['okay', '괜찮아']].slice(0, lv(1, 2, 3));
-      const OPT = [{ k: 'hello', t: '안녕', img: 'g_sign_hello.webp' }, { k: 'thanks', t: '고마워', img: 'g_sign_thanks.webp' }, { k: 'okay', t: '괜찮아', img: 'card_okay.webp' }].slice(0, Math.max(2, SG.length));
+      const OPT = [{ k: 'hello', t: '안녕', img: 'g_sign_hello.webp' }, { k: 'thanks', t: '고마워', img: 'g_sign_thanks.webp' }, { k: 'okay', t: '괜찮아', img: 'naru_answer.png' }].slice(0, Math.max(2, SG.length));
       for (const [a, w] of SG) {
         if (!G.alive()) return;
-        G.act(G.friend, a, 1.4); G.act(st.naru, a, 1.4); G.say('(수어) 나루가 손으로 말해요. 무슨 뜻일까요?');
-        await G.quiz('나루가 한 수어는?', OPT.map(o => ({ t: o.t, img: o.img, ok: o.k === a, no: '나루 손을 다시 봐요', say: `「${w}」 따라 해 봐요` })), { x: 80, y: 40, w: 1180, h: 500 });
-        await G.act(st.hero, 'wave', 0.9);
+        const repeatSign=()=>{if(G.fwin.classList.contains('signing'))return;G.act(G.friend,a,1.4);G.act(st.naru,a,1.4);};
+        G.onReask=repeatSign;G.reask='손 모양과 움직임을 다시 볼까요?';G.fwin.setAttribute('aria-label','나루의 동작 다시 보기');
+        repeatSign(); G.say('무슨 뜻일까요? 나루를 누르면 다시 볼 수 있어요.');
+        await G.quiz('나루가 전한 말은?', OPT.map(o => ({ t: o.t, img: o.img, ok: o.k === a, no: '나루를 눌러 다시 볼 수 있어요', say: `나루가 전한 말은 「${w}」예요` })), { x: 80, y: 40, w: 1180, h: 500 });
+        G.onReask=null; await G.act(st.hero, 'wave', 0.9); while(G.alive()&&G.fwin.classList.contains('signing'))await G.wait(.1);
       }
     } };
 
@@ -734,39 +772,100 @@
       const B = G.board;
       const ST = [['acc_ramp.png', '경사로'], ['acc_block.png', '점자블록'], ['acc_guide7.png', '그림 안내판'], ['acc_rest.png', '쉼터'], ['acc_menu.png', '그림 메뉴판'], ['acc_bench.png', '쉬는 의자'], ['acc_lamp.png', '밝은 등']];
       const FR = [['haesol', '해솔'], ['miru', '미루'], ['nuri', '누리'], ['harang', '하랑'], ['maru', '마루 할머니'], ['daon', '다온'], ['naru', '나루']];
-      const lab = G.at(G.el('div', 'pstripl', B, '끌어서 교실 아무 곳에나 붙여요'), 24, 606);
+      const lab = G.at(G.el('div', 'pstripl classroomCue', B), 0, 564, BW, 72);
+      lab.setAttribute('role','status');
       const tray = G.at(G.el('div', 'ptray9', B), 0, 640, BW, 150);
       const placed = [];
       const sts = ST.map(([im, nm], i) => { const b = G.btn('pst9', tray, `<img src="${G.I(im)}" alt=""><em>${nm}</em>`, nm + ' 붙이기', () => add(im, nm, 200 + (placed.length % 5) * 210, 250 + Math.floor(placed.length / 5) * 160)); G.at(b, 14 + i * 188, 0, 176, 140);
-        G.ghost(b, `<img src="${G.I(im)}" alt="">`, { w: 110, h: 110, can: () => G.st.mode === 1, drop(p) { if (p.y > 590) return false; add(im, nm, p.x, p.y); return true; } }); return b; });
+        G.ghost(b, `<img src="${G.I(im)}" alt="">`, { w: 110, h: 110, can: () => G.st.mode === 1, drop(p) { if (p.y > 560) return false; add(im, nm, p.x, p.y); return true; } }); return b; });
       const svg = G.svg(B, 'plines');
       function add(im, nm, x, y) {
-        if (G.st.mode !== 1) return; const e = G.btn('pplaced', B, `<img src="${G.I(im)}" alt="">`, nm + '(붙인 것)', () => pick(e)); e._nm = nm; G.at(e, x - 55, y - 55, 110, 110);
+        if (G.st.mode !== 1) return; if(placed.length>=10){tell('열 개를 붙였어요. 다 붙였으면 오른쪽 위를 눌러요.');return;} x=Math.max(66,Math.min(BW-66,x));y=Math.max(162,Math.min(500,y)); const e = G.btn('pplaced', B, `<img src="${G.I(im)}" alt="">`, nm + '(붙인 것)', () => pick(e)); e._nm = nm; G.at(e, x - 55, y - 55, 110, 110);
         e._x = x; e._y = y; placed.push(e); G.snd('pk_drop', 0.55); G.note(placed.length + 2); G.fx('snap', x, y + 40, B, 1);
         G.land(e); let tmp = null;
-        G.drag(e, { can: () => G.st.mode >= 1, noLift: false,
+        G.drag(e, { can: () => G.st.mode <= 2, noLift: false,
           down() { if (G.st.mode === 2) { pick(e); tmp = G.sv(svg, 'line', { x1: e._x, y1: e._y, x2: e._x, y2: e._y, class: 'tmp' }); } },
-          move(p) { if (G.st.mode === 1) { e._x = p.x; e._y = Math.min(560, p.y); G.at(e, e._x - 55, e._y - 55); } else if (tmp) { tmp.setAttribute('x2', p.x); tmp.setAttribute('y2', p.y); } },
+          move(p) { if (G.st.mode === 1) { e._x = Math.max(66,Math.min(BW-66,p.x)); e._y = Math.max(162,Math.min(500, p.y)); G.at(e, e._x - 55, e._y - 55); } else if (tmp) { tmp.setAttribute('x2', p.x); tmp.setAttribute('y2', p.y); } },
           up(p, moved) { if (tmp) { tmp.remove(); tmp = null; } if (G.st.mode === 2 && moved && p.y > 630) { const fb = (G.st.fbs || []).find(b => p.x > b.offsetLeft && p.x < b.offsetLeft + b.offsetWidth); if (fb) link(fb); } } });
-        doneB.disabled = placed.length < 2;
+        update();
       }
-      const doneB = G.btn('pbtn5 done9', B, '다 붙였어요', '다 붙였어요', () => connectMode()); G.at(doneB, 1080, 20, 240, 76); doneB.disabled = true;
-      let sel = null; const lines = [];
-      function pick(e) { if (G.st.mode !== 2) return; sel = e; placed.forEach(x => x.classList.toggle('sel', x === e)); G.snd('click', 0.3); }
-      function connectMode() {
-        if (G.st.mode !== 1) return; G.st.mode = 2; G.chip(2); doneB.remove(); tray.innerHTML = ''; lab.textContent = '붙인 것을 누르고, 편해질 친구를 눌러 이어요';
-        G.st.fbs = FR.map(([k, nm], i) => { const b = G.btn('pf8 f9', tray, `<img src="${G.I('pt_' + k + '.webp')}" alt=""><em>${nm}</em>`, nm + '와 잇기', () => link(b)); G.at(b, 20 + i * 188, 0, 176, 140); return b; });
+      let sel=null;
+      const lines=[];
+      const undo=G.btn('pbtn5 done9 undo9', B, '한 단계 취소', '한 단계 취소', undoLast);
+      const doneB=G.btn('pbtn5 done9',B,'다 붙였어요','다 붙였어요',advance);
+      G.at(undo,22,18,254,80); G.at(doneB,1022,18,292,80);
+      const tell=msg=>{lab.textContent=msg;};
+      function update() {
+        const putting=G.st.mode===1, talk=G.st.mode===3;
+        tray.inert=talk; placed.forEach(e=>{e.inert=talk;e.setAttribute('aria-label',e._nm+(putting?' (붙인 것)':' 선택'));});
+        undo.disabled=putting&&!placed.length;
+        doneB.disabled=putting?placed.length<2:(!talk&&lines.length<2);
+        doneB.textContent=putting?'다 붙였어요':talk?'이야기했어요':'이야기하기';
+        doneB.setAttribute('aria-label',doneB.textContent);
+        if(putting)tell(!placed.length?'두 개를 골라요. 누르거나 끌어 놓아요.':placed.length===1?'하나 더 골라요. 누르거나 끌어 놓아요.':placed.length+'개를 붙였어요. 다 붙였으면 오른쪽 위를 눌러요.');
+        else if(talk) {
+          const [obj,person]=lines[0];
+          tell(COMMON.josa(obj._nm,'이','가')+' 있으면 '+COMMON.josa(person._nm,'은','는')+' 무엇을 할 수 있을까요?');
+        } else tell('연결 '+lines.length+' / 2　'+(lines.length===2?'두 번째 연결도 살펴보고 이야기해요.':sel?sel._nm+' 덕분에 편해질 친구를 눌러요.':'붙인 것을 누르고 편해질 친구를 골라요.'));
+        placed.forEach(e=>{e.classList.toggle('sel',e===sel);e.setAttribute('aria-pressed',String(e===sel));});
+        (G.st.fbs||[]).forEach(b=>b.classList.toggle('ok',lines.some(pair=>pair[1]===b)));
       }
-      function link(fb) {
-        if (!sel) { placed.forEach(G.nudge); return G.say('먼저 교실에 붙인 것을 눌러요'); }
-        const m = { x: fb.offsetLeft + 88, y: 640 + 30 };
-        G.sv(svg, 'line', { x1: sel._x, y1: sel._y, x2: m.x, y2: m.y }); lines.push([sel, fb]); fb.classList.add('ok'); G.snd('pk_plink', 0.45); G.note(4 + lines.length); G.land(fb); G.fx('heart', m.x, m.y + 10, B, 1.2);
-        sel.classList.remove('sel'); sel = null; if (lines.length >= 2) G.check && G.check();
+      function pick(e) {
+        if(G.st.mode===1){tell('위치를 바꾸려면 끌어요. 다 붙였으면 오른쪽 위를 눌러요.');return;}
+        if(G.st.mode!==2||lines.length>=2)return;
+        sel=e;G.snd('click',.3);update();
       }
-      G.st = { mode: 1, placed, add, connectMode, ST, lines, link, pick: e => { sel = e; } };
+      function connectMode(){
+        if(G.st.mode!==1||placed.length<2)return;
+        G.st.mode=2; G.chip(2); tray.replaceChildren();
+        G.st.fbs=FR.map(([k,nm],i)=>{
+          const b=G.btn('pf8 f9',tray,'<img src="'+G.I('pt_'+k+'.webp')+'" alt=""><em>'+nm+'</em>',COMMON.josa(nm,'과','와')+' 잇기',()=>link(b));
+          b._nm=nm; G.at(b,20+i*188,0,176,140);return b;
+        });
+        update();placed[0].focus({preventScroll:true});
+      }
+      function undoLast(){
+        if(G.st.mode===3){G.st.mode=2;G.chip(2); B.querySelector('.reason9')?.remove();}
+        else if(G.st.mode===1){placed.pop()?.remove();}
+        else if(sel){sel=null;}
+        else if(lines.length){lines.pop()[2].remove();}
+        else{G.st.mode=1;G.chip(1);tray.replaceChildren(...sts);G.st.fbs=[];}
+        update();
+      }
+      function link(fb){
+        if(G.st.mode!==2||lines.length>=2)return;
+        if(!sel){placed.forEach(G.nudge);return tell('먼저 교실에 붙인 것을 눌러요.');}
+        if(lines.some(([el,b])=>el._nm===sel._nm&&b===fb)){
+          sel=null;update();tell('이미 이었어요. 다른 물건이나 다른 친구를 골라요.　연결 1 / 2');return;
+        }
+        const x=fb.offsetLeft+88,y=670;
+        const line=G.sv(svg,'line',{x1:sel._x,y1:sel._y,x2:x,y2:y});
+        lines.push([sel,fb,line]);sel=null;
+        G.snd('pk_plink',.45); G.note(4+lines.length);G.land(fb);G.fx('heart',x,y+10,B,1.2);
+        update();
+      }
+      function advance(){
+        if(G.st.mode===1)return connectMode();
+        if(G.st.mode===2){
+          G.st.mode=3;G.chip(3);
+          const box=G.at(G.el('div','reason9',B),120,134,1100,380);
+          lines.forEach(([obj,person])=>{
+            const row=G.el('div','pair9',box);
+            row.append(obj.querySelector('img').cloneNode(),obj._nm,' / ',person.querySelector('img').cloneNode(),person._nm);
+          });
+          G.el('p','',box,'두 연결의 이유를 말이나 그림, 몸짓으로 알려 주세요.');
+          update();return;
+        }
+        G.st.mode=4;undo.remove();doneB.remove(); B.querySelector('.reason9')?.remove();
+        tell('짝의 이야기도 들어 봐요.'); G.check?.();
+      }
+      G.st={mode:1,placed,lines};update();
     },
-    play(G) { return new Promise(res => { const st = G.st; G.check = () => res(); G.finish = () => { while (st.placed.length < 2) st.add(st.ST[st.placed.length][0], st.ST[st.placed.length][1], 400 + st.placed.length * 300, 350); if (st.mode === 1) st.connectMode(); while (st.lines.length < 2) { st.pick(st.placed[st.lines.length]); st.link(st.fbs[st.lines.length]); } }; }); },
-    async doIt(G) { const st = G.st; G.chip(3); st.placed.forEach((e, i) => G.wait(i * 0.12).then(() => G.fx('burst', e._x, e._y + 40, G.board, 1.1))); G.cap('짝과 이야기해요: 무엇을 붙였나요? 누가 편해질까요?', 20); await G.wait(2); } };
+    play(G){return new Promise(resolve=>{
+      G.check=resolve;
+      G.finish=()=>{G.st.mode=4;G.board.querySelectorAll('.done9,.reason9').forEach(e=>e.remove());resolve();};
+    });},
+    async doIt(G){G.chip(3);G.st.placed.forEach((e,i)=>G.wait(i*.12).then(()=>G.fx('burst',e._x,e._y+40,G.board,1.1)));await G.wait(1.3);} };
 
   window.PLAY = { mount, GAMES: G_ };
 })();
