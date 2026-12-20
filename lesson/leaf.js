@@ -1,10 +1,13 @@
 // 한 장의 위쪽은 철심에 고정하고, 각 세로선에서 접선 방향을 적분해 늘어나지 않는 종이를 만든다.
 window.sketchLeaf=(()=>{
   'use strict';
-  const W=1920,H=1080, left=24,top=21,w=1872,h=1028, duration=880;
+  const W=1920,H=1080, left=24,top=21,w=1872,h=1028, duration=/slowleaf/.test(location.search)?6000:880;
   const stage=document.getElementById('stage'),pi=Math.PI;
   const smooth=(a,b,x)=>{let v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)};
   let engine,active=null,failed=false;
+  // 12/20 2판: 위 철심 줄은 늘 제자리. 아래부터 크게 휘어 올라오고(뒷면이 보일 만큼), 위쪽은 뒤늦게 따라 일어선다.
+  const P=3400;
+  const bendAt=(s,v,u)=>{const lift=Math.sin(pi*s);return pi/2*smooth(.28,1,s)+lift*(2.15+.35*(u-.5))*Math.pow(v,2.1)+.22*lift*(u-.45)*v};
   const node=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;e.setAttribute('aria-hidden','true');e.inert=true;return e};
   function create(){
     const output=node('canvas','leafCanvas'), ink=node('canvas','leafInk');
@@ -99,23 +102,18 @@ window.sketchLeaf=(()=>{
     function point(k,x,y,u,v,a,z){
       let j=k*6;points[j++]=x;points[j++]=y;points[j++]=u;points[j++]=v;points[j++]=a;points[j]=z;
     }
-    // 12/20 선생님 「종이가 떨어져 나가는 것 같다, 뒤로 넘어가듯」: 굴러 말리는 대신
-    // 위 철심을 축으로 장 전체가 앞으로 일어서며 넘어가고, 아래쪽만 살짝 더 휜다(원근으로 다가오는 느낌).
-    const P=3400;
     function frame(t){
       const s=smooth(.07,.75,t), lift=Math.sin(pi*s);
-      const hinge=pi/2*s;
       for(let i=0;i<=C;i++){
         const u=i/C;
         let y=0,z=0,peak=0,rise=0,sx=left+u*w;
         for(let j=0;j<=R;j++){
           const v=j/R;
-          const bend=v=>lift*(.62*v*v+.14*(u-.35)*v);
           if(j){
-            const a=hinge+bend(v-.5/R);
+            const a=bendAt(s,v-.5/R,u);
             y+=h/R*Math.cos(a);z+=h/R*Math.sin(a);
           }
-          const theta=hinge+bend(v);
+          const theta=bendAt(s,v,u);
           const f=P/(P-Math.min(z,P*.6));
           const x=960+(left+u*w-960)*f, dy=Math.max(-top,y*f);
           if(dy>=peak){peak=dy;rise=z;sx=x}
@@ -283,25 +281,50 @@ window.sketchLeaf=(()=>{
       moving.classList.remove('leafHidden');moving.classList.add('curling');
       if(engine)engine.output.style.visibility='hidden';
       if(!moving.animate)return stop();
-      // 3D 미지원(아이패드 사파리 등): 같은 움직임을 CSS로. 위 철심 축으로 일어서며 넘어가고, 밑 장에 그늘이 따라 올라간다.
-      const under=back?old:next;
-      fold=node('i','leafShade');moving.appendChild(fold);
-      const cast=node('i','leafCast');under.appendChild(cast);
-      const opt={duration,easing:'linear',direction:back?'reverse':'normal',fill:'both'};
-      const hinge=22.7,len=1026,P=3400,body=[],shade=[],drop=[];
-      for(let i=0;i<=40;i++){
-        const t=i/40,s=t*t*(3-2*t),lift=Math.sin(s*pi),a=s*pi/2;
-        const curve=[];
-        for(let j=0;j<=20;j++){const u=j/20;curve.push((100*(1-u))+'% '+(1080-lift*(70+60*(1-u))*Math.sin(pi*(.15+.85*(1-u))*.5)).toFixed(1)+'px')}
-        body.push({transform:'perspective('+P+'px) rotateX('+(a*180/pi).toFixed(2)+'deg)',clipPath:'polygon(0 0,100% 0,'+curve.join(',')+')'});
-        shade.push({opacity:(.85*s).toFixed(3)});
-        const yb=hinge+len*Math.cos(a)*P/(P-len*Math.sin(a));
-        drop.push({transform:'translateY('+(Math.min(1080,yb)-1080).toFixed(1)+'px)',opacity:Math.min(1,lift*2.2).toFixed(3)});
+      // 3D 미지원(아이패드 사파리 등): 장을 가로 띠 N개로 복사해 같은 휘는 모양을 CSS 3D로 만든다.
+      // 영상·게임 창이 든 장은 복사하면 다시 불러오므로 띠 없이 한 장으로만 일으킨다.
+      const under=back?old:next, solid=moving.querySelector('iframe,video,canvas');
+      const N=solid?1:20, band=1028/N, host=node('div','leafStrips'), strips=[];
+      for(let k=0;k<N;k++){
+        const sw=node('div','leafStrip');sw.style.top=(21+k*band)+'px';sw.style.height=(band+1.5)+'px';
+        if(solid){sw.style.top='0px';sw.style.height='1080px'}
+        const face=solid?null:moving.cloneNode(true);
+        if(face){
+          face.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+          face.classList.remove('on','leaving','returning','uncover','enter','leafHidden','curling');face.classList.add('leafCopy');
+          face.style.top=-(21+k*band)+'px';sw.appendChild(face);
+        }
+        const dim=node('i','leafDim');sw.appendChild(dim);
+        host.appendChild(sw);strips.push([sw,dim]);
       }
-      const cleanup=()=>cast.remove();
-      animation=[moving.animate(body,opt),fold.animate(shade,opt),cast.animate(drop,opt)];
-      animation[2].oncancel=animation[2].onfinish=cleanup;
-      animation[0].onfinish=stop;
+      if(!solid){stage.appendChild(host);moving.classList.add('leafHidden')}
+      const cast=node('i','leafCast');under.appendChild(cast);
+      fold={remove(){host.remove();cast.remove();if(solid)moving.style.transform=''}};
+      let start=null;
+      const step=now=>{
+        if(!live())return;
+        if(start==null)start=now;
+        const t=Math.min(1,(now-start)/duration), q=back?1-t:t, s=q*q*(3-2*q), lift=Math.sin(pi*s);
+        let y=0,z=0,low=0;
+        for(let k=0;k<N;k++){
+          const v0=k/N,v1=(k+1)/N,a=bendAt(s,(v0+v1)/2,.5),[sw,dim]=strips[k];
+          if(solid){
+            moving.style.transform='perspective('+P+'px) rotateX('+(bendAt(s,.5,.5)*180/pi).toFixed(2)+'deg)';
+          }else{
+            sw.style.transform='translate3d(0,'+(y-v0*1028).toFixed(2)+'px,'+z.toFixed(2)+'px) rotateX('+(a*180/pi).toFixed(2)+'deg)';
+            const tone=a=>{const c=Math.cos(a),l=.8+.19*Math.min(1,-c*1.4);return c<0?'rgb('+Math.round(252*l)+','+Math.round(245*l)+','+Math.round(230*l)+')':'rgba(70,44,20,'+((1-c)*.32).toFixed(3)+')'};
+            const a0=bendAt(s,v0,.5),a1=bendAt(s,v1,.5);
+            dim.style.background=(Math.cos(a0)<0)===(Math.cos(a1)<0)?'linear-gradient('+tone(a0)+','+tone(a1)+')':tone(a);
+          }
+          y+=band*Math.cos(a);z+=band*Math.sin(a);
+          low=Math.max(low,21+y*P/(P-Math.min(z,P*.6)));
+        }
+        cast.style.transform='translateY('+(Math.min(1080,low)-1080).toFixed(1)+'px)';cast.style.opacity=Math.min(1,lift*2.2).toFixed(3);
+        if(t>=1){if(solid)moving.style.transform='';return stop()}
+        raf=requestAnimationFrame(step);
+      };
+      raf=requestAnimationFrame(step);
+      return;
     }
     if(!readyFor(moving))return fallback();
     const {output,frame}=engine;

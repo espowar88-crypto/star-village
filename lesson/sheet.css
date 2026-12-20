@@ -39,7 +39,11 @@ html.th-pop #stage .slide.openedByTurn .ransom.show span,
 html.th-pop #stage .slide .it.show.settledStep{animation:none!important;transition:none!important}
 html.th-pop #stage.leafBusy .slide.on.returning:not(.curling),#stage .leafHidden{visibility:hidden!important}
 #stage.leafBusy .slide,#stage.leafBusy .slide *{pointer-events:none!important}
-#stage .leafShade{position:absolute;inset:21px 24px 31px;z-index:2000;pointer-events:none;border-radius:10px;opacity:0;background:linear-gradient(#5a381800 0%,#5a38181f 45%,#4a2c1055 100%)}
+#stage .leafStrips{position:absolute;inset:0;z-index:20;pointer-events:none;perspective:3400px;perspective-origin:50% 21px}
+#stage .leafStrip{position:absolute;left:0;width:1920px;overflow:hidden;transform-origin:50% 0;will-change:transform}
+#stage .leafStrip>.leafCopy{position:absolute!important;left:0;width:1920px;height:1080px;display:block!important;visibility:visible!important;transform:none!important}
+#stage .leafStrip>.leafCopy,#stage .leafStrip>.leafCopy *{animation:none!important;transition:none!important}
+#stage .leafDim{position:absolute;inset:0 24px;pointer-events:none}
 #stage .leafCast{position:absolute;left:24px;right:24px;top:1080px;height:90px;z-index:1999;pointer-events:none;opacity:0;background:linear-gradient(#3d24104d,#3d241000)}
 .roundPage:not([data-phase="0"]) .pairMystery,.roundPage[data-phase="2"] .pairPrompt{display:none}
 .th-pop .roundPage .pairBase{border-radius:18px;box-shadow:0 4px 0 #c8b99c,0 10px 18px #39241126}
