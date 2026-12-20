@@ -1,0 +1,86 @@
+/* PC 투사 수업에서 본문과 같은 소재를 쓰되, 판단하는 카드의 면적은 같게 맞춘다. */
+.th-pop .paper.seclabel,.th-pop .paper.seclabel span{color:#2a2925!important}
+#ui #bNext,#ui #bPrev{min-width:clamp(120px,10vw,190px)}
+#ui #bPrev:disabled{opacity:.66;cursor:default}
+#ui #setMenu{max-height:calc(100vh - 88px);overflow:auto;min-width:max-content}
+#ui #setMenu .a11y[aria-pressed=true]{background:#f2c14e}
+#ui #setMenu .a11y{gap:.5em}
+#ui #count{color:#fffaf0}
+.aligned .it[hidden]{display:none!important}
+.aligned .photo .cap{line-height:1.17; text-align:center;padding-inline:5px;text-wrap:balance}
+.aligned .numbered::after{content:attr(data-number);position:absolute;top:8px;left:8px;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#2f3b5e;color:#fffaf0;font:38px Jua,sans-serif}
+.aligned .numbered[role=button],.moreChoices,.offlineQuiz{cursor:pointer}
+.aligned [role=button]:focus-visible,.play button:focus-visible,.play input:focus-visible{outline:7px solid #14458a;outline-offset:5px}
+.aligned .personal[aria-pressed=true]{outline:9px solid #2f6a55;outline-offset:4px;animation:none}
+.aligned .personal[aria-pressed=true]::after{content:'✓';position:absolute;right:0;top:0;transform:translate(20%,-24%);border-radius:50%;background:#2f6a55;color:white;font:bold 46px/66px sans-serif;width:66px;text-align:center}
+.aligned .choiceCue{line-height:1.16;text-align:center}
+.aligned .compareArt{position:relative;display:grid;place-items:center;background-color:#f8f0da!important}
+.menuBoard{display:flex;align-items:center;justify-content:space-evenly;width:78%;height:77%;background:#fffbee;border:13px solid #9a6235;border-radius:18px;box-shadow:0 9px 0 #724e2c,0 15px 12px #56351426;color:#3e2e21}
+.menuBoard img{width:40%;height:80%;object-fit:contain}
+.menuBoard strong{font:76px Jua,sans-serif}
+.menuBoard b{font:70px Jua,sans-serif;letter-spacing:8px;color:#366882}
+.aligned .compareArt.call,.aligned .compareArt.sign{background-size:63% auto;background-position:78% center}
+.compareArt>.bell,.compareArt>img{position:absolute;width:125px;left:42px;bottom:12px;object-fit:contain}
+.compareArt>.bell{background:#fffaf0;border:7px solid #674431;box-shadow:0 7px 0 #b19161;border-radius:22px;text-align:center;font:82px/112px 'Segoe UI Emoji',sans-serif}
+.play .pteach{z-index:1480}
+.play .pb.small{font-size:30px;min-height:80px;min-width:180px;border-radius:10px;padding:6px 14px}
+.play .howPC,.play .classroomCue{display:flex;align-items:center;justify-content:center;background:#fff8e5;color:#30281e;font:36px/1.15 Jua,sans-serif;padding:8px 22px;z-index:1250;pointer-events:none}
+.play .howPC{font-size:31px;border-radius:14px;box-shadow:0 4px 9px #2f211b44;z-index:300}
+.play .classroomCue{border-block:3px solid #be9466}
+.play .done9{font-size:36px;padding:0 10px}
+.play .done9:disabled{opacity:.7}
+.play .undo9{background:#fffaf0;color:#2f3b5e}
+.play .reason9{z-index:1280;background:#fff9ec;border:7px solid #936a42;border-radius:24px;box-shadow:0 12px 28px #21100066;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:24px;padding:28px}
+.play .pair9{background:#f4e6cc;display:flex;align-items:center;justify-content:center;gap:10px;font:35px/1.2 Jua,sans-serif;word-break:keep-all;padding:12px;border-radius:12px}
+.play .pair9 img{width:94px;height:148px;object-fit:contain}
+.play .reason9 p{grid-column:1/-1;font:42px Jua,sans-serif;margin:0;text-align:center}
+.play .pnote7{font-size:34px}
+.play .pboard:has(.reason9) .ptray9{pointer-events:none}
+.play .pplaced:focus-visible{outline-offset:0}
+.play .pboard:has(.reason9) .pplaced{pointer-events:none}
+.play .pend{word-break:keep-all}
+.play .pchip{white-space:nowrap}
+.play .pboard .pf8.f9 em{white-space:nowrap}
+.play .pboard .howPC{pointer-events:none}
+.play .portrait{background:#fff5da var(--character) no-repeat 50% 61% / auto 75%;image-rendering:auto;position:absolute}
+.play .portrait:not(.signing) .pfig{visibility:hidden}
+.play .portrait.signing{background-image:none}
+.play .portrait.signing .px{filter:drop-shadow(3px 3px 0 #fff)}
+.play .pdial[hidden],.play .howPC[hidden]{display:none}
+.play[data-scene="n4"] .howPC{left:auto!important;right:45px;top:40px!important}
+.play[data-scene="n4"] .pboard:has(.pquiz) .pgraph{visibility:hidden}
+.play .pscene,.play img[src*="paper/"],.play img[src*="/pop/"],.slide img[src*="paper/"]{image-rendering:auto!important}
+.play .pbub{height:235px!important;top:575px!important;font-size:35px;word-break:keep-all;line-height:1.23}
+.play .pname small{font-size:27px;color:#413b33}
+.play .pst9 em,.play .pf8.f9 em{font-size:28px}
+.play .pboard .f9,.play .pboard .pst9{border-radius:10px}
+.play .playHint{font-size:32px}
+.play .pboard .popt2 img{object-fit:contain}
+.aligned .photo.numbered .cap{font-family:Jua,"Malgun Gothic",sans-serif!important}
+.play .pboard .howPC{background:#fff9e8;color:#262620}
+.play .pboard .pgive{line-height:1.15;font-size:29px}
+.play .pboard .pspot7{border:6px dashed white;box-shadow:0 0 0 4px #51442e77}
+.play .pboard .px{filter:drop-shadow(-2px -2px 0 #fff5dd) drop-shadow(2px 2px 0 #fff5dd) drop-shadow(2px 4px 3px #37211180)}
+.play .pwin .px{pointer-events:none}
+.play .pknob::after{content:attr(data-volume);position:absolute;inset:36px;border-radius:100%;background:#3a3a40;color:#fff;font:36px/48px Jua,sans-serif}
+.play .plines{z-index:850}
+.play .pboard:has(.reason9) .plines{visibility:hidden}
+.play .plines line:nth-child(2){stroke:#1b4c86;stroke-dasharray:15 10}
+.play .pboard .pplaced{background:#fffaf0;border-radius:16px;box-shadow:0 5px 6px #33231280;padding:3px}
+.play .pboard .pplaced.sel{outline-color:#bc3423}
+.play .pend:not(.tog){font-size:45px}
+.play .pb:disabled{cursor:default}
+.lamp .cord{display:block;height:140px!important;width:7px!important;top:147px!important;right:32px;left:auto!important;background:#754128;box-shadow:0 0 0 4px #fffae5;border-radius:4px}
+.lamp .cord:after{content:"";position:absolute;bottom:-12px;left:-13px;width:34px;height:34px;background:#d56446;border-radius:50%;box-shadow:0 0 0 5px #fff9df,0 7px 7px #4339274a}
+.lamp img.shade{width:188px;left:-10px;top:-20px}
+.menuBoard{background-color:#fff5dc;background-image:var(--noise);background-size:260px 260px;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 5px 10px #825c3d73,0 6px 0 #794420,0 11px 12px #56351442}
+.menuBoard img{width:48%;height:94%}
+.spoken .menuBoard img{width:66%;height:97%}
+.aligned .compareArt.call img{width:152px;left:9px}
+.aligned .compareArt.sign img{width:150px;left:9px}
+.play .pboard .pshop4{image-rendering:auto}
+.play .ptray2:not([hidden]),.play .ptray7:not([hidden]){z-index:1200}
+.slide:has(.cqdone.done) .offlineQuiz{visibility:hidden}
+.slide:has(.cqdone.done) .cqdone{z-index:5}
+
+.play .pboard:has(.pquiz) .howPC{display:none}

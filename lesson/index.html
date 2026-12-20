@@ -1,0 +1,164 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장애인식개선교육(별의 스펙트럼)</title><link rel="stylesheet" href="fonts.css?v=pixel1215">
+<style>
+:root{--ink:#2a2925;--paper:#fbf9f3;--red:#b8432f;--green:#2f7d4a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Jua,sans-serif;color:var(--ink);background:#caa77b url(img/bg_kraft.webp) center/cover fixed}
+main{min-height:100vh;max-width:1500px;margin:0 auto;padding:clamp(14px,2vw,28px) clamp(16px,3vw,48px) 20px;display:grid;grid-template-columns:minmax(300px,5fr) 7fr;grid-template-areas:"top top" "set pick" "foot foot";gap:clamp(18px,2.6vw,36px);align-content:center}
+.top{grid-area:top;display:flex;align-items:center;gap:20px;justify-content:center;flex-wrap:wrap}
+h1{margin:0;font-family:BlackHan,Jua,sans-serif;font-weight:400;font-size:clamp(34px,5vw,68px);background:var(--paper);padding:8px 34px 14px;transform:rotate(-1.2deg);box-shadow:0 8px 16px rgba(60,35,10,.3);position:relative}
+h1::before,h1::after{content:"";position:absolute;width:110px;height:34px;background:rgba(236,220,170,.85);top:-16px;box-shadow:0 2px 3px rgba(0,0,0,.15)}
+h1::before{left:-34px;transform:rotate(-32deg)}h1::after{right:-34px;transform:rotate(30deg)}
+.lumi{width:clamp(70px,9vw,130px);animation:fl 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 6px rgba(40,25,10,.35))}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.set{grid-area:set;background:var(--paper);padding:clamp(18px,2.2vw,30px);box-shadow:0 10px 22px rgba(60,35,10,.3);transform:rotate(.5deg);position:relative;align-self:start}
+.set::before{content:"";position:absolute;left:calc(50% - 60px);top:-16px;width:120px;height:34px;background:rgba(190,215,235,.85);transform:rotate(-2deg);box-shadow:0 2px 3px rgba(0,0,0,.15)}
+.step{margin:0 0 22px}.step:last-of-type{margin-bottom:12px}
+.step h2{margin:0 0 10px;font-size:clamp(24px,2.2vw,32px);font-weight:400;display:flex;align-items:center;gap:12px}
+.step h2 i{font-style:normal;font-family:BlackHan,Jua,sans-serif;background:var(--ink);color:var(--paper);width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opts label{flex:1 1 0;min-width:96px;position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;padding:8px 14px;font-size:clamp(24px,2.3vw,32px);border:3px solid var(--ink);border-radius:10px;background:#fff;transition:transform .12s}
+.opts label:hover span{transform:translateY(-2px)}
+.opts input:checked+span{background:var(--ink);color:var(--paper);box-shadow:0 4px 0 var(--red)}
+.opts input:checked+span::before{content:"";width:9px;height:17px;border:solid #f3dc8c;border-width:0 4px 4px 0;transform:rotate(45deg) translate(-2px,-2px);flex:none}
+.opts input:focus-visible+span{outline:4px solid var(--red);outline-offset:4px}
+.now{margin:6px 0 0;padding:10px 14px;background:#f3dc8c;font-size:clamp(20px,1.9vw,26px);text-align:center;transform:rotate(-.6deg)}
+.pick{grid-area:pick;display:flex;flex-direction:column;gap:clamp(14px,1.8vw,24px);justify-content:center}
+.pick h2{margin:0;font-size:clamp(24px,2.2vw,32px);font-weight:400;align-self:flex-start;background:var(--paper);padding:4px 18px 8px;box-shadow:0 4px 8px rgba(60,35,10,.25);display:flex;align-items:center;gap:12px;transform:rotate(-.8deg)}
+.pick h2 i{font-style:normal;font-family:BlackHan,Jua,sans-serif;background:var(--ink);color:var(--paper);width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:24px}
+.card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(14px,2vw,28px);padding:clamp(16px,2vw,26px) clamp(18px,2.4vw,34px);text-decoration:none;color:var(--ink);box-shadow:0 10px 20px rgba(60,35,10,.32);transition:transform .15s,box-shadow .15s;position:relative}
+.card:nth-of-type(1){background:#f3dc8c;transform:rotate(.7deg)}.card:nth-of-type(2){background:#e7efdc;transform:rotate(-.7deg)}.card:nth-of-type(3){background:#f6e4d8;transform:rotate(.5deg)}
+.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(0);box-shadow:0 16px 26px rgba(60,35,10,.4);outline:none}
+.card:focus-visible{outline:4px solid var(--red);outline-offset:4px}
+.card .no{font-family:BlackHan,Jua,sans-serif;font-size:clamp(34px,4vw,56px);line-height:1;background:var(--ink);color:var(--paper);padding:12px 16px 16px;min-width:clamp(90px,9vw,128px);text-align:center}
+.card .t{font-size:clamp(24px,2.5vw,38px);line-height:1.2;word-break:keep-all;display:block}
+.card small{word-break:keep-all}
+.card small{display:block;margin-top:6px;font-size:clamp(19px,1.8vw,25px);color:#3d3a33;line-height:1.35}
+.card .go{font-family:BlackHan,Jua,sans-serif;font-size:clamp(22px,2.2vw,30px);color:var(--paper);background:var(--red);padding:8px 18px 12px;border-radius:6px;white-space:nowrap}
+.foot{grid-area:foot;justify-self:center;background:var(--paper);padding:10px 22px;font-size:clamp(18px,1.8vw,24px);box-shadow:0 4px 10px rgba(60,35,10,.25);transform:rotate(-.4deg);text-align:center}
+/* 12/3 검토판 D6: 왼쪽 고르기도 종이 재료로(흰 둥근 단추 대신), 고른 것은 노란 테이프 한 가지 강조, 빨간 시작 단추 없이 줄 전체가 단추 */
+.opts span{border-radius:0;background:var(--paper);border:3px solid rgba(42,41,37,.55)}
+.opts input:checked+span{background:#f3dc8c;color:var(--ink);border-color:var(--ink);box-shadow:3px 4px 0 rgba(42,41,37,.35)}
+.opts input:checked+span::before{border-color:var(--ink)}
+.card .go{background:none;color:var(--ink);padding:0 4px;border-radius:0;border-bottom:4px solid var(--ink);font-size:clamp(20px,2vw,28px)}
+.card:hover .go,.card:focus-visible .go{border-bottom-color:var(--red)}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-areas:"top" "set" "pick" "foot"}.card{grid-template-columns:auto 1fr}.card .go{grid-column:1/-1;justify-self:end}}
+@media(max-width:600px){h1{font-size:30px;word-break:keep-all;padding:8px 20px 12px}h1::before{left:-8px;width:70px}h1::after{right:-8px;width:70px}.opts label{min-width:80px}.opts span{white-space:nowrap;font-size:22px;padding:8px 10px}.card{padding:14px 16px}}
+@media(min-width:901px) and (max-height:900px){main{gap:16px;padding-top:12px;padding-bottom:12px}h1{font-size:46px}.lumi{width:84px}.step{margin-bottom:14px}.opts span{min-height:54px}.card{padding:12px 22px}.card small{font-size:19px;margin-top:2px}.card .no{padding:8px 14px 12px}}
+/* 12/3 unslop 간격·배치: 4px 눈금, 왼쪽 고르기 판과 오른쪽 차시 목록의 위아래 끝을 맞춤, 묶음 안은 좁게(12) 묶음 사이는 넓게(24~32) */
+main{gap:32px;padding:24px 32px}
+.set{align-self:stretch;display:flex;flex-direction:column;gap:24px;padding:28px}
+.step,.step:last-of-type{margin:0}
+.step h2{margin:0 0 12px}
+.opts{gap:12px}
+.opts span{min-height:64px;padding:8px 16px}
+.now{margin:auto 0 0;padding:12px 16px}
+.pick{gap:20px;justify-content:flex-start}
+.card{padding:20px 28px;gap:24px}
+.card .no{min-width:128px;padding:12px 16px}
+.foot{padding:12px 24px}
+@media(min-width:901px) and (max-height:900px){main{gap:20px;padding:16px 32px}.set{gap:16px;padding:20px 24px}.opts span{min-height:56px}.card{padding:12px 24px}.card .no{min-width:112px;padding:8px 12px}.pick{gap:16px}}
+@media(prefers-reduced-motion:reduce){.lumi{animation:none}*{transition:none!important}}
+
+/* 12/14 선생님: PAPER = 팝업북 입체. 책상 위 펼친 책: 왼쪽 장=제목·고르기, 오른쪽 장=차시 세 장(종이 인형처럼 일어섬). ?style=collage 면 옛 콜라주 */
+html.pop,html.pop body{background:#d78e52 url(img/pop/bg_book.webp) center/cover fixed no-repeat}
+.pop main{max-width:1560px;margin:clamp(12px,2vw,28px) auto;min-height:0;position:relative;grid-template-columns:1fr 1fr;grid-template-areas:"top pick" "set pick" "foot foot";column-gap:96px;row-gap:24px;padding:40px 56px 28px;border-radius:8px;
+ background:linear-gradient(90deg,#e9dcc2 0%,#f6efe0 3%,#f8f2e5 38%,#eee3cc 47%,#d6c6a6 49.7%,#c9b791 50%,#d6c6a6 50.3%,#eee3cc 53%,#f8f2e5 62%,#f6efe0 97%,#e9dcc2 100%);
+ box-shadow:0 3px 0 #e6dac0,0 6px 0 #dccfb2,0 9px 0 #d2c3a3,0 0 0 10px #2f3b5e,0 0 0 12px #1f2840,0 26px 40px 10px rgba(25,15,8,.5)}
+html.pop body{min-height:100vh;display:flex;align-items:center;padding:0 16px}
+.pop main{width:100%}
+.pop .top{justify-content:flex-start;gap:16px;align-self:end}
+.pop h1{transform:none;background:#fbf7ee;border-radius:6px;padding:10px 28px 16px;box-shadow:0 1px 0 #fff inset,0 2px 0 #e3d6ba,0 10px 18px -6px rgba(60,40,20,.45)}
+.pop h1::before{content:none}.pop h1::after{content:"";left:24px;right:auto;top:auto;bottom:-14px;width:calc(100% - 48px);height:14px;background:#e3d6ba;transform:none;box-shadow:none;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)}
+.pop .lumi{animation-duration:3.6s}
+.pop .set{transform:none;background:none;box-shadow:none;padding:0}
+.pop .set::before{content:none}
+.pop .step h2 i,.pop .pick h2 i{background:#2f3b5e;color:#f2c14e}
+.pop .opts span{background:#fbf7ee;border:2px solid #d8cab0;border-radius:6px;box-shadow:0 2px 0 #e3d6ba,0 6px 10px -4px rgba(60,40,20,.35)}
+.pop .opts input:checked+span{background:#f2c14e;border-color:#2a2925;box-shadow:0 2px 0 #c99a2c,0 8px 12px -4px rgba(60,40,20,.45)}
+.pop .now{background:none;transform:none;border-top:2px dashed #cdbd9c;padding:14px 4px 0;text-align:left;color:#5b5140}
+.pop .pick h2{transform:none;background:none;box-shadow:none;padding:0}
+.pop .card{transform:none;border-radius:8px;background:#fbf7ee;border-left:14px solid var(--band);box-shadow:0 1px 0 #fff inset,0 3px 0 #e3d6ba,0 14px 20px -8px rgba(60,40,20,.5);transform-origin:50% 100%;animation:popup .6s cubic-bezier(.3,1.35,.5,1) both}
+.pop .card:nth-of-type(1){--band:#e8836b;animation-delay:.15s}.pop .card:nth-of-type(2){--band:#86a982;animation-delay:.25s}.pop .card:nth-of-type(3){--band:#7fa9c4;animation-delay:.35s}
+.pop .card:hover,.pop .card:focus-visible{transform:translateY(-4px);box-shadow:0 1px 0 #fff inset,0 3px 0 #e3d6ba,0 20px 26px -8px rgba(60,40,20,.55)}
+.pop .card .no{background:#2f3b5e;color:#f6efe0;border-radius:4px}
+.pop .card .go{border-bottom-color:#f2c14e}
+.pop .foot{background:none;box-shadow:none;transform:none;color:#6b604d;padding:0;font-size:clamp(16px,1.5vw,21px)}
+@keyframes popup{0%{opacity:0;transform:rotateX(-86deg)}2%{opacity:1}62%{transform:rotateX(9deg)}82%{transform:rotateX(-3deg)}100%{opacity:1;transform:none}}
+.pop .pick{perspective:1400px}
+@media(max-width:900px){.pop main{grid-template-columns:1fr;grid-template-areas:"top" "set" "pick" "foot";background:#f6efe0;padding:28px 22px;margin:12px}}
+@media(prefers-reduced-motion:reduce){.pop .card{animation:none}}
+/* 교실 PC 가로 화면 */
+@media(min-width:901px){
+.pop main{grid-template-columns:repeat(2,minmax(0,1fr));padding:clamp(20px,4vh,48px) min(3.6vw,55px) clamp(17px,3vh,32px);column-gap:min(6.6vw,104px);row-gap:clamp(14px,2.9vh,34px);margin:12px auto;min-height:min(92vh,900px)}
+.pop .top{flex-wrap:nowrap;gap:1vw;align-self:center}
+.pop .lumi{width:min(6.7vw,11vh,111px);height:auto;flex:none}
+.pop h1{font-size:min(3.03vw,48px);padding:.28em .48em .35em;white-space:nowrap}
+.pop .set,.pop .pick{gap:min(2.6vh,28px)}
+.pop .set{justify-content:space-evenly}
+.pop .step h2,.pop .pick h2{font-size:min(2.25vw,34px);line-height:1.1}
+.pop .step h2{margin-bottom:min(1.45vh,15px)}
+.pop .step h2 i,.pop .pick h2 i{width:min(5.3vh,44px);height:min(5.3vh,44px);font-size:min(3vh,26px)}
+.pop .opts span{font-size:min(2.14vw,34px);min-height:clamp(44px,7.6vh,76px);padding:4px}
+.pop .opts label{min-width:0}
+.pop .now{padding:1.5vh 0 0;margin:0;font-size:min(1.6vw,24px);line-height:1.35}
+.pop .pick{display:grid;grid-template-rows:auto repeat(3,1fr)}
+.pop .card{padding:min(1.55vh,18px) min(1.25vw,22px);gap:min(1.12vw,22px);border-left-width:clamp(8px,.9vw,15px)}
+.pop .card .no{min-width:0;font-size:min(2.06vw,32px);padding:.42em .35em .32em;white-space:nowrap}
+.pop .card .t{font-size:min(2.02vw,31px)}
+.pop .card small{font-size:min(1.43vw,23px);line-height:1.28}
+.pop .card .go{font-size:min(1.64vw,26px);padding:3px 1px}
+.pop .foot{font-size:min(1.48vw,23px);line-height:1.25}
+@media(max-height:650px){.pop main{padding-block:17px;row-gap:12px}.pop .set,.pop .pick{gap:10px}.pop .card{padding-block:8px}.pop .lumi{max-height:56px;object-fit:contain}}
+}
+.prep{display:flex;flex-wrap:wrap;gap:1em;font-size:clamp(17px,1.6vw,26px)}
+.prep label{display:flex;align-items:center;min-height:44px;gap:.35em;cursor:pointer}
+.prep input{accent-color:#2f3b5e;width:1.05em;height:1.05em;margin:0}
+</style><script>if(!/style=collage/.test(location.search))document.documentElement.classList.add("pop")</script><link rel="stylesheet" href="sheet.css?v=pixel1215"><style>
+.top h1,.pop .top h1{font-family:Jua,sans-serif;font-size:clamp(26px,3.1vw,54px);line-height:1.04;text-align:center;padding:.29em .73em .32em;white-space:nowrap}
+.top h1 span{display:block;margin-top:.14em;font-size:.69em;line-height:1.07;color:#285e50}
+@media(max-height:650px){.pop .top h1{font-size:min(3vw,5.5vh)}}
+</style></head>
+<body><main>
+<div class="top"><img class="lumi" src="img/pop/pt_lumi.webp" onerror="this.onerror=null;this.src='img/pt_lumi.webp'" alt=""><h1>장애인식개선교육<span>(별의 스펙트럼)</span></h1></div>
+<section class="set" aria-label="수업 설정">
+  <div class="step" role="radiogroup" aria-label="대상"><h2><i>1</i>수업 내용</h2>
+    <div class="opts"><label><input type="radio" name="for" value="sp" checked><span>특수학교</span></label>
+    <label><input type="radio" name="for" value="gen"><span>일반학교</span></label></div></div>
+  <div class="step" role="radiogroup" aria-label="놀이·퀴즈 난이도"><h2><i>2</i>놀이·퀴즈 난이도</h2>
+    <div class="opts"><label><input type="radio" name="lv" value="easy" checked><span>쉬움</span></label>
+    <label><input type="radio" name="lv" value="normal"><span>보통</span></label>
+    <label><input type="radio" name="lv" value="hard"><span>어려움</span></label></div></div>
+  <p class="now" id="now" aria-live="polite"></p>
+  <div class="prep"><label><input type="checkbox" id="time">넉넉한 시간</label><label><input type="checkbox" id="pin" checked>교사용 버튼 고정</label></div>
+</section>
+<section class="pick" aria-label="차시 고르기"><h2><i>3</i>수업을 골라요</h2>
+  <a class="card" data-n="1" href="1.html"><span class="no">1차시</span><span><span class="t">사람마다 편한 방법이 달라요</span><small>친구와 나에게 편한 방법을 골라요</small></span><span class="go">시작</span></a>
+  <a class="card" data-n="2" href="2.html"><span class="no">2차시</span><span><span class="t">모두가 편한 마을을 만들어요</span><small>막힌 곳을 찾고 교실을 바꿔요</small></span><span class="go">시작</span></a>
+  <a class="card" data-n="3" href="3.html"><span class="no">3차시</span><span><span class="t t3">나에게 편한 방법을 말해요</span><small class="s3">나에게 편한 방법, 도와줘, 괜찮아, 나루 놀이</small></span><span class="go">시작</span></a>
+</section>
+<p class="foot">방향키로 이동　 F 전체 화면　 M 소리　　 넉넉한 시간을 켜면 정답 뒤에 기다려요</p>
+</main>
+<script>
+(function () {
+  var KEY = 'sv_lesson_pick';
+  var get = function (n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); ['for', 'lv'].forEach(function (n) { if (saved[n]) { var e = document.querySelector('input[name="' + n + '"][value="' + saved[n] + '"]'); if (e) e.checked = true; } }); } catch (e) {}
+  const prefs = ['time','pin'].map(k => document.getElementById(k));
+  try { prefs.forEach(b=>{const v=localStorage.getItem('sv_a_'+b.id);if(v!==null)b.checked=v==='1';}); } catch(e){}
+  function update() {
+    const opts = prefs.map(b=>'&'+b.id+'='+Number(b.checked)).join('');
+    try {prefs.forEach(b=>localStorage.setItem('sv_a_'+b.id,Number(b.checked)));}catch(e){}
+    var f = get('for'), lv = get('lv');
+    document.querySelectorAll('a.card').forEach(function (a) { a.href = a.dataset.n + '.html?for=' + f + '&lv=' + lv + opts; });
+    document.querySelector('.t3').textContent = f === 'gen' ? '서로의 방법을 묻고 존중해요' : '나에게 편한 방법을 말해요';
+    document.querySelector('.s3').textContent = f === 'gen' ? '먼저 묻고 기다린 뒤 답에 따라 행동해요' : '내 뜻을 전하고 친구의 대답을 기다려요';
+    document.getElementById('now').textContent = (f === 'gen' ? '일반학교' : '특수학교') + '  ·  놀이와 퀴즈 ' + ({ easy: '쉬움', normal: '보통', hard: '어려움' })[lv] + '　(추천 ' + (f==='gen'?'어려움':'쉬움') + ')';
+    try { localStorage.setItem(KEY, JSON.stringify({ for: f, lv: lv })); } catch (e) {}
+  }
+  // 학교를 바꿔도 교사가 고른 놀이 수준은 유지합니다.
+  document.querySelectorAll('input').forEach(function (i) { i.addEventListener('change', update); });
+  update();
+})();
+</script></body></html>
