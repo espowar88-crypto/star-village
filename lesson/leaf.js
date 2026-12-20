@@ -1,10 +1,13 @@
 // 한 장의 위쪽은 철심에 고정하고, 각 세로선에서 접선 방향을 적분해 늘어나지 않는 종이를 만든다.
 window.sketchLeaf=(()=>{
   'use strict';
-  const W=1920,H=1080, left=24,top=21,w=1872,h=1028, duration=880;
+  const W=1920,H=1080, left=24,top=21,w=1872,h=1028, duration=/slowleaf/.test(location.search)?6000:880;
   const stage=document.getElementById('stage'),pi=Math.PI;
   const smooth=(a,b,x)=>{let v=Math.max(0,Math.min(1,(x-a)/(b-a)));return v*v*(3-2*v)};
   let engine,active=null,failed=false;
+  // 12/20 2판: 위 철심 줄은 늘 제자리. 아래부터 크게 휘어 올라오고(뒷면이 보일 만큼), 위쪽은 뒤늦게 따라 일어선다.
+  const P=3400;
+  const bendAt=(s,v,u)=>{const lift=Math.sin(pi*s);return pi/2*smooth(.28,1,s)+lift*(2.15+.35*(u-.5))*Math.pow(v,2.1)+.22*lift*(u-.45)*v};
   const node=(tag,cls)=>{const e=document.createElement(tag);e.className=cls;e.setAttribute('aria-hidden','true');e.inert=true;return e};
   function create(){
     const output=node('canvas','leafCanvas'), ink=node('canvas','leafInk');
@@ -100,32 +103,25 @@ window.sketchLeaf=(()=>{
       let j=k*6;points[j++]=x;points[j++]=y;points[j++]=u;points[j++]=v;points[j++]=a;points[j]=z;
     }
     function frame(t){
-      const p=smooth(0,1,t), lift=Math.sin(pi*p);
-      const roll=1.13-1.36*p;
-      const base=.23*smooth(.08,.62,t)+1.61*smooth(.61,1,t);
-      const finish=2.34*smooth(-.02,.34,t)+.42*smooth(.4,.98,t);
-      const reach=.28+.15*lift;
+      const s=smooth(.07,.75,t), lift=Math.sin(pi*s);
       for(let i=0;i<=C;i++){
         const u=i/C;
-        // 오른쪽 모서리가 먼저 들리고 가운데가 살짝 처진다.
-        const arc=roll+(.11*(.5-u)+.065*Math.sin(pi*u))*lift-.21*u*u*u*Math.sin(pi*smooth(.0,.69,t));
-        const front=arc-reach,tail=arc+reach;
         let y=0,z=0,peak=0,rise=0,sx=left+u*w;
         for(let j=0;j<=R;j++){
           const v=j/R;
           if(j){
-            const a=base+(finish-base)*smooth(front,tail,v-.5/R);
+            const a=bendAt(s,v-.5/R,u);
             y+=h/R*Math.cos(a);z+=h/R*Math.sin(a);
           }
-          const theta=base+(finish-base)*smooth(front,tail,v);
-          const x=left+u*w+z*(.5-u)*.029-z*.041*lift*u*u;
-          const dy=y+z*.024;
+          const theta=bendAt(s,v,u);
+          const f=P/(P-Math.min(z,P*.6));
+          const x=960+(left+u*w-960)*f, dy=Math.max(-top,y*f);
           if(dy>=peak){peak=dy;rise=z;sx=x}
           point(j*stride+i,x,top+dy,u,v,theta,z);
         }
-        const density=smooth(0,80,rise)*smooth(0,85,peak);
+        const density=smooth(0,80,rise)*smooth(0,85,peak)*Math.min(1,lift*3);
         point(count+i,sx,top+peak-2,u,0,density,0);
-        point(count+stride+i,sx,top+peak+24+rise*.53,u,1,density,0);
+        point(count+stride+i,sx,top+peak+30+rise*.12,u,1,density,0);
       }
       gl.clear(gl.COLOR_BUFFER_BIT);gl.bufferSubData(gl.ARRAY_BUFFER,0,points);gl.uniform1f(light,lift);
       gl.uniform1f(shadow,1);gl.drawElements(gl.TRIANGLES,C*6,gl.UNSIGNED_SHORT,0);
@@ -285,22 +281,50 @@ window.sketchLeaf=(()=>{
       moving.classList.remove('leafHidden');moving.classList.add('curling');
       if(engine)engine.output.style.visibility='hidden';
       if(!moving.animate)return stop();
-      // 영상이나 3D 미지원 환경에서도 위 철심을 고정하고 곡면과 그늘을 따라 넘긴다.
-      fold=node('i','curlEdge');moving.appendChild(fold);
-      const opt={duration,easing:'linear',direction:back?'reverse':'normal',fill:'both'};
-      const body=[],edge=[];
-      for(let i=0;i<=60;i++){
-        const t=i/60,a=1-Math.pow(1-t,1.65)*(1+1.65*t),b=Math.sin(a*pi);
-        const curve=[];
-        for(let j=24;j>=0;j--){
-          const u=j/24;
-          curve.push((100*u)+'% '+(1049-164*b*u*u*u-24*b*(1-u))+'px');
+      // 3D 미지원(아이패드 사파리 등): 장을 가로 띠 N개로 복사해 같은 휘는 모양을 CSS 3D로 만든다.
+      // 영상·게임 창이 든 장은 복사하면 다시 불러오므로 띠 없이 한 장으로만 일으킨다.
+      const under=back?old:next, solid=moving.querySelector('iframe,video,canvas');
+      const N=solid?1:20, band=1028/N, host=node('div','leafStrips'), strips=[];
+      for(let k=0;k<N;k++){
+        const sw=node('div','leafStrip');sw.style.top=(21+k*band)+'px';sw.style.height=(band+1.5)+'px';
+        if(solid){sw.style.top='0px';sw.style.height='1080px'}
+        const face=solid?null:moving.cloneNode(true);
+        if(face){
+          face.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+          face.classList.remove('on','leaving','returning','uncover','enter','leafHidden','curling');face.classList.add('leafCopy');
+          face.style.top=-(21+k*band)+'px';sw.appendChild(face);
         }
-        body.push({transform:'perspective(8400px) rotateX('+(a*90)+'deg) scaleX('+(1-.125*Math.sin(a*pi*.5))+')',clipPath:'polygon(0 0,100% 0,'+curve.join(',')+')'});
-        edge.push({transform:'translateY(55px) skewY('+(-7.5*b)+'deg) scaleY('+(b*(.8+.9*a))+')',opacity:Math.min(1,b*5)});
+        const dim=node('i','leafDim');sw.appendChild(dim);
+        host.appendChild(sw);strips.push([sw,dim]);
       }
-      animation=[moving.animate(body,opt),fold.animate(edge,opt)];
-      animation[0].onfinish=stop;
+      if(!solid){stage.appendChild(host);moving.classList.add('leafHidden')}
+      const cast=node('i','leafCast');under.appendChild(cast);
+      fold={remove(){host.remove();cast.remove();if(solid)moving.style.transform=''}};
+      let start=null;
+      const step=now=>{
+        if(!live())return;
+        if(start==null)start=now;
+        const t=Math.min(1,(now-start)/duration), q=back?1-t:t, s=q*q*(3-2*q), lift=Math.sin(pi*s);
+        let y=0,z=0,low=0;
+        for(let k=0;k<N;k++){
+          const v0=k/N,v1=(k+1)/N,a=bendAt(s,(v0+v1)/2,.5),[sw,dim]=strips[k];
+          if(solid){
+            moving.style.transform='perspective('+P+'px) rotateX('+(bendAt(s,.5,.5)*180/pi).toFixed(2)+'deg)';
+          }else{
+            sw.style.transform='translate3d(0,'+(y-v0*1028).toFixed(2)+'px,'+z.toFixed(2)+'px) rotateX('+(a*180/pi).toFixed(2)+'deg)';
+            const tone=a=>{const c=Math.cos(a),l=.8+.19*Math.min(1,-c*1.4);return c<0?'rgb('+Math.round(252*l)+','+Math.round(245*l)+','+Math.round(230*l)+')':'rgba(70,44,20,'+((1-c)*.32).toFixed(3)+')'};
+            const a0=bendAt(s,v0,.5),a1=bendAt(s,v1,.5);
+            dim.style.background=(Math.cos(a0)<0)===(Math.cos(a1)<0)?'linear-gradient('+tone(a0)+','+tone(a1)+')':tone(a);
+          }
+          y+=band*Math.cos(a);z+=band*Math.sin(a);
+          low=Math.max(low,21+y*P/(P-Math.min(z,P*.6)));
+        }
+        cast.style.transform='translateY('+(Math.min(1080,low)-1080).toFixed(1)+'px)';cast.style.opacity=Math.min(1,lift*2.2).toFixed(3);
+        if(t>=1){if(solid)moving.style.transform='';return stop()}
+        raf=requestAnimationFrame(step);
+      };
+      raf=requestAnimationFrame(step);
+      return;
     }
     if(!readyFor(moving))return fallback();
     const {output,frame}=engine;
