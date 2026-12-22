@@ -22927,6 +22927,13 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
   //  먼저 그냥 초록불을 켜 건너 봄 → 못 건넌 사람을 보고 도구(남은 시간 막대·소리 신호기·시간 늘림 단추·가운데 쉼터)를 끌어다 붙임 → 다시 건너 봄.
   //  장애 인물이 스스로 해결: 해솔은 소리를 듣고 스스로 출발, 마루 할머니는 늘림 단추를 직접 누름. 그림은 모두 픽셀(class/art/, 픽셀랩 도구/그림만들기/수업판_1203)
   //  판 1600x900, 배경 400x224를 4배. 타이머는 G.every(게임 시계)만, 끝나면 모두 지움(쌓임 없음)
+  // 12/22 선생님(인물 움직임 부드럽게): 수업 걷기 그림은 16칸(0~15 걷기, 16 서기, 17 숨. lesson/도구/fix_walk.py)
+  //  걸음 칸은 시간이 아니라 간 거리로 넘김(발이 바닥에서 미끄러지지 않음), 출발·멈춤은 살짝 천천히. 서 있을 때 숨쉬기(움직임 줄이기면 없음)
+  const W16 = (id) => new URL('lesson/img/px/walk16_' + id + '.webp', document.baseURI).href, STAND = 16;
+  const gait = (d, k, r) => Math.floor(d / (112 * k * (r || 1)) * 16) % 16;
+  const ramp = (L) => Math.min(0.4, 34 / Math.max(1, L));   // 빨라지는 구간(전체의 몫)
+  const easeWalk = (q, a) => q < a ? q * q / (2 * a * (1 - a)) : q > 1 - a ? 1 - (1 - q) * (1 - q) / (2 * a * (1 - a)) : (q - a / 2) / (1 - a);
+  const breathe = (el, w) => { if (G.reduced && G.reduced() || !el.animate) return () => {}; const a = el.animate([{ backgroundPositionX: -16 * w + 'px', easing: 'steps(1,end)' }, { backgroundPositionX: -17 * w + 'px', offset: 0.56, easing: 'steps(1,end)' }, { backgroundPositionX: -16 * w + 'px' }], { duration: 2400 + Math.random() * 500, iterations: Infinity }); let on = true; return (b) => { if (b !== on) { on = b; if (b) a.play(); else a.cancel(); } }; };
   function crossPz() {
     return new Promise((res) => {
       const g = G.gen, ok = () => g === G.gen, easy = G.lv && !G.lv('normal');
@@ -22959,14 +22966,15 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
       const on = {};   // 붙인 도구
       // 사람: [그림 id, 이름, 발 y, 출발 x, 걸음 빠르기(px/초)]
       const PEO = (easy ? [['haesol', '해솔', 470, 360, 170], ['maru', '마루 할머니', 540, 380, 95]]
-        : [['garam', '가람', 400, 330, 210], ['seoyeon6', '서연', 450, 300, 165], ['haesol', '해솔', 500, 360, 170], ['maru', '마루 할머니', 550, 385, 95]]).map(([id, nm, fy, x0, sp], i, A) => {
+        : [['garam', '가람', 425, 395, 210], ['seoyeon6', '서연', 478, 258, 165], ['haesol', '해솔', 530, 345, 170], ['maru', '마루 할머니', 585, 425, 95]]).map(([id, nm, fy, x0, sp], i, A) => {
         const k = 0.6 * (G.ageScale ? G.ageScale(id) : 1), w = 200 * k, h = 260 * k;
         const sh = G.el('div', 'cqx-shadow', B); sh.style.width = 70 * k / 0.6 + 'px';
         const el = G.el('div', 'cqx-man', B); el.setAttribute('role', 'img'); el.setAttribute('aria-label', nm);
-        Object.assign(el.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${G.asset('assets/chars/walk_' + id + '.png')}")`, backgroundSize: `${1800 * k}px ${1040 * k}px`, zIndex: String(fy) });
+        Object.assign(el.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${W16(id)}")`, backgroundSize: `${3600 * k}px ${1040 * k}px`, zIndex: String(fy) });
+        const br = breathe(el, w);
         const tag = G.el('div', 'cqx-tag', B); tag.hidden = true; tag.style.zIndex = '2000';
-        const P = { id, nm, fy, x0, sp, k, w, h, el, sh, tag, x: x0, f: 8, d: 0, end: 1250 + (i % 2) * 70 + (A.length > 2 ? i * 12 : 0) };   // 건너편에서 서로 겹치지 않게 선 자리
-        P.put = () => { el.style.left = (P.x - w / 2) + 'px'; el.style.top = (fy - 250 * k) + 'px'; el.style.backgroundPosition = `${-P.f * w}px 0px`; sh.style.left = (P.x - parseFloat(sh.style.width) / 2) + 'px'; sh.style.top = (fy - 8) + 'px'; tag.style.left = P.x + 'px'; tag.style.top = (fy - 250 * k - 46) + 'px'; };
+        const P = { id, nm, fy, x0, sp, k, w, h, el, sh, tag, x: x0, f: STAND, d: 0, v: 0, end: 1250 + (i % 2) * 70 + (A.length > 2 ? i * 12 : 0) };   // 건너편에서 서로 겹치지 않게 선 자리
+        P.put = () => { br(P.f === STAND); el.style.left = (P.x - w / 2) + 'px'; el.style.top = (fy - 250 * k) + 'px'; el.style.backgroundPosition = `${-P.f * w}px 0px`; sh.style.left = (P.x - parseFloat(sh.style.width) / 2) + 'px'; sh.style.top = (fy - 8) + 'px'; tag.style.left = P.x + 'px'; tag.style.top = (fy - 250 * k - 46) + 'px'; };
         P.say = (t) => { tag.textContent = t; tag.hidden = !t; };
         P.put(); return P;
       });
@@ -23002,7 +23010,7 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
       // 건너 보기
       const CURB0 = 450, CURB1 = 1150, MID = 800;
       async function run() {
-        if (busy || fin) return; busy = true; goB.disabled = true; PEO.forEach((p) => { p.say(''); p.x = p.x0; p.f = 8; p.d = 0; p.st = 'wait'; p.put(); });
+        if (busy || fin) return; busy = true; goB.disabled = true; PEO.forEach((p) => { p.say(''); p.x = p.x0; p.f = STAND; p.v = 0; p.d = 0; p.st = 'wait'; p.put(); });
         let G0 = 5;
         if (on.button && who('maru')) {   // 마루 할머니가 스스로 단추를 꾹 누름
           const m = who('maru'); tell('마루 할머니가 시간 늘림 단추를 꾹 눌러요.'); m.say('꾹!'); on.button.classList.add('press'); G.audio.sfx('sfx_click', 0.7, 0.8);
@@ -23024,7 +23032,7 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
         }
         tell('아직 못 건넌 사람이 있어요. 도구를 눌러 붙인 뒤 다시 켜 봐요.');
         await G.wait(2.4); if (!ok()) return;
-        PEO.forEach((p) => { if (p.st !== 'done') { p.x = p.x0; p.f = 8; p.st = 'wait'; p.put(); } else { p.x = p.x0; p.f = 8; p.st = 'wait'; p.put(); } });
+        PEO.forEach((p) => { if (p.st !== 'done') { p.x = p.x0; p.f = STAND; p.v = 0; p.st = 'wait'; p.put(); } else { p.x = p.x0; p.f = STAND; p.v = 0; p.st = 'wait'; p.put(); } });
         busy = false; goB.disabled = false;
       }
       // 초록불 한 번: 다 건넜으면 true
@@ -23051,21 +23059,21 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
               if (p.st === 'walk') {
                 const fast = p.id === 'garam' && !on.timer, sp = fast ? 330 : p.sp;
                 if (!go && p.x > CURB0 && p.x < CURB1) {   // 빨간불인데 길 위
-                  if (on.island && Math.abs(p.x - MID) < 60) { p.st = 'island'; p.f = 8; p.put(); continue; }
-                  p.st = 'stop'; p.f = 8; p.put(); continue;
+                  if (on.island && Math.abs(p.x - MID) < 60) { p.st = 'island'; p.f = STAND; p.v = 0; p.put(); continue; }
+                  p.st = 'stop'; p.f = STAND; p.v = 0; p.put(); continue;
                 }
-                if (!go && p.x <= CURB0) { p.st = 'wait'; p.f = 8; p.put(); continue; }
+                if (!go && p.x <= CURB0) { p.st = 'wait'; p.f = STAND; p.v = 0; p.put(); continue; }
                 // 쉼터가 있으면 남은 시간이 모자랄 때 가운데에서 기다림
-                if (on.island && p.x < MID && p.x + sp * dt >= MID && (CURB1 - MID) / sp > left) { p.x = MID; p.st = 'island'; p.f = 8; p.put(); continue; }
-                p.x += sp * dt; p.d += sp * dt; p.f = Math.floor(p.d / (fast ? 26 : 20)) % 8;
-                if (p.x >= p.end) { p.x = p.end; p.st = 'done'; p.f = 8; }
+                if (on.island && p.x < MID && p.x + sp * dt >= MID && (CURB1 - MID) / sp > left) { p.x = MID; p.st = 'island'; p.f = STAND; p.v = 0; p.put(); continue; }
+                p.v += (sp - p.v) * Math.min(1, dt * 7); p.x += p.v * dt; p.d += p.v * dt; p.f = gait(p.d, p.k, fast ? 1.5 : 1);
+                if (p.x >= p.end) { p.x = p.end; p.st = 'done'; p.f = STAND; p.v = 0; }
                 else if (p.x >= CURB1 && left <= 0) { /* 건넜으면 계속 걸어감 */ }
                 p.put();
                 if (p.d % 120 < sp * dt) G.audio.sfx(p.d % 240 < 120 ? 'sfx_step1' : 'sfx_step2', 0.12);
               }
             }
             const moving = PEO.some((p) => p.st === 'walk' && (left > 0 || p.x >= CURB1 || p.x <= CURB0));
-            if (left <= 0) { light('red'); if (!moving) { stop(); PEO.forEach((p) => { if (p.st === 'walk' && p.x >= CURB1) { p.x = p.end; p.st = 'done'; p.f = 8; p.put(); } }); done(PEO.every((p) => p.st === 'done')); } }
+            if (left <= 0) { light('red'); if (!moving) { stop(); PEO.forEach((p) => { if (p.st === 'walk' && p.x >= CURB1) { p.x = p.end; p.st = 'done'; p.f = STAND; p.v = 0; p.put(); } }); done(PEO.every((p) => p.st === 'done')); } }
             else if (PEO.every((p) => p.st === 'done')) { stop(); done(true); }
           });
         });
@@ -23108,11 +23116,11 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
       const k = 0.72 * (G.ageScale ? G.ageScale('nuri') : 1), w = 200 * k, h = 260 * k;
       const sh = G.el('div', 'cqx-shadow', B); sh.style.width = 90 + 'px';
       const nu = G.el('div', 'cqx-man', B); nu.setAttribute('aria-label', '누리');
-      Object.assign(nu.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${G.asset('assets/chars/walk_nuri.webp')}")`, backgroundSize: `${1800 * k}px ${1040 * k}px`, zIndex: '600' });
-      const N = { x: R.start * R.F, y: R.gy * R.F, f: 0, row: 0 };
+      Object.assign(nu.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${W16('nuri')}")`, backgroundSize: `${3600 * k}px ${1040 * k}px`, zIndex: '600' });
+      const N = { x: R.start * R.F, y: R.gy * R.F, f: STAND, row: 0 };
       const put = () => { nu.style.left = (N.x - w / 2) + 'px'; nu.style.top = (N.y - 250 * k) + 'px'; nu.style.backgroundPosition = `${-N.f * w}px ${-N.row * h}px`; sh.style.left = (N.x - 45) + 'px'; sh.style.top = (N.y - 8) + 'px'; };
       const roll = (to, sp) => { const [ax, ay] = [N.x, N.y], L = Math.hypot(to[0] - ax, to[1] - ay); N.row = to[0] >= ax ? 0 : 1; if (L < 2) return Promise.resolve();
-        return G.tween(0, 1, G.fast() ? 0.05 : L / sp, (q) => { N.x = ax + (to[0] - ax) * q; N.y = ay + (to[1] - ay) * q; N.f = 1 + Math.floor(q * L / 20) % 8; put(); }, 'lin').then(() => { N.f = 0; put(); }); };
+        const ac = ramp(L); return G.tween(0, 1, G.fast() ? 0.05 : L / sp / (1 - ac), (t) => { const q = easeWalk(t, ac); N.x = ax + (to[0] - ax) * q; N.y = ay + (to[1] - ay) * q; N.f = gait(q * L, k, 1.2); put(); }, 'lin').then(() => { N.f = STAND; put(); }); };
       put();
       // 12/3 unslop 검토: 웹 슬라이더 카드 대신 장면 속 경사로 끝을 직접 끌어 늘림. 비율은 경사로 위 작은 팻말, 버튼은 아래 돌바닥에
       const pn = G.el('div', 'cqr-panel', B);
@@ -23210,14 +23218,15 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
         const k = K0 * (G.ageScale ? G.ageScale(id) : 1), w = 200 * k, h = 260 * k;
         const sh = G.el('div', 'cqx-shadow', B); sh.style.width = 64 * k / K0 + 'px';
         const el = G.el('div', 'cqx-man cqc-man', B); el.setAttribute('aria-label', nm);
-        Object.assign(el.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${G.asset('assets/chars/walk_' + id + '.webp')}")`, backgroundSize: `${1800 * k}px ${1040 * k}px` });
-        const P = { id, nm, k, w, h, el, sh, x, y, row, f: 0 };
-        P.put = () => { el.style.left = (P.x - w / 2) + 'px'; el.style.top = (P.y - 250 * k) + 'px'; el.style.zIndex = String(Math.round(P.y)); el.style.backgroundPosition = `${-P.f * w}px ${-P.row * h}px`; const sw = parseFloat(sh.style.width); sh.style.left = (P.x - sw / 2) + 'px'; sh.style.top = (P.y - 8) + 'px'; sh.style.zIndex = String(Math.round(P.y) - 1); };
+        Object.assign(el.style, { width: w + 'px', height: h + 'px', backgroundImage: `url("${W16(id)}")`, backgroundSize: `${3600 * k}px ${1040 * k}px` });
+        const br = breathe(el, w);
+        const P = { id, nm, k, w, h, el, sh, x, y, row, f: STAND };
+        P.put = () => { br(P.f === STAND); el.style.left = (P.x - w / 2) + 'px'; el.style.top = (P.y - 250 * k) + 'px'; el.style.zIndex = String(Math.round(P.y)); el.style.backgroundPosition = `${-P.f * w}px ${-P.row * h}px`; const sw = parseFloat(sh.style.width); sh.style.left = (P.x - sw / 2) + 'px'; sh.style.top = (P.y - 8) + 'px'; sh.style.zIndex = String(Math.round(P.y) - 1); };
         P.walk = async (to, sp = 190) => {
           const [ax, ay] = [P.x, P.y], [bx, by] = to, L = Math.hypot(bx - ax, by - ay); if (L < 2) return;
           P.row = by < ay - Math.abs(bx - ax) * 0.3 ? (bx >= ax ? 3 : 2) : (bx >= ax ? 0 : 1);
-          await G.tween(0, 1, G.fast() ? 0.05 : L / sp, (q) => { P.x = ax + (bx - ax) * q; P.y = ay + (by - ay) * q; P.f = 1 + Math.floor(q * L / 22) % 8; P.put(); if (Math.floor(q * L / 44) !== P._st) { P._st = Math.floor(q * L / 44); G.audio.sfx(P._st % 2 ? 'sfx_step1' : 'sfx_step2', 0.1); } }, 'lin');
-          P.x = bx; P.y = by; P.f = 0; P.put();
+          const ac = ramp(L); await G.tween(0, 1, G.fast() ? 0.05 : L / sp / (1 - ac), (t) => { const q = easeWalk(t, ac); P.x = ax + (bx - ax) * q; P.y = ay + (by - ay) * q; P.f = gait(q * L, k); P.put(); if (Math.floor(q * L / 44) !== P._st) { P._st = Math.floor(q * L / 44); G.audio.sfx(P._st % 2 ? 'sfx_step1' : 'sfx_step2', 0.1); } }, 'lin');
+          P.x = bx; P.y = by; P.f = STAND; P.put();
         };
         P.put(); return P;
       }

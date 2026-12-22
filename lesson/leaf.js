@@ -178,7 +178,8 @@ window.sketchLeaf=(()=>{
       const {scene,who}=panel._def;
       if(!scene||decodedGames.has(scene))continue;
       const names=['sc/'+scene+'.webp'];
-      if(who)names.push('pt_'+who+'.webp','px/walk_'+who+'.png');
+      if(who)names.push('pt_'+who+'.webp','px/walk16_'+who+'.webp');
+      if(scene==='n2')names.push('px/walk16_miru_hs.webp');if(scene==='n4')names.push('sc/n4_park.webp','sc/n4_plank.png');
       if(scene==='n2')names.push('pz_speaker.png','px_drum.png','fx/sound_ring_mid.png','fx/sound_ring_loud.png');
       decodedGames.set(scene,names.map(name=>{
         const im=new Image();im.decoding='async';im.src=DECK.img(name);im.decode().catch(()=>{});return im;

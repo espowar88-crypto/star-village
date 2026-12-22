@@ -6,8 +6,8 @@
 (function () {
   'use strict';
   const C = COMMON, LV = C.LV;
-  const CW = 200, CH = 260, BW = 1340, BH = 790;   // 걷기 그림 한 칸(9칸×4줄, 9번째 칸 = 서 있기). 줄: 0 앞오른 1 앞왼 2 뒤왼 3 뒤오른
-  const I = n => /^(sc\/|px\/|fx\/|g_|st_|px_|pz_)/.test(n)?'img/'+n+'?v=pixel1215':DECK.img(n);
+  const CW = 200, CH = 260, STAND = 16, BW = 1340, BH = 790;   // 걷기 그림 한 칸(18칸×4줄: 0~15 걷기, 16 서 있기, 17 숨). 줄: 0 앞오른 1 앞왼 2 뒤왼 3 뒤오른
+  const I = n => /^(sc\/|px\/|fx\/|g_|st_|px_|pz_)/.test(n)?'img/'+n+'?v=motion1222':DECK.img(n);
   const lv = (e, n, h) => (LV === 'easy' ? e : LV === 'normal' ? n : h);
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const NS = 'http://www.w3.org/2000/svg';
@@ -64,35 +64,60 @@
     const notes = []; let ni = 0; const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
     const note = (i, vol) => { if (DECK.muted || paused || !alive) return; if (notes.length < 4) { const a = new Audio('audio/sfx/sfx_xylo.mp3'); a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; notes.push(a); } const a = notes[ni++ % notes.length]; try { a.currentTime = 0; } catch (e) {} a.playbackRate = Math.pow(2, (SCALE[Math.max(0, Math.min(SCALE.length - 1, i))] - 7) / 12); a.volume = vol == null ? 0.45 : vol; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); };
     // ---- 픽셀 인물: 발끝(x,y)에 서고 발 그림자가 붙음. 앞뒤는 발 높이로 ----
-    const sheet = (p, who) => { p.style.backgroundImage = `url("${I('px/walk_' + who + '.png')}")`; p.style.backgroundSize = `${1800 * p._k}px ${1040 * p._k}px`; };
+    const sheet = (p, who) => { p.style.backgroundImage = `url("${I('px/walk16_' + who + '.webp')}")`; p.style.backgroundSize = `${18 * CW * p._k}px ${4 * CH * p._k}px`; };   // 16칸 걷기 + 16 서기 + 17 숨(도구/fix_walk.py)
     const frame = (p, col, row) => { p.style.backgroundPosition = `${-col * CW * p._k}px ${-row * CH * p._k}px`; };
     const place = (w, x, y) => { w._x = x; w._y = y; w.style.left = x + 'px'; w.style.top = y + 'px'; w.style.zIndex = 100 + Math.round(y); };
+    // 점 하나가 화면 점에 딱 맞게(울퉁불퉁하지 않게) 크기를 조금 맞춤. 차이가 크면(0.8~1.35배 밖) 원래 크기 그대로
+    const snapK = (par, k) => { const w = par.offsetWidth, s = w ? par.getBoundingClientRect().width / w * (window.devicePixelRatio || 1) : 0, dot = 2 * k * s; if (!dot) return k; const q = Math.max(1, Math.round(dot)) / dot; return q > .8 && q < 1.35 ? k * q : k; };
     const fig = (par, who, k, x, y, row = 0) => {
+      if (par !== fwin) k = snapK(par, k);
       const w = el('div', 'pfig', par); w._who = who; w._row = row; w.setAttribute('aria-hidden', 'true');
       at(el('i', 'pshd', w), -CW * k * 0.24, -CW * k * 0.07, CW * k * 0.48, CW * k * 0.14);
       w.style.setProperty('--standee','url("'+I('pt_'+who+'.webp')+'")');
-      const p = el('div', 'px', w); p._k = k; at(p, -CW * k / 2, -CH * k * 0.97, CW * k, CH * k); sheet(p, who); frame(p, 8, row); w._p = p;
-      place(w, x, y); return w;
+      const p = el('div', 'px', w); p._k = k; at(p, -CW * k / 2, -CH * k * 0.97, CW * k, CH * k); sheet(p, who); w._p = p;
+      place(w, x, y); face(w, row); return w;
     };
     const rowOf = (dx, dy) => (dy >= 0 ? (dx >= 0 ? 0 : 1) : (dx < 0 ? 2 : 3));
-    const face = (w, row) => { w._row = row; sheet(w._p, w._who); frame(w._p, 8, row); };
-    async function walkTo(w, x, y, speed = 170, row) {
-      const dx = x - w._x, dy = y - w._y, d = Math.hypot(dx, dy); if (d < 1 || !alive) return;
-      const r = row == null ? rowOf(dx, dy) : row; w._row = r; const p = w._p, k = p._k, ry = -r * CH * k; sheet(p, w._who); frame(p, 0, r);
-      let f = null; if (!still() && p.animate) { f = p.animate([{ backgroundPosition: `0px ${ry}px` }, { backgroundPosition: `${-8 * CW * k}px ${ry}px` }], { duration: 940, iterations: Infinity, easing: 'steps(8)' }); anims.add(f); }
-      w.style.zIndex = 100 + Math.round(Math.max(y, w._y));
-      await ani(w, [{ left: w._x + 'px', top: w._y + 'px' }, { left: x + 'px', top: y + 'px' }], { duration: d / speed * 1000, easing: 'linear' });
-      if (f) { f.cancel(); anims.delete(f); }
-      place(w, x, y); if (alive) frame(p, 8, r);
+    const rest = w => { if (w._br) { w._br.cancel(); anims.delete(w._br); w._br = null; } };
+    // 서 있을 때 숨쉬기: 여덟 번(약 20초)만 하고 멈춤. 걷거나 몸짓을 하면 바로 거둠
+    const face = (w, row) => {
+      const p = w._p, u = CW * p._k; w._row = row; rest(w); sheet(p, w._who); frame(p, STAND, row);
+      if (still() || !p.animate) return;
+      const X = c => -c * u + 'px', a = p.animate([{ backgroundPositionX: X(STAND), easing: 'step-end' }, { backgroundPositionX: X(STAND + 1), offset: .56, easing: 'step-end' }, { backgroundPositionX: X(STAND) }], { duration: 2500, delay: Math.random() * 900, iterations: 8 });
+      w._br = a; anims.add(a); a.onfinish = () => { anims.delete(a); if (w._br === a) w._br = null; };
+      if (paused) a.pause();
+    };
+    // 걷기: 칸은 간 거리로 넘김(한 걸음 두 발 = 점 56개)이라 발이 미끄러지지 않고, 첫걸음과 멈춤은 살짝 천천히. 길이 꺾이는 곳에서는 멈추지 않음
+    async function walkTo(w, x, y, speed = 170, row, go = true, end = true) {
+      const x0 = w._x, y0 = w._y, dx = x - x0, dy = y - y0, d = Math.hypot(dx, dy); if (d < 1 || !alive) return;
+      const r = row == null ? rowOf(dx, dy) : row, p = w._p, k = p._k, u = CW * k, ry = -r * CH * k + 'px'; w._row = r; rest(w); sheet(p, w._who); frame(p, 0, r);
+      w.style.zIndex = 100 + Math.round(Math.max(y, y0));
+      const am = Math.min(.4, 30 / d), a1 = go ? am : 0, a2 = end ? am : 0, v = 1 / (1 - (a1 + a2) / 2), T = d / speed * 1000 * v;   // 시간 몫 a1·a2 동안 빨라지고 느려짐
+      const pos = t => t < a1 ? v * t * t / (2 * a1) : t > 1 - a2 ? 1 - v * (1 - t) * (1 - t) / (2 * a2) : v * (t - a1 / 2);
+      const when = q => { const q1 = v * a1 / 2, q2 = 1 - v * a2 / 2; return q < q1 ? Math.sqrt(2 * a1 * q / v) : q > q2 ? 1 - Math.sqrt(2 * a2 * (1 - q) / v) : q / v + a1 / 2; };
+      if (!still() && p.animate) {
+        const step = 112 * k / 16, n = Math.floor(d / step), c0 = go ? 0 : (w._c || 0), kf = [];
+        for (let i = 0; i <= n; i++) kf.push({ backgroundPosition: `${-((c0 + i) % 16) * u}px ${ry}`, offset: Math.min(1, when(i * step / d)), easing: 'step-end' });
+        kf.push({ backgroundPosition: `${-((c0 + n) % 16) * u}px ${ry}`, offset: 1 }); w._c = (c0 + n) % 16;
+        const f = p.animate(kf, { duration: T * 1.24, fill: 'forwards' }); anims.add(f); w._wk = f;
+      }
+      const at = q => ({ left: x0 + dx * q + 'px', top: y0 + dy * q + 'px' }), P = [Object.assign(at(0), { easing: a1 ? 'cubic-bezier(.333,0,.667,.333)' : 'linear' })];
+      if (a1) P.push(Object.assign(at(pos(a1)), { offset: a1, easing: 'linear' }));
+      if (a2) P.push(Object.assign(at(pos(1 - a2)), { offset: 1 - a2, easing: 'cubic-bezier(.333,.667,.667,1)' }));
+      P.push(at(1));
+      await ani(w, P, { duration: T });
+      if (w._wk) { w._wk.cancel(); anims.delete(w._wk); w._wk = null; }
+      place(w, x, y); if (alive) { if (end) face(w, r); else frame(p, w._c || 0, r); }
     }
-    const walkPath = async (w, pts, speed) => { for (const [x, y] of pts) { if (!alive) return; await walkTo(w, x, y, speed); } };
+    const walkPath = async (w, pts, speed) => { for (let i = 0; i < pts.length; i++) { if (!alive) return; await walkTo(w, pts[i][0], pts[i][1], speed, null, !i, i === pts.length - 1); } };
     async function act(w, name, dur = 1.1) {
       const signed=w===friend && def.scene==='n7' && ['hello','thanks','okay'].includes(name);
       const gesture=['hello','thanks','okay','wave','reach'].includes(name);
       if(gesture)w.classList.add('gesture');
       else if(w.parentElement!==fwin)hop(w);
       if(signed)fwin.classList.add('signing');
-      const p = w._p, k = p._k; p.style.backgroundImage = `url("${I('px/act_' + w._who + '_' + name + '.png')}")`; p.style.backgroundSize = `${9 * CW * k}px ${CH * k}px`; p.style.backgroundPosition = '0px 0px';
+      if (w._who.endsWith('_hs')) { await hop(w); return; }   // 헤드폰 쓴 몸짓 그림은 없어 폴짝만
+      rest(w); const p = w._p, k = p._k; p.style.backgroundImage = `url("${I('px/act_' + w._who + '_' + name + '.png')}")`; p.style.backgroundSize = `${9 * CW * k}px ${CH * k}px`; p.style.backgroundPosition = '0px 0px';
       await ani(p, [{ backgroundPosition: '0px 0px' }, { backgroundPosition: `${-9 * CW * k}px 0px` }], { duration: dur * 1000, easing: 'steps(9)' });
       if (!alive) return; p.style.backgroundPosition = `${-8 * CW * k}px 0px`; await wait(signed?1.2:.35); if (alive) face(w, w._row || 0); if(gesture)w.classList.remove("gesture"); if(signed)fwin.classList.remove('signing');
     }
@@ -352,10 +377,10 @@
     setup(G) {
       const B = G.board, pref = G.rnd(['hp', 'rest']);
       G.at(G.el('div','howPC',B,'두 소리를 줄여요. 다이얼을 누르거나 좌우 방향키를 써요.'),20,18);
-      G.at(G.el('div', 'pdest', B, '쉼터'), 1110, 250, 130, 56);
+      G.at(G.el('div', 'pdest', B, '쉼터'), 1140, 120, 130, 56);
       const miru = G.fig(B, 'miru', 0.6, 1010, 640, 2);
       // 소리 나는 것: [이름, 그림, 중심, 크기, 처음 소리, 가장 작게, 다이얼 자리]
-      const SRC = [['스피커', 'pz_speaker.png', [760, 330], [149, 136], 9, 0, [782, 422]], ['북', 'px_drum.png', [400, 420], [128, 132], 8, 5, [250, 470]]];
+      const SRC = [['스피커', 'pz_speaker.png', [760, 330], [149, 136], 9, 0, [782, 422]], ['북', 'px_drum.png', [400, 420], [122, 122], 8, 5, [250, 470]]];
       const srcs = SRC.map(([nm, im, c, sz, v0, min, dp]) => {
         const s = { nm, c, v: v0, min };
         s.ring = G.at(G.el('div', 'pring', B), c[0], c[1], 0, 0); s.rfx = G.fxLoop(s.ring, 'ringMid');
@@ -413,7 +438,7 @@
     async doIt(G) {
       const st = G.st, B = G.board, m = st.miru;
       if (st.pref === 'hp') {
-        const hp = G.el('img', 'phat', m); hp.src = G.I('g_item_headphones.webp'); hp.alt = ''; G.at(hp, -36, -150, 72, 74);
+        m._who = 'miru_hs'; G.face(m, 0); G.fx('snap', m._x, m._y - 120, B, 1); await G.wait(.5);   // 헤드폰을 쓴 걷기 그림으로 바꿈
         G.cap('미루가 헤드폰을 쓰고 무대 앞 의자로 가요'); await G.walkTo(m, 860, 560, 130); G.face(m, 2);
       } else { G.cap('미루가 조용한 쉼터로 걸어가요'); await G.walkPath(m, [[1120, 520], [1160, 360]], 130); }
       await G.act(m, 'joy', 1.2); G.fx('heart', m._x, m._y - 170, B, 2);
@@ -502,27 +527,30 @@
     end: { text: '누리가 원하는 길로 가게에 들어갔어요' },
     setup(G) {
       const B = G.board, pref = LV === 'easy' ? 'self' : G.rnd(['rail', 'self']);
-      const pg = G.at(G.el('div', 'pgraph', B), 40, 30, 1260, 560); G.el('b', 'pgt', pg, '누리의 경사로 설계도');
-      const H = 70, EDGE = 1100, GY = 470;   // 모눈 한 칸 35, 계단 높이 2칸(70), 계단 시작, 땅. 길이 n이면 경사 1:n(우리나라 기준 1:12)
-      G.at(G.el('div', 'pstep4', pg), EDGE, GY - H, 1260 - EDGE, H + 90);
-      const shop = G.el('img', 'pshop4', pg); shop.src = G.I('g_place_market.webp'); shop.alt = ''; G.at(shop, EDGE + 10, GY - H - 150, 150, 150);
-      G.at(G.el('div', 'pground4', pg), 0, GY, EDGE, 90);
-      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 1260 560'); svg.setAttribute('class', 'pramp'); svg.setAttribute('aria-hidden', 'true'); pg.appendChild(svg); G.at(svg, 0, 0, 1260, 560);
-      const poly = G.sv(svg, 'polygon', { class: 'rw' }), rail = G.sv(svg, 'polyline', { class: 'rr' }); rail.style.display = 'none';
-      const lab = G.sv(svg, 'text', { class: 'rt', x: 0, y: GY + 60 });
-      const nuri = G.fig(pg, 'nuri', 0.42, 120, GY, 0);
-      const ctl = G.at(G.el('div', 'pctl4', B), 40, 610, 1260, 160);
+      // 12/22: 모눈종이 대신 게임 퀴즈와 같은 픽셀 공원. 배경 점(688x384)을 F배로 키우고, 경사로는 같은 점판 캔버스에 판자 무늬로 그림
+      const F = 2.186, OX = 100, OY = 172, RP = { edge: 466, gy: 326, h: 18 };   // OX·OY = 잘라 낸 왼쪽·위
+      const pg = G.at(G.el('div', 'pgraph park4', B), 0, 0, BW, 620);
+      const bg = G.pic('sc/n4_park.webp', pg, 'px4'); G.at(bg, -OX, -OY, 688 * F, 384 * F);
+      const cv = G.at(G.el('canvas', 'px4', pg), -OX, -OY, 688 * F, 384 * F); cv.width = 688; cv.height = 384; const cx = cv.getContext('2d');
+      const H = RP.h * F, EDGE = RP.edge * F - OX, GY = RP.gy * F - OY;   // 길이 n이면 경사 1:n(우리나라 기준 1:12)
+      let pat = null; const plank = new Image(); plank.onload = () => { pat = cx.createPattern(plank, 'repeat'); draw(); }; plank.src = G.I('sc/n4_plank.png');
+      const lab = G.el('div', 'psign4', pg);
+      const nuri = G.fig(pg, 'nuri', 0.55, 120, GY, 0);
+      const ctl = G.at(G.el('div', 'pctl4', B), 40, 632, 1260, 146);
       G.at(G.el('div','howPC',B,'막대를 끌거나 좌우 방향키로 길이를 바꿔요'), 28,18);
       const meter = G.el('div', 'pmeter', ctl);
       const sl = G.el('input', 'pslide', ctl); sl.type = 'range'; sl.min = 2; sl.max = 14; sl.step = 1; sl.value = lv(4, 3, 2); sl.setAttribute('aria-label', '경사로 길이(높이 1에 길이 몇)');
-      const railB = LV === 'easy' ? null : G.btn('prailb', ctl, '손잡이 달기', '손잡이 달기', () => { st.rail = !st.rail; railB.classList.toggle('on', st.rail); railB.textContent = st.rail ? '손잡이 떼기' : '손잡이 달기'; railB.setAttribute('aria-label',railB.textContent); rail.style.display = st.rail ? '' : 'none'; G.snd('click', 0.4); });
+      const railB = LV === 'easy' ? null : G.btn('prailb', ctl, '손잡이 달기', '손잡이 달기', () => { st.rail = !st.rail; railB.classList.toggle('on', st.rail); railB.textContent = st.rail ? '손잡이 떼기' : '손잡이 달기'; railB.setAttribute('aria-label',railB.textContent); draw(); G.snd('click', 0.4); });
       const go = G.btn('pgo4', ctl, '누리가 올라가 봐요', '누리가 올라가 봐요', () => tryIt());
       const st = { pref, rail: false, n: +sl.value, nuri, pg, go, sl, busy: false };
       const draw = () => {
         const n = st.n = +sl.value, x0 = EDGE - n * H;
-        poly.setAttribute('points', `${x0},${GY} ${EDGE},${GY - H} ${EDGE},${GY}`);
-        rail.setAttribute('points', `${x0},${GY - 60} ${EDGE},${GY - H - 60} ${EDGE + 60},${GY - H - 60}`);
-        lab.setAttribute('x', x0 + (EDGE - x0) / 2 - 60); lab.textContent = `높이 1 : 길이 ${n}`;
+        const c0 = RP.edge - n * RP.h, y1 = RP.gy - RP.h;
+        cx.clearRect(0, 0, 688, 384); cx.beginPath(); cx.moveTo(c0, RP.gy); cx.lineTo(RP.edge, y1); cx.lineTo(RP.edge, RP.gy); cx.closePath(); cx.fillStyle = pat || '#C08A55'; cx.fill();
+        const line = (ax, ay, bx, by, col) => { cx.fillStyle = col; const L = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); for (let i = 0; i <= L; i++) cx.fillRect(Math.round(ax + (bx - ax) * i / L), Math.round(ay + (by - ay) * i / L), 1, 1); };
+        line(c0, RP.gy - 1, RP.edge, y1 - 1, '#4A2E1E'); line(c0, RP.gy, RP.edge, y1, '#F2D19A');
+        if (st.rail) { const h = 24; line(c0 + 2, RP.gy - h, RP.edge, y1 - h, '#5B6270'); line(c0 + 2, RP.gy - h + 1, RP.edge, y1 - h + 1, '#AEB6C2'); for (let x = c0 + 2; x <= RP.edge; x += 22) { const y = Math.round(RP.gy - RP.h * (x - c0) / (RP.edge - c0)); line(x, y - h, x, y - 1, '#5B6270'); } }
+        lab.style.left = (x0 + EDGE) / 2 + 'px'; lab.textContent = `높이 1 : 길이 ${n}`;
         meter.className = 'pmeter ' + (n >= 12 ? 'ok' : n >= 8 ? 'mid' : 'bad'); meter.textContent = n >= 12 ? '완만해요' : n >= 8 ? '조금 가팔라요' : '너무 가팔라요';
         st.x0 = x0;
       };
@@ -534,17 +562,19 @@
         const n = st.n, x0 = st.x0, top = [EDGE, GY - H];
         await G.walkTo(nuri, x0 - 30, GY, 160, 0);
         const frac = n < 8 ? 0.45 : 1, mid = lerp([x0, GY], top, frac);
-        await G.walkTo(nuri, mid[0], mid[1], n < 8 ? 120 : n < 12 ? 95 : 110, 3);   // 12/6: 힘든 오르막을 55→95로(실패 뒤 다시 해 보기까지 22초 → 약 15초)
+        nuri._p.style.transformOrigin = '50% 96%'; nuri._p.style.transition = 'transform .25s'; nuri._p.style.transform = `rotate(${-Math.atan(1 / n) * 57.3}deg)`;   // 바퀴가 경사로에 붙게 몸도 기울임
+        await G.walkTo(nuri, mid[0], mid[1], n < 8 ? 120 : n < 12 ? 95 : 110, 0);   // 12/6: 힘든 오르막을 55→95로(실패 뒤 다시 해 보기까지 22초 → 약 15초)
         let ok = false;
         if (n < 8) { G.fx('dust', mid[0], mid[1], pg, 1); DECK.sfx('no'); await G.ani(nuri, [{ left: nuri.style.left, top: nuri.style.top }, { left: (x0 - 30) + 'px', top: GY + 'px' }], { duration: 700, easing: 'ease-in' }); G.place(nuri, x0 - 30, GY); await G.no('plank', '너무 가팔라서 미끄러져.', 'n4_no', sl); }
         else if (n < 12) { G.fx('mark', top[0], top[1] - 130, pg, 1); await G.no('tired', '올라가긴 했는데 너무 힘들어. 조금 더 길게 해 줄래?', 'n4_tired', sl); }
         else if (st.pref === 'rail' && !st.rail) { G.fx('mark', top[0], top[1] - 130, pg, 1); await G.no('rail', '손잡이가 있으면 더 안전해.', 'n4_rail', railB); }
         else ok = true;
-        if (ok) { await G.walkTo(nuri, EDGE + 80, GY - H, 110, 0); G.ok(); st.res && st.res(); return; }
+        nuri._p.style.transform = '';
+        if (ok) { await G.walkTo(nuri, EDGE + 150, GY - H, 110, 0); G.ok(); st.res && st.res(); return; }
         await G.walkTo(nuri, 120, GY, 420, 1); G.face(nuri, 0);
         st.busy = false; go.disabled = sl.disabled = false; if (railB) railB.disabled = false;
       }
-      Object.assign(st, { draw, tryIt, railB, railEl: rail, EDGE, GY, H, ctl });   // 12/6: 손잡이 그림을 st.rail에 넣어 손잡이 켬·끔 값을 덮던 것 고침(첫 누름이 먹지 않고, 손잡이 없이도 통과됨)
+      Object.assign(st, { draw, tryIt, railB, EDGE, GY, H, ctl });   // 12/6: 손잡이 그림을 st.rail에 넣어 손잡이 켬·끔 값을 덮던 것 고침(첫 누름이 먹지 않고, 손잡이 없이도 통과됨)
       G.st = st;
     },
     play(G) { return new Promise(res => { const st = G.st; st.res = res; G.finish = () => { if (st.busy) return; st.sl.value = 12; st.draw(); if (st.pref === 'rail' && !st.rail && st.railB) st.railB.click(); st.tryIt(); }; }); },
