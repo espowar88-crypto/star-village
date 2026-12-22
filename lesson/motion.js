@@ -72,7 +72,7 @@
     const [x, y] = at(idx), [px, py] = at(Math.max(0, idx - 1));
     const e = h.text('', { x: 24, y: 21, w: 1872, h: 329, step: 0, cls: 'vpan' }); e.dataset.pl = 'fix'; e.setAttribute('aria-hidden', 'true');
     e.innerHTML = `<img src="${mo('vil')}" alt="" style="transform:translate(${x}px,${y}px);--from:translate(${px}px,${py}px)">`;
-    const l = h.text('', { x: 110 + (idx + .5) * slot - 52, y: 786, w: 104, h: 108, step: 0, z: 9, cls: 'vhop' }); l.dataset.pl = 'fix'; l.setAttribute('aria-hidden', 'true');
+    const l = h.text('', { x: 110 + (idx + .5) * slot - 52, y: 770, w: 104, h: 108, step: 0, z: 9, cls: 'vhop' }); l.dataset.pl = 'fix'; l.setAttribute('aria-hidden', 'true');
     l.style.setProperty('--from', (idx ? -slot : 0) + 'px'); l.innerHTML = `<div><img src="${DECK.img('pt_lumi.webp')}" alt=""></div>`;
   };
 

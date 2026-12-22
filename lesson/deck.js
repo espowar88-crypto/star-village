@@ -220,7 +220,7 @@
       v.addEventListener('playing',()=>{launch.hidden=true;});
       v.addEventListener('ended',()=>{launch.textContent='다시 재생';launch.hidden=false;});
       if (o.subs) { const sb = document.createElement('div'); sb.className = 'vsub'; e.appendChild(sb); let on = -2;
-        v.addEventListener('timeupdate', () => { const t = v.currentTime, i = o.subs.findIndex(x => t >= x[0] && t < x[1]); if (i === on) return; on = i; sb.textContent = i < 0 ? '' : o.subs[i][2]; sb.classList.toggle('on', i >= 0); }); }
+        v.addEventListener('timeupdate', () => { const t = v.currentTime, i = o.subs.findIndex(x => t >= x[0] && t < x[1]); if (i === on) return; on = i; sb.textContent = i < 0 ? '' : o.subs[i][2]; sb.classList.toggle('on', i >= 0); if (o.live && i >= 0) { if (aOn('read')) speak([sb.textContent]); else say(sb.textContent); } }); }
       ['play', 'pause', 'ended'].forEach(k => v.addEventListener(k, () => setBgm()));
       return e;
     },
@@ -430,7 +430,8 @@
   // ---------- 인물 목소리(말풍선) · 배경음악: 오디오 요소를 하나씩만 만들어 다시 씀 ----------
   let voT = 0; const voEl = new Audio(); voEl.preload = 'none';
   const bgm = new Audio('audio/bgm.mp3' + V); bgm.loop = true; bgm.preload = 'none'; let musicOn = true, bgmVol = 0.14;
-  const setBgm = () => { const inQuiz = !!(slides[idx] && slides[idx].querySelector('.missionHost, iframe, video')); bgm.volume = voEl.paused ? bgmVol : bgmVol * 0.35; if (musicOn && !inQuiz) { if (bgm.paused) bgm.play().catch(() => {}); } else bgm.pause(); };
+  const setBgm = () => { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // 첫 누르기 전에는 소리를 낼 수 없으니 음악 파일(2.4MB)도 받지 않음
+    const inQuiz = !!(slides[idx] && slides[idx].querySelector('.missionHost, iframe, video')); bgm.volume = voEl.paused ? bgmVol : bgmVol * 0.35; if (musicOn && !inQuiz) { if (bgm.paused) bgm.play().catch(() => {}); } else bgm.pause(); };
   voEl.addEventListener('play', setBgm); voEl.addEventListener('ended', setBgm); voEl.addEventListener('pause', setBgm);
   let vqNow = [];
   function voice(list) { if (muted) return; vqNow = list.slice(); playNext(); }

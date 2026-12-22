@@ -6,7 +6,7 @@ window.fitSheet=function(s){
   for(const e of all)e.style.setProperty('--r','0deg');
   if(!title)return;
   const play=s.querySelector('.play');
-  const heads=all.filter(e=>e!==title&&e!==banner&&e!==play&&e.offsetTop<145&&!e.matches('.doo,.scrap,.vbox,.draw,.marker,.lamp'));
+  const heads=all.filter(e=>e!==title&&e!==banner&&e!==play&&e.offsetWidth&&e.offsetTop<145&&!e.matches('.doo,.scrap,.vbox,.draw,.marker,.lamp'));
   const headX=banner.offsetLeft+banner.offsetWidth+24;
   const end=play?825:heads.length?Math.min(...heads.map(e=>e.offsetLeft))-20:1818;
   if(play)s.classList.add('gamePage');

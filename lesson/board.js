@@ -109,6 +109,6 @@
       const host=h.paper(null,{x:96,y:58,w:1728,h:972,cls:'missionHost',bg:'transparent'});
       host.addEventListener('click',e=>e.stopPropagation());
     });
-    s._lock=true;s._mission={qs,url,lv:C.LV};s.setAttribute('aria-label','마을 게임 · '+qs.map(q=>C.Q[q][1]).join(', '));
+    s._lock=true;s._mission={qs,url,lv:C.LV};s.setAttribute('aria-label','마을 게임, '+qs.map(q=>C.Q[q][1]).join(', '));
   };
 })(COMMON);
