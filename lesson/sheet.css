@@ -133,7 +133,7 @@ html.th-pop #stage .it:focus-visible{outline-offset:4px}
 .river{background:var(--noise),linear-gradient(90deg,#9cb778 11%,#78bfcf 12%,#7bbdcf 86%,#9cb778 87%)}
 .river img{position:absolute;width:240px;height:164px}.river .bank{left:0;bottom:12px}.river .landing{right:0;top:8px}.river .skiff{width:199px;height:129px;transform:translate(-50%,-50%);transition:top .94s,left .94s}
 html.still .missionHost *{transition:none!important}
-.slide:not([data-phase="0"]) :is(.baseStep0,.baseStep1),.slide[data-phase="2"] .baseStep2{display:none}
+.slide:is([data-phase="1"],[data-phase="2"]) :is(.baseStep0,.baseStep1),.slide[data-phase="2"] .baseStep2{display:none}
 html.th-pop.still #stage .it.show{animation:none!important}
 .th-pop .slide .play.show{animation-delay:0s!important}
 .th-pop .slide .pboard.wait{opacity:.83}

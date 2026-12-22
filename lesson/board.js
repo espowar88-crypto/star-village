@@ -35,19 +35,19 @@
   C.question=(T,sec,title,q,options,answer,o={})=>{
     const poll=o.poll===true, n=options.length;
     const L=C.optsXY(n), hasReason=!!o.after;
-    const width=L.w, top=449, height=404;
+    const width=L.w, top=446, height=428;
     let feedback,base;
     const s=C.rowSlide(T,poll?['보기 열기']:['이유 보기'],h=>{
       T.head(h,sec,title,o.head);
-      if(q.pt)h.stk(q.pt,{x:104,y:184,w:238,h:240,alt:q.alt||'',anim:'slideL'});
-      h.paper(q.text,{cls:'previewPrompt',x:380,y:196,w:1400,h:186,bg:'cream',fs:q.text.length>42?48:54,tape:'tl',vo:q.vo});
-      base=poll?'손을 들거나 가리켜요. 시선으로 알려도 좋아요.':'가리키거나 숫자키 1~'+n+'으로 골라요.';
+      if(q.pt)h.stk(q.pt,{cls:'bust',x:104,y:178,w:262,h:252,alt:q.alt||'',anim:'slideL'});
+      h.paper(q.text,{cls:'previewPrompt',x:412,y:196,w:1382,h:186,bg:'cream',fs:q.text.length>42?48:54,tape:'tl',vo:q.vo});
+      base=poll?'손을 들거나 가리켜요. 시선으로 알려도 좋아요.':'가리키거나 숫자키 1~'+n+(n===2||n===4||n===5||n===9?'로':'으로')+' 골라요.';
       feedback=h.paper(base,{x:1000,y:66,w:830,h:98,fs:38,bg:'mint',cls:'choiceCue'});
       if(!poll)h.marker({x:L.xs[answer]-17,y:top-18,w:width+34,h:height+36,step:1,r:0,snd:'chime'});
       options.forEach((entry,i)=>{
         const [img,caption,kind]=Array.isArray(entry)?entry:[null,entry];
         const pos={x:L.xs[i],y:top,w:width,h:height,step:poll?1:0,tape:'tc',anim:'rise'};
-        const card=img?h.photo(img,{...pos,contain:true,cap:caption,capfs:caption.length>11?39:45,caph:100}):h.paper(caption,{...pos,bg:'white',fs:L.fs(caption)});
+        const card=img?h.photo(img,{...pos,contain:true,cap:caption,capfs:caption.length>11?39:45,caph:92}):h.paper(caption,{...pos,bg:'white',fs:L.fs(caption)});
         illustrate(card,kind);
         card.classList.add('numbered');card.dataset.number=String(i+1);
         if(!poll)h.pick(card,i===answer);
@@ -97,7 +97,7 @@
     });
     s._clearChoice=()=>{
       all.forEach(e=>e.setAttribute('aria-pressed','false'));group(false);
-      cue.querySelector('span').textContent=o.cue||'말이나 손짓, 시선, 의사소통판으로 알려도 좋아요.';
+      cue.querySelector('span').textContent=o.cue||'마음에 드는 것을 하나 알려 주세요.';
     };
     s._clearChoice();
     return s;

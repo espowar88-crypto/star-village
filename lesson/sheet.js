@@ -1,6 +1,6 @@
 // 1920 × 1080 한 장. 제목과 본문은 별도 영역을 사용한다.
 window.fitSheet=function(s){
-  const all=[...s.children].filter(e=>e.matches('.it'));
+  const all=[...s.children].filter(e=>e.matches('.it:not(.vil)'));
   const move=(e,x,y,w,h)=>{for(const [k,v] of Object.entries({left:x,top:y,width:w,height:h}))if(isFinite(v))e.style[k]=Math.round(v)+'px'};
   const banner=s.querySelector('.bmark'),title=s.querySelector('.skTitle');
   for(const e of all)e.style.setProperty('--r','0deg');
@@ -21,7 +21,7 @@ window.fitSheet=function(s){
     const w=Math.min(e.offsetWidth,1848-e.offsetLeft);
     move(e,e.offsetLeft,66,w,92);
   }
-  if(play||s.classList.contains('roundPage'))return;
+  if(play||s.matches('.roundPage,.vilPage'))return;
   const body=all.filter(e=>e!==title&&e!==banner&&!heads.includes(e)&&!e.matches('.doo,.scrap,.lamp,.marker,.draw,.num,.hideAway'));
   const rect=e=>[e,e.offsetLeft,e.offsetTop,e.offsetWidth,e.offsetHeight];
   const measured=body.filter(e=>e.offsetWidth&&e.offsetHeight).map(rect);

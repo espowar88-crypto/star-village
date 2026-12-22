@@ -1,0 +1,131 @@
+/* 12/22 움직이는 장면. 바탕값 = 끝난 모습(장 넘김 복사본은 애니메이션을 끔), 반복은 모두 8초 안에 멈춤 */
+
+/* ---- 종이 마을 ---- */
+.th-pop .slide .it.vil,.th-pop .slide .it.vpan{overflow:hidden;padding:0;margin:0;animation:none!important;transform:none;z-index:0;border-radius:6px;text-shadow:none}
+.vil.hide,.vpan.hide{opacity:1!important}
+.vin{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(.975);transform-origin:0 0}
+.vin img{position:absolute;inset:0;width:1920px;height:1080px}
+.vin i,.covLife i{position:absolute;display:block}
+.vh{-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+.vs{width:68px;height:68px;filter:drop-shadow(0 5px 3px #0b1230a6)}
+.vs svg,.pstar svg{display:block;width:100%;height:100%}
+.slide.on:not(.calm) .vs svg{animation:vTwink 2.6s ease-in-out calc(var(--i) * .27s) 2}
+@keyframes vTwink{50%{transform:scale(1.16) rotate(8deg)}}
+/* 별이 떨어지는 밤 */
+.nightPage:not([data-phase="0"]) .vlit,.nightPage:not([data-phase="0"]) .vh{opacity:0}
+.nightPage:not([data-phase="0"]) .vs{opacity:0;transform:translate(var(--fx),var(--fy)) rotate(200deg) scale(.45)}
+.nightPage.on:not([data-phase="0"]):not(.returning) .vlit{animation:vDark 5.2s linear .4s backwards}
+.nightPage.on:not([data-phase="0"]):not(.returning) .vh{animation:vDark .7s steps(3) calc(1.3s + var(--i) * .75s) backwards}
+.nightPage.on:not([data-phase="0"]):not(.returning) .vs{animation:vFall 1s cubic-bezier(.5,.05,.85,.6) calc(.5s + var(--i) * .55s) backwards}
+@keyframes vDark{from{opacity:1}}
+@keyframes vFall{0%{opacity:1;transform:none}14%{transform:translateY(-14px) scale(1.12)}82%{opacity:1}}
+.nightPage:not([data-phase="0"]) .onlyFirst{display:none}
+/* 차시 끝: 별이 돌아옴 */
+.praise .vlit{opacity:.34}
+.praise .vh.off{opacity:0}
+.praise .vs.dim{opacity:.16;filter:grayscale(1)}
+.slide.on:not(.returning) .praise .vs.new{animation:vRise 1.5s cubic-bezier(.2,.75,.35,1) calc(.7s + var(--i) * .65s) backwards}
+.slide.on:not(.returning) .praise .vh:not(.off){animation:vDark2 .8s steps(3) calc(1.6s + var(--i) * .5s) backwards}
+@keyframes vRise{0%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.3)}12%{opacity:1}70%{transform:translateY(-22px) scale(1.35) rotate(20deg)}}
+@keyframes vDark2{from{opacity:0}}
+/* 굴뚝 연기 */
+.vsm b{position:absolute;left:-11px;top:-20px;width:26px;height:20px;border-radius:50%;background:#fff6e4;opacity:0}
+.slide.on:not(.calm) .vsm b{animation:vSmoke 3.4s ease-out calc(var(--i) * .5s) 2}
+.vsm b:nth-child(2){animation-delay:calc(1.1s + var(--i) * .5s)!important}.vsm b:nth-child(3){animation-delay:calc(2.2s + var(--i) * .5s)!important}
+.nightPage:not([data-phase="0"]) .vsm{display:none}
+@keyframes vSmoke{0%{opacity:0;transform:scale(.5)}18%{opacity:.75}100%{opacity:0;transform:translate(34px,-96px) scale(1.9)}}
+.covLife{position:absolute;left:24px;top:21px;width:1920px;height:1080px;transform:scale(.975);transform-origin:0 0;pointer-events:none}
+html.th-pop #stage .slide.bg-cover:before{background-size:1872px 1053px}
+.th-pop .vilPage .it.ransom span{color:#fffaf0!important;text-shadow:0 3px 0 #1f2840,0 12px 14px rgba(0,0,0,.45)}
+.th-pop .vilPage .it.ransom span:nth-child(4n+1){color:var(--pop-star)!important}.th-pop .vilPage .it.ransom span:nth-child(4n+3){color:#f3a38f!important}
+
+/* ---- 활동 표지 ---- */
+html.th-pop #stage .bgimg:has(.vpan):after{display:none}
+.th-pop .slide .it.vpan{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+.vpan img{position:absolute;left:0;top:0;width:2880px;height:1620px;transform-origin:0 0}
+.slide.on:not(.returning) .vpan img{animation:vPan 2.6s cubic-bezier(.45,.05,.25,1) .5s backwards}
+@keyframes vPan{from{transform:var(--from)}}
+.th-pop .slide .it.vhop{animation:none!important;overflow:visible;text-shadow:none}
+.vhop.hide{opacity:1!important}
+.vhop img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 3px #4b2f1666)}
+.slide.on:not(.returning) .vhop{translate:0 0}
+.slide.on:not(.returning) .vhop>div{animation:vHopX 1.5s linear 1.1s backwards}
+.slide.on:not(.returning) .vhop img{animation:vHopY .5s ease-out 1.1s 3}
+@keyframes vHopX{from{transform:translateX(var(--from))}}
+@keyframes vHopY{50%{transform:translateY(-46px) rotate(6deg)}}
+
+/* ---- 친구가 방법을 쓰는 모습 ---- */
+.demo .img{position:relative;overflow:visible!important}
+.demo .dbox{position:absolute;left:50%;top:50%;height:100%;transform:translate(-50%,-50%)}
+.demo .dbox img{position:absolute;object-fit:contain}
+.demo .dbox i,.demo .dbox b,.demo .dbox svg{position:absolute;display:block}
+.d-haesol .dFinger{width:36%;left:33.6%;top:52%;transform-origin:92% 27%;rotate:-62deg;filter:drop-shadow(0 5px 4px #46290f66)}
+.d-haesol.show .dFinger{animation:dRead 6s ease-in-out .9s backwards}
+@keyframes dRead{0%,4%{translate:-116% -14%}28%{translate:-30% -14%}34%{translate:-116% 8%}58%{translate:-30% 8%}70%{translate:0 -20%}76%{translate:0 0}82%{translate:0 -9%}88%,100%{translate:0 0}}
+.dRead{width:33%;height:5.4%;border-radius:9px;background:#ffd23c;mix-blend-mode:multiply;opacity:0;transform-origin:0 50%}
+.d-haesol.show .dRead{animation:dLine 1.6s ease-in-out 1.1s}
+.d-haesol.show .dRead.b{animation-delay:2.95s}
+@keyframes dLine{0%{opacity:.75;transform:scaleX(.04)}85%{opacity:.75;transform:none}100%{opacity:0}}
+.dRing{left:58.5%;top:49.5%;width:17%;aspect-ratio:1;border:7px solid #e08a1e;border-radius:50%;opacity:0}
+.d-haesol.show .dRing{animation:dRing 1.1s ease-out 5.5s 2}
+.d-haesol.show .dRing.b{animation-delay:5.9s}
+@keyframes dRing{0%{opacity:.95;transform:scale(.9)}100%{opacity:0;transform:scale(2.3)}}
+.d-miru .dNoise{right:-3%;top:0;width:50%;fill:none;stroke:#c4452f;stroke-width:9;stroke-linejoin:round;stroke-linecap:round;opacity:0}
+.d-miru.show .dNoise{animation:dNoise 2.7s linear .7s}
+@keyframes dNoise{0%{opacity:0}8%,70%{opacity:1}10%,22%,34%,46%,58%{transform:translateX(-5%) scaleY(1.12)}16%,28%,40%,52%,64%{transform:translateX(4%) scaleY(.88)}72%{transform:none}100%{opacity:0;transform:scaleY(.06)}}
+.d-miru .dPhones{width:43%;height:44%;right:-2%;top:14%;filter:drop-shadow(0 8px 6px #46290f55)}
+.d-miru.show .dPhones{animation:dPhones .7s cubic-bezier(.3,1.3,.5,1) 2.3s backwards}
+@keyframes dPhones{from{opacity:0;transform:translateY(-70%) rotate(-14deg)}}
+.d-miru .dCalm{right:0;bottom:16%;width:40%;fill:none;stroke:#3f8468;stroke-width:8;stroke-linecap:round}
+.d-miru.show .dCalm{animation:dCalm 2.4s ease-in-out 3.2s 2 backwards}
+@keyframes dCalm{0%{opacity:0;transform:translateX(9%)}30%,100%{opacity:1;transform:none}}
+.d-harang .dCard{width:40%;height:46%;right:0;background:#fffaf0;border-radius:14px;box-shadow:0 5px 0 #d8c8a8,0 10px 12px #46290f44;transform-origin:-60% 90%}
+.d-harang .dCard img{inset:6%;width:88%;height:88%}
+.d-harang .dCard.a{top:0;rotate:3deg;box-shadow:0 0 0 8px #e6a92d,0 10px 12px #46290f44}.d-harang .dCard.b{bottom:2%;rotate:-2deg}
+.d-harang.show .dCard{animation:dFan .8s cubic-bezier(.3,1.2,.5,1) .9s backwards}
+.d-harang.show .dCard.b{animation-delay:1.25s}
+.d-harang.show .dCard.a img{animation:dPick .7s ease-out 2.4s 2}
+@keyframes dFan{from{opacity:0;transform:translateX(-110%) rotate(-50deg) scale(.5)}}
+@keyframes dPick{45%{transform:translateY(-12%) scale(1.14)}}
+.d-nuri .dBefore{opacity:0}
+.d-nuri.show .dBefore{animation:dOut 2.4s linear .5s backwards}
+.d-nuri.show .dAfter{animation:dIn 2.9s cubic-bezier(.3,1.1,.5,1) .5s backwards}
+@keyframes dOut{0%,62%{opacity:1;transform:none}10%,22%{transform:translateX(-2.5%)}16%,28%{transform:none}82%{opacity:1;transform:rotateY(86deg)}83%,100%{opacity:0;transform:rotateY(90deg)}}
+@keyframes dIn{0%,68%{opacity:0;transform:rotateY(-88deg)}69%{opacity:1}100%{opacity:1;transform:none}}
+/* 게시판에 하나씩 붙음 */
+.d-board .bp{filter:drop-shadow(0 3px 2px #46290f55)}
+.d-board.show .bp{animation:bPut .55s cubic-bezier(.3,1.25,.5,1) calc(1s + var(--i) * 1.05s) backwards}
+@keyframes bPut{from{opacity:0;transform:translateY(-60%) scale(1.45) rotate(-7deg)}}
+.d-board .btag{position:absolute;font:38px/1 Jua,sans-serif;color:#214d36;background:#fffaf0;border-radius:9px;padding:11px 18px 13px;box-shadow:0 4px 0 #dfcfb0;white-space:nowrap}
+.d-board.show .btag{animation:bTag .35s ease-out calc(1.4s + var(--i) * 1.05s) backwards}
+@keyframes bTag{from{opacity:0;transform:scale(.7)}}
+
+/* ---- 맞혔을 때 ---- */
+.pstar{position:absolute;z-index:70;pointer-events:none}
+
+/* ---- 나타나는 모습: 사람은 일어서고, 글 종이는 밀려 올라오고, 사진은 위에서 붙고, 말은 꼬리에서 커짐 ---- */
+.th-pop .slide .it.paper.show:not(.tab,.missionHost,.lamp){animation-name:mSlide!important;animation-duration:.5s!important}
+.th-pop .slide .it.photo.show:not(.ppt){animation-name:mStick!important;animation-duration:.55s!important}
+.th-pop .slide .it.say.show{animation-name:mSay!important;animation-duration:.5s!important;transform-origin:4% 70%}
+.th-pop .slide .it.tab.show,.th-pop .slide .it.draw.show,.th-pop .slide .it.marker.show{animation-name:sheetShow!important;animation-duration:.4s!important}
+@keyframes mSlide{from{opacity:0;transform:translateY(44px) rotate(calc(var(--r,0deg) + 1.6deg))}55%{opacity:1}to{transform:rotate(var(--r,0deg))}}
+@keyframes mStick{from{opacity:0;transform:translateY(-58px) scale(1.07) rotate(-3deg)}65%{opacity:1;transform:translateY(5px) scale(.995) rotate(.6deg)}to{transform:rotate(var(--r,0deg))}}
+@keyframes mSay{from{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.03)}to{transform:none}}
+/* 서 있는 사람은 숨 쉬듯 아주 조금 흔들림(두 번) */
+.slide.on:not(.calm) .it.ppt>.img,.slide.on:not(.calm) .it>img.stk[src*="/pt_"]{transform-origin:50% 100%;animation:mSway 3.1s ease-in-out 1.1s 2}
+.slide.on:not(.calm) .it:nth-child(even).ppt>.img{animation-delay:1.7s}
+@keyframes mSway{25%{transform:rotate(.9deg)}75%{transform:rotate(-.9deg)}}
+
+/* 움직임 줄이기 */
+html.still .slide .vil *,html.still .slide .vpan *,html.still .slide .vhop *,html.still .slide .covLife *,html.still .slide .demo *,html.still .slide .it>.img,html.still .slide .it>img.stk{animation:none!important}
+
+/* ---- 12/22 뒷자리에서도 읽히게: 작은 글자 30 이상 ---- */
+.th-pop .lamp .llb{font-size:39px!important;white-space:nowrap}
+.play .pdial b,.play .howPC,.play .pgo4,.play .prailb,.play .pb.small{font-size:33px!important}
+.play .pname small{font-size:32px!important}
+.play .pst9,.play .pst9 em,.play .pf8.f9 em{font-size:33px!important;line-height:1.02}
+.th-pop .slide .paper.tab{font-size:max(1em,35px)}
+
+/* 물어보는 친구 얼굴이 크게 보이는 사진 */
+.th-pop .slide .it.bust{overflow:hidden;border-radius:16px;background:#f3dc8c;box-shadow:0 0 0 8px #fffaf0,0 5px 0 8px #d9c9a9}
+.th-pop .slide .it.bust>img.stk{width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:none}

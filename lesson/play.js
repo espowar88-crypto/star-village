@@ -7,7 +7,7 @@
   'use strict';
   const C = COMMON, LV = C.LV;
   const CW = 200, CH = 260, STAND = 16, BW = 1340, BH = 790;   // 걷기 그림 한 칸(18칸×4줄: 0~15 걷기, 16 서 있기, 17 숨). 줄: 0 앞오른 1 앞왼 2 뒤왼 3 뒤오른
-  const I = n => /^(sc\/|px\/|fx\/|g_|st_|px_|pz_)/.test(n)?'img/'+n+'?v=motion1222':DECK.img(n);
+  const I = n => /^(sc\/|px\/|fx\/|g_|st_|px_|pz_)/.test(n)?'img/'+n+'?v=lesson1223':DECK.img(n);
   const lv = (e, n, h) => (LV === 'easy' ? e : LV === 'normal' ? n : h);
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const NS = 'http://www.w3.org/2000/svg';

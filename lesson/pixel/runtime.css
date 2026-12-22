@@ -32,3 +32,14 @@
 #game.cq .s8z .tapTurn:active{transform:translateY(4px)}
 #game.cq .s8z .tapTurn.wrong{background:#fff8e9}
 .cq .p4-bell .pz-task,.cq .p4-bell .pz-task .q2{white-space:normal!important;word-break:keep-all}
+/* 12/22 1·2·7번 판 픽셀 그림: 점이 흐려지지 않게, 광장·도서관 이름표는 판 속 그림을 씀 */
+#game.cq :is(.p4-tboard,.p4-bboard),#game.cq :is(.p4-tobs,.p4-tcell,.p4-tblock,.p4-bitem,.p4-bput) img{image-rendering:pixelated}
+#game.cq .p4-tboard{background-color:#69943f!important}
+#game.cq .p4-tmark.pole:not(:has(.art)) img{display:none}
+#game.cq .p4-tmark.door img{content:url(art/library.png);image-rendering:pixelated;width:150px;height:150px}
+#game.cq .p4-tmark span{font-size:38px;color:#fff9e8;text-shadow:0 3px 0 #3b2414,3px 0 0 #3b2414,-3px 0 0 #3b2414,0 -3px 0 #3b2414}
+/* 말할 때 큰 인물 그림이 판과 블록을 가리지 않게 말상자 양 끝에 작게 세움 */
+#game.cq:has(.p4-tboard,.p4-bboard) #portraits .pgroup{scale:.4;transform-origin:0 54%;translate:-4vw 0}
+#game.cq:has(.p4-tboard,.p4-bboard) #portraits .pgroup.R{transform-origin:100% 100%;translate:2vw 0}
+#game.cq .p4-tmark.pole .art{content:url(art/pole.png);image-rendering:pixelated}
+#game.cq .p4-bboard .request{top:auto!important;bottom:26px;left:390px!important;max-width:760px!important}

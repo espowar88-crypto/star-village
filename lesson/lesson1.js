@@ -14,16 +14,7 @@
     T.head(h, 0, '별의 스펙트럼 첫 이야기');
     h.video('video/intro.mp4', { x: 250, y: 190, w: 1420, h: 820, r: 0, subs: C.SP ? C.INTRO_SUBS.filter((x, i) => i !== 2 && i !== 4) : C.INTRO_SUBS });
   });
-  C.rowSlide(T,['그림 보기','더 보기'], h => {
-    T.head(h, 0, '어느 밤, 별이 떨어졌어요');
-    h.photo('st_party.webp', { x: 110, y: 190, w: 560, h: 330, r: -2, cap: '별이 빛나던 마을', capfs: 42, tape: 'tl', step: 1, snd: 'pop' });
-    h.doo('arrow', { x: 715, y: 330, w: 130, h: 80, color: 'ink', sw: 9, step: 1 });
-    h.photo('st_grey.webp', { x: 925, y: 190, w: 510, h: 330, r: 2, cap: '빛을 잃은 마을', capfs: 42, tape: 'tc', step: 1, anim: 'rise' });
-    h.paper('그런데 어느 밤,<br>별이 하나둘 떨어졌어요', { x: 1468, y: 230, w: 380, h: 260, r: 2, bg: 'cream', color: 'red', fs: 42, torn: true, tape: 'tc', step: 1, anim: 'slideR', vo: 'S01_nar_07' });
-    h.stk('pt_lumi.webp', { x: 130, y: 640, w: 240, h: 240, step: 2, anim: 'pop' });
-    h.say('별이 하던 일을 알아내면,<br>별을 다시 올릴 수 있을 거야', { x: 400, y: 620, w: 700, h: 250, fs: 48, dir: 'l', step: 2, anim: 'pop', vo: 'S01_rumi_08' });
-    h.paper('친구에게 편한 방법을 찾으면<br>별이 다시 빛나요', { x: 1180, y: 680, w: 640, h: 230, r: -2, bg: 'butter', fs: 50, torn: true, tape: 'tc', step: 2, snd: 'chime', anim: 'pop' });
-  });
+  C.night(T, 0);   // 12/22 사진 두 장 대신, 별이 하나씩 떨어지고 불이 꺼지는 한 장면(motion.js)
   if (!C.SP) T.slide('kraft', h => {   // 12/5 평가 개선 3: 특수학교 판은 활동 1에서 한 명씩 만나므로 뺌
     T.head(h, 0, '이 마을에 사는 친구들');
     C.FRIENDS.forEach(([k, nm, , , , c], i) => h.photo('pt_' + k + '.webp', { x: 130 + i * 425, y: 210, w: 380, h: 560, r: [-3, 2, -2, 3][i], contain: true, cap: nm, capfs: 56, caph: 90, capColor: c, tape: 'tc', step: 1, snd: i === 0 ? 'pop' : undefined }));
@@ -52,7 +43,7 @@
     // 12/3 E4: 하랑이도 자기 방법(그림 카드)으로 스스로 소개(카드 말풍선, 목소리 대신 종이 소리)
     if (k === 'harang') h.say('<img src="' + DECK.img('card_harang_hand.webp') + '" alt="그림 카드" style="height:150px;vertical-align:middle;margin-right:18px">나는 그림 카드로 말해', { x: 720, y: 200, w: 1080, h: 230, fs: 60, dir: 'l', bg: 'cream', step: 1, snd: 'paper', anim: 'pop' });
     else h.say(say, { x: 720, y: 200, w: 1080, h: 230, fs: 68, dir: 'l', step: 1, snd: 'pop', anim: 'pop', vo: k === 'miru' ? 'f_miru2' : 'f_' + k });
-    h.photo(im, { x: 760, y: 500, w: 560, h: 480, r: 2.5, contain: true, tape: 'tl', step: 2, snd: 'pop', anim: 'rise' });
+    MO.demo(h.photo(im, { x: 760, y: 500, w: 560, h: 480, r: 2.5, contain: true, tape: 'tl', step: 2, snd: 'pop', anim: 'rise' }), k);
     h.paper('잘하는 것<br>' + good, { x: 120, y: 860, w: 500, h: 150, r: 1, bg: 'cream', fs: 40, torn: true, tape: 'tc', step: 1, anim: 'pop' });
     if (how.includes('|')) how.split('|').forEach((t, j) => h.paper(t, { x: 1360 + j * 240, y: 560 + j * 20, w: 220, h: 150, r: j ? 3 : -3, bg: 'white', color: c, fs: 60, torn: true, step: 2, anim: 'slideR' }));
     else h.paper(how, { x: 1360, y: 540, w: 460, h: 200, r: -2, bg: 'white', color: c, fs: 56, torn: true, step: 2, anim: 'slideR' });

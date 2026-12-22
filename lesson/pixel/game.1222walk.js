@@ -8171,7 +8171,7 @@ window.PZG=(A,S)=>new Promise(res=>{if(!BD)return res();const c=document.createE
   P.run = (name) => new Promise((res) => {
     const pg = P.has(name) && window.PZ_PAGES[name]; if (!pg) return res(true);
     const g = G.gen, ok = () => g === G.gen;
-    const map = {}; for (const [f, dir] of Object.entries(pg.files)) map[f] = G.asset(`assets/pz/${dir}/${f}`);
+    const map = {}; for (const [f, dir] of Object.entries(pg.files)) map[f] = G.asset(((G.cq && G.cq.pxPz && G.cq.pxPz[name]) || {})[f] || `assets/pz/${dir}/${f}`);
     let html = pg.html.replace(/[\w-]+\.(?:png|jpg|webp)/g, (m) => map[m] || m); if (G.cq && G.cq.pzPatch) html = G.cq.pzPatch(name, html);
     const lv = G.lv('hard') ? 'hard' : G.lv('normal') ? 'normal' : 'easy';
     const head = `<style>${fonts()}</style><script>window.PZA=${JSON.stringify(map)};const PZ=n=>PZA[n]||n;window.PZLV='${lv}';window.PZDUO=${!!(G.settings && G.settings.duo)};<\/script>` + (G.cq && G.cq.pzCSS ? '<style>' + G.cq.pzCSS(name) + '<\/style>' : '');   // 11/19 별 8 ped8: 두 사람 모드
@@ -22657,11 +22657,15 @@ G.cq = (() => {
   const SAY = () => `.say{background:none!important;border-radius:0!important;box-shadow:none!important;border-style:solid!important;border-color:transparent!important;border-width:16px!important;border-image:url("${G.asset('assets/ui/pz11/pz_parch.webp')}") 44 fill / 16px round!important;padding:4px 20px 4px 6px!important;color:#3a2414!important;filter:drop-shadow(0 6px 6px rgba(30,15,5,.35))}.say img{border-radius:0!important;border:0!important;background:none!important}`;   // 12/3 검토판 D1: 퍼즐 틀 안 루미 말도 양피지 띠(게임 쪽 띠와 같은 재료)
   // 12/3 선생님: 판마다 그림 결이 따로 놂 → 흰 둥근 카드는 루미 말과 같은 양피지 종이로, 쨍한 만화 그림(길 안내 지도·노란 블록)은 같은 동화책 빛깔로 눌러 맞춤
   const PAPER = (sel) => `${sel}{background:none!important;border-radius:0!important;box-shadow:none!important;border-style:solid!important;border-color:transparent!important;border-width:16px!important;border-image:url("${G.asset('assets/ui/pz11/pz_parch.webp')}") 44 fill / 16px round!important;filter:drop-shadow(0 6px 6px rgba(30,15,5,.35))}`;
+  // 12/22 선생님 「추천대로」: 1·2·7번 판과 물건을 다른 판과 같은 픽셀 그림으로 (lesson/도구/make_px_boards.py)
+  const PXA = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, 'lesson/pixel/art/' + v + '.png']));
+  C.pxArt = PXA({ tiles_bg: 'tiles_bg', tiles_bike: 'tiles_bike', tiles_pot: 'tiles_pot', block_line_top: 'block_line_top', block_dot_top: 'block_dot_top', bell_bg: 'bell_bg', noise_cover: 'headset', noise_fence: 'work_sign', noise_sign: 'quiet_sign' });
+  C.pxPz = { ped7: PXA({ 'tab.jpg': 'map_tab', 'cart.png': 'cart', 'arw_back.png': 'arw_back', 'arw_bridge.png': 'arw_bridge', 'arw_left.png': 'arw_left', 'arw_right.png': 'arw_right', 'arw_straight.png': 'arw_straight' }) };
   const TONE = 'sepia(.2) saturate(.8) brightness(.97) contrast(.97)';
   const GRADE = {
     ped1: () => PAPER('.clue') + '.clue.ok{filter:drop-shadow(0 0 12px rgba(127,207,92,.95))}.clue .cell{background:rgba(138,90,50,.1)!important;border-radius:0!important}.clue .pic img{border-radius:0!important}.clue b{border-radius:0!important;background:#8A5A32!important;box-shadow:0 0 0 3px #3B2414}',
     ped3: () => PAPER('.hcard') + '.hcard.ok{filter:drop-shadow(0 0 14px rgba(127,207,92,.95))}.hcard .bub{background:rgba(138,90,50,.1)!important;border-radius:0!important}.hcard .bub:before{display:none}.sent .sl{border-radius:0!important}.sent .sl b{border-radius:0!important;background:#8A5A32!important}.hcard .tip{padding:0 4px!important;word-break:keep-all}',
-    ped7: () => `#tab>img,.card img,#cart,.note{filter:${TONE}}#tab,.card{background:#EFE2C4!important}#tab>img,.card img{mix-blend-mode:multiply}.sign.has{background:#EFE2C4!important}`,
+    ped7: () => `.note{filter:${TONE}}#tab{background:#8A5A32!important}.card{background:#EFE2C4!important}#tab>img,.card img,#cart,#cart img,.sign img{image-rendering:pixelated}.sign.has{background:#EFE2C4!important}`,
   };
   // 12/3 선생님: 퍼즐 틀 판도 다른 화면처럼 넓은 판(1600x900, 16:9)으로. 판마다 묶음 자리를 옮기고, 그림 좌표를 쓰는 곳(빛 모으기·반짝임·끌기 배율)도 같이 고침.
   //  바꿀 글이 하나라도 없으면(판이 바뀜) 그 판은 옛 배치 그대로 둠
@@ -23371,7 +23375,7 @@ button:focus-visible,.slot-card.picked,.rv-card.picked,.choice.armed,.place:focu
     for (const [id, sp, nm, text, dur] of [['CQ_cafe_01', 'lumi', '루미', '손님들에게 말을 걸어 보아요.', 2.4], ['CQ_sodam_01', 'villager', '소담 아주머니', '아이고, 더워라. 뭐 시원한 거 없나?', 3], ['CQ_sandeul_01', 'villager', '빵집 아이', '저… 이거요.', 1.6], ['CQ_sandeul_02', 'villager', '빵집 아이', '맞아요, 이 빵이요!', 1.8], ['CQ_boat_01', 'lumi', '루미', '나루는 말 대신 손으로 길을 알려 줘. 손을 잘 보고, 멈추라는 손이면 멈춤 버튼을 눌러.', 6], ['CQ_boat_02', 'lumi', '루미', '나루가 손바닥을 내밀었어. 멈춤 버튼을 눌러 봐.', 3.4]])
       G.D.dialogues[id] = { speaker: sp, name: nm, text, voice: id + '.mp3', dur };
     { const st0 = G.st; void st0; }
-    { const A = (G.D.story || {}).art; if (A) { A.noise_cover = 'class/art/bell_headset.png'; A.noise_fence = 'class/art/bell_sign.png'; } }   // 12/3 미루: 헤드셋·공사중 표지판 그림
+    { const A = (G.D.story || {}).art; if (A) Object.assign(A, C.pxArt); }   // 12/3 미루: 헤드셋·공사중 표지판 그림
     // 12/2 선생님: 길별 대신 모두 루미. 수업판은 루미가 떠난 뒤 이야기가 없으니 늘 루미로 보이게(이름·그림·도움 단추)
     if (G.story) G.story.gone = () => false;
     // 12/2 선생님: 점자블록 퀴즈 시작 때 주인공이 「자전거와 화분을 먼저 치워 보자」(수업판 전용 대사·목소리 class/voice/)

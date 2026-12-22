@@ -209,7 +209,7 @@
       if (ok) { const cx = W / 2, cy = Hh / 2, rx = W / 2 - sw, ry = Hh / 2 - sw, pts = []; for (let i = 0; i <= 64; i++) { const a = -2.2 + i / 64 * Math.PI * 2.25, k = 1 + (i / 64) * 0.04; pts.push(`${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}`); } d = 'M' + pts.join(' L'); }
       else { const s0 = Math.min(W, Hh) - sw * 4, x0 = (W - s0) / 2, y0 = (Hh - s0) / 2; d = `M${x0} ${y0 + s0 * .04} C ${x0 + s0 * .35} ${y0 + s0 * .3}, ${x0 + s0 * .62} ${y0 + s0 * .66}, ${x0 + s0} ${y0 + s0} M ${x0 + s0 * .97} ${y0} C ${x0 + s0 * .62} ${y0 + s0 * .36}, ${x0 + s0 * .38} ${y0 + s0 * .6}, ${x0 + s0 * .02} ${y0 + s0 * .98}`; }
       const pth = document.createElementNS('http://www.w3.org/2000/svg', 'path'); pth.setAttribute('d', d); pth.setAttribute('stroke', ok ? col('green') : col('red')); pth.setAttribute('stroke-width', sw);
-      m.style.setProperty('--len', Math.ceil((W + Hh) * 3.2)); m.appendChild(pth); m.style.left = (e.offsetLeft + e.offsetWidth - 89) + 'px'; m.style.top = (e.offsetTop + 9) + 'px'; m.style.transform='none'; m.style.transformOrigin = `${e.offsetWidth / 2 + 40}px ${Hh / 2}px`; e.after(m); e._ox = m; sfx(ok ? 'chime' : 'no'); if (ok && onOk) { e._done = true; onOk(e); } }); return e; },
+      m.style.setProperty('--len', Math.ceil((W + Hh) * 3.2)); m.appendChild(pth); m.style.left = (e.offsetLeft + e.offsetWidth - 89) + 'px'; m.style.top = (e.offsetTop + 9) + 'px'; m.style.transform='none'; m.style.transformOrigin = `${e.offsetWidth / 2 + 40}px ${Hh / 2}px`; e.after(m); e._ox = m; sfx(ok ? 'chime' : 'no'); if (ok && window.MO) MO.yes(sl, e); if (ok && onOk) { e._done = true; onOk(e); } }); return e; },
     // 영상: 그 장에 들어올 때만 불러오고 나가면 비움. 자막은 [시작 초, 끝 초, 문장]
     video(src, o) {
       const e = base('frame vbox', o); e.addEventListener('click', ev => ev.stopPropagation());
@@ -298,6 +298,7 @@
     s.querySelectorAll('.gcard').forEach(e=>e.setAttribute('aria-pressed','false'));
     if(s._clearChoice) s._clearChoice();
     if(s._feedback) s._feedback(null);
+    if(window.MO) MO.reset(s);
   }
   let pendingTurn;
   function go(n, from = 'next') {
@@ -333,7 +334,7 @@
     slides.forEach(sl => sl.querySelectorAll('.pick').forEach(p => { p._done = false; }));
     idx = n; const s = slides[idx]; clearTimeout(s._leave); s.classList.remove('leaving'); s.inert = false;
     if (!s._plays && !s._mission) s._answered = false;
-    s._wrong = 0;
+    s._wrong = 0; if (s._onshow) s._onshow();
     clearTimeout(calmT); slides.forEach(sl => sl.classList.remove('calm')); calmT = setTimeout(() => s.classList.add('calm'), 8000);
     clearTimeout(idleT); if (s.querySelector('.pick')) idleT = setTimeout(() => { if (!s._answered && !still()) s.classList.add('idle'); }, 3000);   // 12/5 선생님: 3초 안 누르면 누를 곳 테두리만 세 번 두근(타이머 하나)   // 12/3 D2: 반복 움직임은 8초 뒤 멈춤
     s.querySelectorAll('iframe[data-src]').forEach(f=>{if(f.src!==f.dataset.src)f.src=f.dataset.src});
@@ -525,6 +526,7 @@
       fix(h.stk(pic, IMGBG ? { x: 1035, y: 354, w: 744, h: 497, pixel: px(pic), anim: 'drop', snd: 'pop' } : { x: 1090, y: 250, w: 680, h: 560, pixel: px(pic), anim: 'drop', snd: 'pop' }));
       if (!IMGBG) { fix(h.doo('x', { x: 110, y: 90, w: 34, h: 34, color: '#7a6f60', sw: 3, step: 0 })); fix(h.doo('x', { x: 1790, y: 120, w: 28, h: 28, color: '#7a6f60', sw: 3, step: 0 })); fix(h.doo('spark', { x: 1770, y: 300, w: 56, h: 56, color: '#3b342b', sw: 4, step: 0 })); }
       const n = T.SECTIONS.length, nl = Math.ceil(n / 2), ty = 896;
+      if (IMGBG && window.MO) MO.section(h, idx, n, 1700 / n);
       T.SECTIONS.forEach(([t, cc], i) => {
         const left = i < nl, j = left ? i : i - nl, m = left ? nl : n - nl, [a, b] = left ? [100, 915] : [1005, 1820];
         const slot = 1700 / n, on = i === idx, done = i < idx, w = Math.min(266,slot - 22);
@@ -572,12 +574,12 @@
     // 번호 카드 세 장
     three(h, items, o = {}) {
       // 12/3 P2 선생님 가: 흰 카드 대신 길 따라 세 걸음(오린 그림 + 펜 화살표), 가운데가 위로
-      const small = (o.y || 300) > 400, top = small ? 460 : 300, low = small ? 560 : 500, ih = small ? 280 : 330;
+      const small = (o.y || 300) > 400, top = small ? 436 : 230, low = small ? 500 : 340, ih = small ? 360 : 470;   // 12/22 그림 크게
       const P = [[150, low], [750, top], [1370, low]];
       items.forEach(([t, im, c], i) => {
         const [x, y] = P[i], st = o.steps ? o.steps[i] : o.step != null ? o.step : (o.each ? i + 1 : 0);
-        h.stk(im, { x:x+64, y, w:345, h:ih, step: st, anim: 'drop', snd: i === 0 || o.each || o.steps ? 'pop' : undefined, pixel: px(im) });
-        h.num(i + 1, { x: x - 20, y: y + 10,w:76,h:76,bg: 'ink', step: st, anim: 'pop', r: -6 });
+        h.stk(im, { x:x+6, y, w:430, h:ih, step: st, anim: 'drop', snd: i === 0 || o.each || o.steps ? 'pop' : undefined, pixel: px(im) });
+        h.num(i + 1, { x: x - 36, y: y + 10,w:76,h:76,bg: 'ink', step: st, anim: 'pop', r: -6 });
         h.paper(t, { x: x - 10, y: y + ih + 20, w: 440, h: 96, r: [-2, 1.5, -1.5][i], bg: 'white', color: c, fs: t.length > 9 ? 40 : 46, torn: true, step: st, anim: 'fade' });
         if (i < 2) { const nx = o.steps ? o.steps[i + 1] : st; h.doo('arrow', { x: x + 420, y: i ? y + ih / 3 : y + 10, w: 170, h: 90, color: '#3b342b', sw: 9, r: i ? 18 : -18, step: nx }); }
       });

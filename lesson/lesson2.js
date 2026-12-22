@@ -22,7 +22,7 @@
   T.slide('kraft', h => {
     T.head(h, 1, '무엇이 달라졌을까요?');
     h.photo('board_before.webp', { x: 110, y: 220, w: 820, h: 520, r: -3, contain: true, cap: '전', capfs: 56, capColor: '#8d7a5a', tape: 'tc', step: 1, snd: 'pop' });
-    h.photo('board_after.webp', { x: 990, y: 200, w: 820, h: 520, r: 2.5, contain: true, cap: '후', capfs: 56, capColor: 'purple', tape: 'tc', step: 1, anim: 'slideR' });
+    MO.board(h.photo('board_after.webp', { x: 990, y: 200, w: 820, h: 520, r: 2.5, contain: true, cap: '후', capfs: 56, capColor: 'purple', tape: 'tc', step: 1, anim: 'slideR' }));
     h.doo('circle', { x: 950, y: 160, w: 900, h: 620, color: 'green', sw: 12, step: 2, snd: 'chime' });
     h.paper('그림, 점자, 소리 단추, 점자블록이 생겼어요', { x: 360, y: 840, w: 1200, h: 140, r: -1, bg: 'butter', fs: 54, torn: true, tape: 'tl', step: 2, anim: 'pop' });
   });

@@ -98,15 +98,15 @@
   // 두 보기 고르기 (hint: strong 처음부터 형광펜 / mid 첫 클릭 / light 정답 때)
   C.choose = (T, sec, title, q, opts, ans, hint, okVo) => C.rowSlide(T, [hint === 'strong' ? '그림 보기' : '힌트 보기', '이유 보기'], h => {
     T.head(h, sec, title);
-    h.stk(q.pt, { x: 110, y: 190, w: 240, h: 287, anim: 'slideL' });
-    h.say(q.text, { x: 390, y: 220, w: 1140, h: 170, fs: 64, dir: 'l', bg: 'butter', nudge: 1, vo: q.vo });
+    h.stk(q.pt, { cls: 'bust', x: 104, y: 180, w: 280, h: 280, anim: 'slideL' });
+    h.say(q.text, { x: 430, y: 220, w: 1130, h: 170, fs: 64, dir: 'l', bg: 'butter', nudge: 1, vo: q.vo });
     const xs = [270, 1030], y = 504, w = 640, hh = 486;   // 12/6 레이아웃: 안내 글과 카드 테이프가 닿지 않게 조금 내림
     const hs = hint === 'strong' ? 0 : hint === 'mid' ? 1 : 99;
     const mark = h.marker({ x: xs[ans] - 30, y: y - 30, w: w + 60, h: hh + 60, step: hs, r: -1 });
     if(hint==='light') mark.dataset.step='-1';
     opts.forEach(([im, lb], i) => h.pick(h.photo(im, { x: xs[i], y, w, h: hh, r: i ? 2 : -2, contain: true, cap: lb, capfs: 50, caph: 100, tape: 'tc', step: 0, pixel: DECK.px(im) }), i === ans, () => DECK.okThen(okVo)));
     C.lamp(h);   // 12/5 선생님: 힌트 보기 = 줄 당기는 등(누르기·끌기 둘 다)
-    h.text(({strong:'같이 해 봐요',mid:'필요하면 힌트를 봐요',light:'먼저 스스로 골라요'})[hint]+'  /  그림을 누르거나 1, 2 키를 써요', {x:390,y:405,w:1300,h:54,fs:38,color:'#4a463e',align:'left'});
+    h.text(({strong:'같이 해 봐요',mid:'필요하면 힌트를 봐요',light:'먼저 스스로 골라요'})[hint]+'  /  그림을 누르거나 1, 2 키를 써요', {x:430,y:405,w:1260,h:54,fs:38,color:'#4a463e',align:'left'});
   },hint==='light');
 
   // 12/5 선생님: 힌트 보기 등. 켜면 그 장의 형광펜(.marker)이 보임. 끌기는 setPointerCapture로 이 요소에만 듣고 손을 떼면 끝(창 리스너 없음)
